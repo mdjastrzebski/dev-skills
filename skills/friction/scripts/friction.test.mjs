@@ -117,6 +117,31 @@ test('counts a repeated open entry instead of adding a new one', () => {
   assert.equal(entries[0].seen.length, 2);
 });
 
+test('a repeated entry keeps the evidence of each occurrence', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  const log = (evidence) =>
+    run(repo, root, [
+      'log',
+      '--scope',
+      'repo',
+      '--category',
+      'flaky-test',
+      '--summary',
+      'Same problem',
+      '--evidence',
+      evidence,
+    ]);
+  assert.equal(log('first failure').status, 0);
+  assert.equal(log('second failure').status, 0);
+  const entries = readLog(root, 'repos', 'github.com__acme__widget');
+  assert.equal(entries[0].evidence, 'first failure');
+  assert.equal(entries[0].laterEvidence.length, 1);
+  assert.equal(entries[0].laterEvidence[0].evidence, 'second failure');
+  const shown = run(repo, root, ['show', '--here']);
+  assert.match(shown.stdout, /evidence: first failure/);
+  assert.match(shown.stdout, /evidence \(\d{4}-\d{2}-\d{2}\): second failure/);
+});
+
 test('a repeat waits for the lock and keeps an entry appended meanwhile', async () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   logRepo(repo, root, 'Same problem');

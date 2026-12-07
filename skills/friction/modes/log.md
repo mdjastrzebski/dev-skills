@@ -27,6 +27,6 @@ node <skill-base-dir>/scripts/friction.mjs log --scope <skill|repo> [--skill <na
 - Categories: `bug`, `flaky-test`, `low-value-test`, `broken-tooling`, `unclear-docs`, `workaround`, `paper-cut`.
 - Write the summary so that a reader without this session understands it. Name the file, test, or step.
 - Put a failing command and its key output line in `--evidence`, when you have one.
-- The script counts a repeated open entry instead of adding a new one.
+- The script counts a repeated open entry instead of adding a new one. It keeps the `--evidence` of each repeat.
 
 Tell the user in one line what you logged, then continue the task. Do not stop the task to fix the friction.

@@ -95,6 +95,9 @@ function logEntry(file, { scope, category, summary, skill, context }, evidence) 
   );
   if (repeated) {
     repeated.seen.push(now);
+    if (evidence !== undefined) {
+      repeated.laterEvidence = [...(repeated.laterEvidence ?? []), { date: now, evidence }];
+    }
     writeEntries(file, entries);
     return `repeated: ${repeated.id} (seen ${repeated.seen.length} times) in ${file}`;
   }
@@ -271,6 +274,9 @@ function formatSection(scope, name, file, entries) {
     }
     if (entry.evidence) {
       lines.push(`  - evidence: ${entry.evidence}`);
+    }
+    for (const later of entry.laterEvidence ?? []) {
+      lines.push(`  - evidence (${later.date.slice(0, 10)}): ${later.evidence}`);
     }
     if (entry.note) {
       lines.push(`  - note: ${entry.note}`);
