@@ -1,4 +1,4 @@
-# Atelier Skills
+# Software Atelier Skills
 
 A small set of agent skills for everyday development work with Claude Code and Codex: from a rough idea to a verified, shipped change.
 
