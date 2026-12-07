@@ -162,10 +162,21 @@ test('install --check reports each target and changes no file', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     result.stdout,
-    `missing: ${join(root, 'claude', 'CLAUDE.md')}\npresent: ${join(root, 'codex', 'AGENTS.md')}\n`,
+    `line: ${LINE}\nmissing: ${join(root, 'claude', 'CLAUDE.md')}\npresent: ${join(root, 'codex', 'AGENTS.md')}\n`,
   );
   assert.equal(existsSync(join(root, 'claude', 'CLAUDE.md')), false);
   assert.equal(readFileSync(join(root, 'codex', 'AGENTS.md'), 'utf8'), `# Rules\n${LINE}\n`);
+});
+
+test('install and install --check print the instruction line first', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  const check = run(root, root, ['install', '--check']);
+  assert.equal(check.status, 0, check.stderr);
+  assert.ok(check.stdout.startsWith(`line: ${LINE}\n`));
+  const write = run(root, root, ['install']);
+  assert.equal(write.status, 0, write.stderr);
+  assert.ok(write.stdout.startsWith(`line: ${LINE}\n`));
 });
 
 test('install --check skips a folder that does not exist', () => {
@@ -175,7 +186,7 @@ test('install --check skips a folder that does not exist', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     result.stdout,
-    `skipped: Claude Code: ${join(root, 'claude')} does not exist\nmissing: ${join(root, 'codex', 'AGENTS.md')}\n`,
+    `line: ${LINE}\nskipped: Claude Code: ${join(root, 'claude')} does not exist\nmissing: ${join(root, 'codex', 'AGENTS.md')}\n`,
   );
 });
 
@@ -184,7 +195,7 @@ test('install creates a missing file in an existing folder', () => {
   mkdirSync(join(root, 'claude'));
   const result = run(root, root, ['install']);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /^added: .*claude\/CLAUDE\.md\nskipped: Codex: /);
+  assert.match(result.stdout, /^line: .*\nadded: .*claude\/CLAUDE\.md\nskipped: Codex: /);
   assert.equal(readFileSync(join(root, 'claude', 'CLAUDE.md'), 'utf8'), `${LINE}\n`);
   assert.equal(existsSync(join(root, 'codex')), false);
 });
@@ -211,7 +222,7 @@ test('install two times leaves one copy of the line in each file', () => {
   run(root, root, ['install']);
   const second = run(root, root, ['install']);
   assert.equal(second.status, 0, second.stderr);
-  assert.match(second.stdout, /^present: .*CLAUDE\.md\npresent: .*AGENTS\.md\n$/);
+  assert.match(second.stdout, /^line: .*\npresent: .*CLAUDE\.md\npresent: .*AGENTS\.md\n$/);
   for (const file of [join(root, 'claude', 'CLAUDE.md'), join(root, 'codex', 'AGENTS.md')]) {
     assert.equal(readFileSync(file, 'utf8').split(LINE).length - 1, 1);
   }

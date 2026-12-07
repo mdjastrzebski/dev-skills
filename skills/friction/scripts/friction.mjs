@@ -183,6 +183,7 @@ function runInstall(args) {
       check: { type: 'boolean', default: false },
     },
   });
+  console.log(`line: ${INSTRUCTION_LINE}`);
   for (const target of installTargets()) {
     console.log(installTarget(target, values.check));
   }

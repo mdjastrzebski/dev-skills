@@ -8,7 +8,7 @@ Add one line to the user's agent instruction files. The line makes agents log fr
 node <skill-base-dir>/scripts/friction.mjs install --check
 ```
 
-The script prints one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the output.
+The script first prints the instruction line as `line: <text>`. Then it prints one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the target lines.
 
 If no target is `missing`, tell the user that the line is already there, and stop.
 
