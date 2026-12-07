@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
@@ -25,6 +26,8 @@ const CATEGORIES = [
 ];
 const STATUSES = ['done', 'dropped'];
 const NAME_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
+const INSTRUCTION_LINE =
+  '- When you notice friction in a skill or in this repo (flaky or low-value test, broken tooling, unclear docs, a workaround), use the `friction` skill to log it, then continue the task.';
 
 main();
 
@@ -37,8 +40,10 @@ function main() {
       runShow(rest);
     } else if (command === 'resolve') {
       runResolve(rest);
+    } else if (command === 'install') {
+      runInstall(rest);
     } else {
-      fail('usage: friction.mjs <log|show|resolve> [options]');
+      fail('usage: friction.mjs <log|show|resolve|install> [options]');
     }
   } catch (error) {
     fail(error.message);
@@ -169,6 +174,51 @@ function runResolve(args) {
     }
   }
   throw new Error(`no entry with id ${id} in ${frictionRoot()}`);
+}
+
+function runInstall(args) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      check: { type: 'boolean', default: false },
+    },
+  });
+  for (const target of installTargets()) {
+    console.log(installTarget(target, values.check));
+  }
+}
+
+function installTarget(target, checkOnly) {
+  if (!isDirectory(target.folder)) {
+    return `skipped: ${target.agent}: ${target.folder} does not exist`;
+  }
+  const content = existsSync(target.file) ? readFileSync(target.file, 'utf8') : '';
+  if (hasInstructionLine(content)) {
+    return `present: ${target.file}`;
+  }
+  if (checkOnly) {
+    return `missing: ${target.file}`;
+  }
+  const separator = content === '' || content.endsWith('\n') ? '' : '\n';
+  appendFileSync(target.file, `${separator}${INSTRUCTION_LINE}\n`);
+  return `added: ${target.file}`;
+}
+
+function installTargets() {
+  const claudeFolder = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+  const codexFolder = process.env.CODEX_HOME || join(homedir(), '.codex');
+  return [
+    { agent: 'Claude Code', folder: claudeFolder, file: join(claudeFolder, 'CLAUDE.md') },
+    { agent: 'Codex', folder: codexFolder, file: join(codexFolder, 'AGENTS.md') },
+  ];
+}
+
+function hasInstructionLine(content) {
+  return content.split(/\r?\n/).some((line) => line.trim() === INSTRUCTION_LINE);
+}
+
+function isDirectory(folder) {
+  return existsSync(folder) && statSync(folder).isDirectory();
 }
 
 function formatSection(scope, name, file, entries) {

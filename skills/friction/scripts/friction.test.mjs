@@ -1,7 +1,15 @@
 import { after, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -142,6 +150,105 @@ test('fails on a corrupt log line', () => {
   assert.match(result.stderr, /invalid JSON on line 1/);
 });
 
+const LINE =
+  '- When you notice friction in a skill or in this repo (flaky or low-value test, broken tooling, unclear docs, a workaround), use the `friction` skill to log it, then continue the task.';
+
+test('install --check reports each target and changes no file', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  mkdirSync(join(root, 'codex'));
+  writeFileSync(join(root, 'codex', 'AGENTS.md'), `# Rules\n${LINE}\n`);
+  const result = run(root, root, ['install', '--check']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.stdout,
+    `missing: ${join(root, 'claude', 'CLAUDE.md')}\npresent: ${join(root, 'codex', 'AGENTS.md')}\n`,
+  );
+  assert.equal(existsSync(join(root, 'claude', 'CLAUDE.md')), false);
+  assert.equal(readFileSync(join(root, 'codex', 'AGENTS.md'), 'utf8'), `# Rules\n${LINE}\n`);
+});
+
+test('install --check skips a folder that does not exist', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'codex'));
+  const result = run(root, root, ['install', '--check']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.stdout,
+    `skipped: Claude Code: ${join(root, 'claude')} does not exist\nmissing: ${join(root, 'codex', 'AGENTS.md')}\n`,
+  );
+});
+
+test('install creates a missing file in an existing folder', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  const result = run(root, root, ['install']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^added: .*claude\/CLAUDE\.md\nskipped: Codex: /);
+  assert.equal(readFileSync(join(root, 'claude', 'CLAUDE.md'), 'utf8'), `${LINE}\n`);
+  assert.equal(existsSync(join(root, 'codex')), false);
+});
+
+test('install appends after existing content and adds a separating newline', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  mkdirSync(join(root, 'codex'));
+  writeFileSync(join(root, 'claude', 'CLAUDE.md'), '# Notes\n- Keep it short.\n');
+  writeFileSync(join(root, 'codex', 'AGENTS.md'), '# Notes');
+  const result = run(root, root, ['install']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    readFileSync(join(root, 'claude', 'CLAUDE.md'), 'utf8'),
+    `# Notes\n- Keep it short.\n${LINE}\n`,
+  );
+  assert.equal(readFileSync(join(root, 'codex', 'AGENTS.md'), 'utf8'), `# Notes\n${LINE}\n`);
+});
+
+test('install two times leaves one copy of the line in each file', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  mkdirSync(join(root, 'codex'));
+  run(root, root, ['install']);
+  const second = run(root, root, ['install']);
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /^present: .*CLAUDE\.md\npresent: .*AGENTS\.md\n$/);
+  for (const file of [join(root, 'claude', 'CLAUDE.md'), join(root, 'codex', 'AGENTS.md')]) {
+    assert.equal(readFileSync(file, 'utf8').split(LINE).length - 1, 1);
+  }
+});
+
+test('install uses the default folders under HOME when the overrides are not set', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'home', '.claude'));
+  const env = { ...isolatedEnv(root) };
+  delete env.CLAUDE_CONFIG_DIR;
+  delete env.CODEX_HOME;
+  const result = spawnSync(process.execPath, [script, 'install'], {
+    cwd: root,
+    encoding: 'utf8',
+    env,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(join(root, 'home', '.claude', 'CLAUDE.md'), 'utf8'), `${LINE}\n`);
+  assert.match(result.stdout, /skipped: Codex: .*home\/\.codex does not exist/);
+});
+
+test('install fails on an unknown option', () => {
+  const root = makeRoot();
+  const result = run(root, root, ['install', '--remove']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^error: /);
+});
+
+test('install fails when the file cannot be written', () => {
+  const root = makeRoot();
+  mkdirSync(join(root, 'claude'));
+  mkdirSync(join(root, 'claude', 'CLAUDE.md'));
+  const result = run(root, root, ['install']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^error: /);
+});
+
 function logRepo(cwd, root, summary) {
   return run(cwd, root, [
     'log',
@@ -194,13 +301,17 @@ function git(cwd, root, args) {
 function isolatedEnv(root) {
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
-      ([name]) => !name.startsWith('GIT_') && name !== 'FRICTION_DIR',
+      ([name]) =>
+        !name.startsWith('GIT_') &&
+        !['FRICTION_DIR', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME'].includes(name),
     ),
   );
   return {
     ...env,
     HOME: join(root, 'home'),
     FRICTION_DIR: join(root, 'friction'),
+    CLAUDE_CONFIG_DIR: join(root, 'claude'),
+    CODEX_HOME: join(root, 'codex'),
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_CEILING_DIRECTORIES: root,
