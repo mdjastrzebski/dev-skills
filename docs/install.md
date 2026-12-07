@@ -12,7 +12,7 @@ Link layout:
 
 Agents seldom call the `friction` skill on their own. To make that more likely, add one line to your global agent instructions.
 
-1. Ask your agent to run `/friction install`.
+1. Ask your agent to run `/friction setup`.
 2. Read the line and the target files that the agent shows. Say `yes` to approve the write.
 
 Targets:

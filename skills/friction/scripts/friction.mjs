@@ -46,10 +46,10 @@ function main() {
       runShow(rest);
     } else if (command === 'resolve') {
       runResolve(rest);
-    } else if (command === 'install') {
-      runInstall(rest);
+    } else if (command === 'setup') {
+      runSetup(rest);
     } else {
-      fail('usage: friction.mjs <log|show|resolve|install> [options]');
+      fail('usage: friction.mjs <log|show|resolve|setup> [options]');
     }
   } catch (error) {
     fail(error.message);
@@ -220,7 +220,7 @@ function resolveEntry(file, id, status, note) {
   return true;
 }
 
-function runInstall(args) {
+function runSetup(args) {
   const { values } = parseArgs({
     args,
     options: {
@@ -228,12 +228,12 @@ function runInstall(args) {
     },
   });
   console.log(`line: ${INSTRUCTION_LINE}`);
-  for (const target of installTargets()) {
-    console.log(installTarget(target, values.check));
+  for (const target of setupTargets()) {
+    console.log(setupTarget(target, values.check));
   }
 }
 
-function installTarget(target, checkOnly) {
+function setupTarget(target, checkOnly) {
   if (!isDirectory(target.folder)) {
     return `skipped: ${target.agent}: ${target.folder} does not exist`;
   }
@@ -249,7 +249,7 @@ function installTarget(target, checkOnly) {
   return `added: ${target.file}`;
 }
 
-function installTargets() {
+function setupTargets() {
   const claudeFolder = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
   const codexFolder = process.env.CODEX_HOME || join(homedir(), '.codex');
   return [

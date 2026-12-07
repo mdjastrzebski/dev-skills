@@ -1,11 +1,11 @@
-# Friction install
+# Friction setup
 
 Add one line to the user's agent instruction files. The line makes agents log friction on their own. Write no file before the user says yes.
 
 ## 1. Check the files
 
 ```sh
-node <skill-base-dir>/scripts/friction.mjs install --check
+node <skill-base-dir>/scripts/friction.mjs setup --check
 ```
 
 The script first prints the instruction line as `line: <text>`. Then it prints one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the target lines.
@@ -17,10 +17,10 @@ The script first prints the instruction line as `line: <text>`. Then it prints o
 
 Ask the user to approve the write to each `missing` file: `yes` or `no`. Do not run step 3 before the user says yes. If the user says no, stop.
 
-## 3. Install the line
+## 3. Add the line
 
 ```sh
-node <skill-base-dir>/scripts/friction.mjs install
+node <skill-base-dir>/scripts/friction.mjs setup
 ```
 
 Print the script output as it is.

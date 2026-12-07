@@ -330,12 +330,12 @@ test('an empty FRICTION_DIR uses the default folder under HOME', () => {
 const LINE =
   '- When you notice friction in a skill or in this repo (flaky or low-value test, broken tooling, unclear docs, a workaround), use the `friction` skill to log it, then continue the task.';
 
-test('install --check reports each target and changes no file', () => {
+test('setup --check reports each target and changes no file', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
   mkdirSync(join(root, 'codex'));
   writeFileSync(join(root, 'codex', 'AGENTS.md'), `# Rules\n${LINE}\n`);
-  const result = run(root, root, ['install', '--check']);
+  const result = run(root, root, ['setup', '--check']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     result.stdout,
@@ -345,21 +345,21 @@ test('install --check reports each target and changes no file', () => {
   assert.equal(readFileSync(join(root, 'codex', 'AGENTS.md'), 'utf8'), `# Rules\n${LINE}\n`);
 });
 
-test('install and install --check print the instruction line first', () => {
+test('setup and setup --check print the instruction line first', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
-  const check = run(root, root, ['install', '--check']);
+  const check = run(root, root, ['setup', '--check']);
   assert.equal(check.status, 0, check.stderr);
   assert.ok(check.stdout.startsWith(`line: ${LINE}\n`));
-  const write = run(root, root, ['install']);
+  const write = run(root, root, ['setup']);
   assert.equal(write.status, 0, write.stderr);
   assert.ok(write.stdout.startsWith(`line: ${LINE}\n`));
 });
 
-test('install --check skips a folder that does not exist', () => {
+test('setup --check skips a folder that does not exist', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'codex'));
-  const result = run(root, root, ['install', '--check']);
+  const result = run(root, root, ['setup', '--check']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     result.stdout,
@@ -367,23 +367,23 @@ test('install --check skips a folder that does not exist', () => {
   );
 });
 
-test('install creates a missing file in an existing folder', () => {
+test('setup creates a missing file in an existing folder', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
-  const result = run(root, root, ['install']);
+  const result = run(root, root, ['setup']);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^line: .*\nadded: .*claude\/CLAUDE\.md\nskipped: Codex: /);
   assert.equal(readFileSync(join(root, 'claude', 'CLAUDE.md'), 'utf8'), `${LINE}\n`);
   assert.equal(existsSync(join(root, 'codex')), false);
 });
 
-test('install appends after existing content and adds a separating newline', () => {
+test('setup appends after existing content and adds a separating newline', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
   mkdirSync(join(root, 'codex'));
   writeFileSync(join(root, 'claude', 'CLAUDE.md'), '# Notes\n- Keep it short.\n');
   writeFileSync(join(root, 'codex', 'AGENTS.md'), '# Notes');
-  const result = run(root, root, ['install']);
+  const result = run(root, root, ['setup']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(
     readFileSync(join(root, 'claude', 'CLAUDE.md'), 'utf8'),
@@ -392,12 +392,12 @@ test('install appends after existing content and adds a separating newline', () 
   assert.equal(readFileSync(join(root, 'codex', 'AGENTS.md'), 'utf8'), `# Notes\n${LINE}\n`);
 });
 
-test('install two times leaves one copy of the line in each file', () => {
+test('setup two times leaves one copy of the line in each file', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
   mkdirSync(join(root, 'codex'));
-  run(root, root, ['install']);
-  const second = run(root, root, ['install']);
+  run(root, root, ['setup']);
+  const second = run(root, root, ['setup']);
   assert.equal(second.status, 0, second.stderr);
   assert.match(second.stdout, /^line: .*\npresent: .*CLAUDE\.md\npresent: .*AGENTS\.md\n$/);
   for (const file of [join(root, 'claude', 'CLAUDE.md'), join(root, 'codex', 'AGENTS.md')]) {
@@ -405,13 +405,13 @@ test('install two times leaves one copy of the line in each file', () => {
   }
 });
 
-test('install uses the default folders under HOME when the overrides are not set', () => {
+test('setup uses the default folders under HOME when the overrides are not set', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'home', '.claude'));
   const env = { ...isolatedEnv(root) };
   delete env.CLAUDE_CONFIG_DIR;
   delete env.CODEX_HOME;
-  const result = spawnSync(process.execPath, [script, 'install'], {
+  const result = spawnSync(process.execPath, [script, 'setup'], {
     cwd: root,
     encoding: 'utf8',
     env,
@@ -421,18 +421,18 @@ test('install uses the default folders under HOME when the overrides are not set
   assert.match(result.stdout, /skipped: Codex: .*home\/\.codex does not exist/);
 });
 
-test('install fails on an unknown option', () => {
+test('setup fails on an unknown option', () => {
   const root = makeRoot();
-  const result = run(root, root, ['install', '--remove']);
+  const result = run(root, root, ['setup', '--remove']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /^error: /);
 });
 
-test('install fails when the file cannot be written', () => {
+test('setup fails when the file cannot be written', () => {
   const root = makeRoot();
   mkdirSync(join(root, 'claude'));
   mkdirSync(join(root, 'claude', 'CLAUDE.md'));
-  const result = run(root, root, ['install']);
+  const result = run(root, root, ['setup']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /^error: /);
 });

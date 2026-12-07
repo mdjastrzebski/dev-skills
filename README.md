@@ -49,12 +49,12 @@ This links every skill as a global user skill. See [docs/install.md](docs/instal
 
 ### Insights
 
-| Skill                                        | Status  | Use it when…                                                                                  |
-| -------------------------------------------- | ------- | --------------------------------------------------------------------------------------------- |
-| [session-summary](skills/session-summary) \* | 🧪 Beta | You want to see subagents, models, costs, and durations of a session.                         |
-| [session-retro](skills/session-retro) \*     | 🧪 Beta | You want evidence-based ideas to improve how a session went.                                  |
-| [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                         |
-| [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `install`). |
+| Skill                                        | Status  | Use it when…                                                                                |
+| -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
+| [session-summary](skills/session-summary) \* | 🧪 Beta | You want to see subagents, models, costs, and durations of a session.                       |
+| [session-retro](skills/session-retro) \*     | 🧪 Beta | You want evidence-based ideas to improve how a session went.                                |
+| [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                       |
+| [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). |
 
 ## A typical flow
 
