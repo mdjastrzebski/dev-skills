@@ -306,6 +306,18 @@ test('fails on a corrupt log line', () => {
   assert.match(result.stderr, /invalid JSON on line 1/);
 });
 
+test('an empty FRICTION_DIR uses the default folder under HOME', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  const result = spawnSync(
+    process.execPath,
+    [script, 'log', '--scope', 'repo', '--category', 'flaky-test', '--summary', 'Empty dir'],
+    { cwd: repo, encoding: 'utf8', env: { ...isolatedEnv(root), FRICTION_DIR: '' } },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(existsSync(join(root, 'home', '.agents', 'friction', 'repos')));
+  assert.equal(existsSync(join(repo, 'repos')), false);
+});
+
 const LINE =
   '- When you notice friction in a skill or in this repo (flaky or low-value test, broken tooling, unclear docs, a workaround), use the `friction` skill to log it, then continue the task.';
 
