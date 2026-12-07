@@ -115,8 +115,17 @@ function logEntry(file, { scope, category, summary, skill, context }, evidence) 
     branch: context?.branch ?? null,
     cwd: process.cwd(),
   };
-  appendFileSync(file, `${JSON.stringify(entry)}\n`);
+  const separator = endsWithoutNewline(file) ? '\n' : '';
+  appendFileSync(file, `${separator}${JSON.stringify(entry)}\n`);
   return `logged: ${entry.id} in ${file}`;
+}
+
+function endsWithoutNewline(file) {
+  if (!existsSync(file)) {
+    return false;
+  }
+  const content = readFileSync(file, 'utf8');
+  return content !== '' && !content.endsWith('\n');
 }
 
 function runShow(args) {
@@ -333,7 +342,7 @@ function git(args) {
 }
 
 function frictionRoot() {
-  return process.env.FRICTION_DIR ?? join(homedir(), '.agents', 'friction');
+  return process.env.FRICTION_DIR || join(homedir(), '.agents', 'friction');
 }
 
 function dirFor(scope) {

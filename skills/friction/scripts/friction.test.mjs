@@ -306,6 +306,15 @@ test('fails on a corrupt log line', () => {
   assert.match(result.stderr, /invalid JSON on line 1/);
 });
 
+test('log adds a newline when a hand edit removed the final one', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  assert.equal(logRepo(repo, root, 'First entry').status, 0);
+  const file = join(root, 'friction', 'repos', 'github.com__acme__widget.jsonl');
+  writeFileSync(file, readFileSync(file, 'utf8').trimEnd());
+  assert.equal(logRepo(repo, root, 'Second entry').status, 0);
+  assert.equal(readLog(root, 'repos', 'github.com__acme__widget').length, 2);
+});
+
 test('an empty FRICTION_DIR uses the default folder under HOME', () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   const result = spawnSync(
