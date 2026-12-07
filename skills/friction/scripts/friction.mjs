@@ -3,11 +3,15 @@ import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import {
   appendFileSync,
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readFileSync,
   readdirSync,
+  renameSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
@@ -26,6 +30,8 @@ const CATEGORIES = [
 ];
 const STATUSES = ['done', 'dropped'];
 const NAME_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
+const LOCK_TIMEOUT_MS = 5000;
+const LOCK_RETRY_MS = 20;
 const INSTRUCTION_LINE =
   '- When you notice friction in a skill or in this repo (flaky or low-value test, broken tooling, unclear docs, a workaround), use the `friction` skill to log it, then continue the task.';
 
@@ -74,6 +80,14 @@ function runLog(args) {
   }
   const name = scope === 'skill' ? skill : context.slug;
   const file = logFile(scope, name);
+  mkdirSync(join(frictionRoot(), dirFor(scope)), { recursive: true });
+  const message = withLock(file, () =>
+    logEntry(file, { scope, category, summary, skill, context }, values.evidence),
+  );
+  console.log(message);
+}
+
+function logEntry(file, { scope, category, summary, skill, context }, evidence) {
   const entries = readEntries(file);
   const now = new Date().toISOString();
   const repeated = entries.find(
@@ -82,8 +96,7 @@ function runLog(args) {
   if (repeated) {
     repeated.seen.push(now);
     writeEntries(file, entries);
-    console.log(`repeated: ${repeated.id} (seen ${repeated.seen.length} times) in ${file}`);
-    return;
+    return `repeated: ${repeated.id} (seen ${repeated.seen.length} times) in ${file}`;
   }
   const entry = {
     id: makeId(now),
@@ -93,15 +106,14 @@ function runLog(args) {
     scope,
     category,
     summary,
-    evidence: values.evidence ?? null,
+    evidence: evidence ?? null,
     skill,
     repo: context?.repo ?? null,
     branch: context?.branch ?? null,
     cwd: process.cwd(),
   };
-  mkdirSync(join(frictionRoot(), dirFor(scope)), { recursive: true });
   appendFileSync(file, `${JSON.stringify(entry)}\n`);
-  console.log(`logged: ${entry.id} in ${file}`);
+  return `logged: ${entry.id} in ${file}`;
 }
 
 function runShow(args) {
@@ -160,20 +172,27 @@ function runResolve(args) {
   const status = requireChoice('status', values.status, STATUSES);
   for (const scope of SCOPES) {
     for (const file of listLogFiles(scope)) {
-      const entries = readEntries(file);
-      const entry = entries.find((candidate) => candidate.id === id);
-      if (!entry) {
-        continue;
+      const resolved = withLock(file, () => resolveEntry(file, id, status, values.note));
+      if (resolved) {
+        console.log(`resolved: ${id} as ${status} in ${file}`);
+        return;
       }
-      entry.status = status;
-      entry.resolved = new Date().toISOString();
-      entry.note = values.note ?? null;
-      writeEntries(file, entries);
-      console.log(`resolved: ${id} as ${status} in ${file}`);
-      return;
     }
   }
   throw new Error(`no entry with id ${id} in ${frictionRoot()}`);
+}
+
+function resolveEntry(file, id, status, note) {
+  const entries = readEntries(file);
+  const entry = entries.find((candidate) => candidate.id === id);
+  if (!entry) {
+    return false;
+  }
+  entry.status = status;
+  entry.resolved = new Date().toISOString();
+  entry.note = note ?? null;
+  writeEntries(file, entries);
+  return true;
 }
 
 function runInstall(args) {
@@ -324,7 +343,43 @@ function readEntries(file) {
 }
 
 function writeEntries(file, entries) {
-  writeFileSync(file, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, entries.map((entry) => `${JSON.stringify(entry)}\n`).join(''));
+  renameSync(temp, file);
+}
+
+function withLock(file, action) {
+  const lock = `${file}.lock`;
+  const handle = acquireLock(lock);
+  try {
+    return action();
+  } finally {
+    closeSync(handle);
+    unlinkSync(lock);
+  }
+}
+
+function acquireLock(lock) {
+  const deadline = Date.now() + LOCK_TIMEOUT_MS;
+  while (true) {
+    try {
+      return openSync(lock, 'wx');
+    } catch (error) {
+      if (error.code !== 'EEXIST') {
+        throw error;
+      }
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(
+        `timed out waiting for lock ${lock}: if no other friction command runs, delete the lock file`,
+      );
+    }
+    sleep(LOCK_RETRY_MS);
+  }
+}
+
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 function makeId(iso) {

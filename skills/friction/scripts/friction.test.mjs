@@ -1,7 +1,8 @@
 import { after, test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -68,6 +69,59 @@ test('counts a repeated open entry instead of adding a new one', () => {
   const entries = readLog(root, 'repos', 'acme-widget');
   assert.equal(entries.length, 1);
   assert.equal(entries[0].seen.length, 2);
+});
+
+test('a repeat waits for the lock and keeps an entry appended meanwhile', async () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  logRepo(repo, root, 'Same problem');
+  const file = join(root, 'friction', 'repos', 'acme-widget.jsonl');
+  const before = readFileSync(file, 'utf8');
+  writeFileSync(`${file}.lock`, '');
+  const repeat = runAsync(repo, root, [
+    'log',
+    '--scope',
+    'repo',
+    '--category',
+    'flaky-test',
+    '--summary',
+    'Same problem',
+  ]);
+  await delay(300);
+  assert.equal(readFileSync(file, 'utf8'), before);
+  appendFileSync(file, `${JSON.stringify({ id: 'other', status: 'open', seen: [] })}\n`);
+  rmSync(`${file}.lock`);
+  const result = await repeat;
+  assert.equal(result.status, 0, result.stderr);
+  const entries = readLog(root, 'repos', 'acme-widget');
+  assert.deepEqual(
+    entries.map((entry) => entry.id),
+    [entries[0].id, 'other'],
+  );
+  assert.equal(entries[0].seen.length, 2);
+  assert.equal(existsSync(`${file}.lock`), false);
+});
+
+test('resolve waits for the lock and keeps an entry appended meanwhile', async () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  logRepo(repo, root, 'To resolve');
+  const file = join(root, 'friction', 'repos', 'acme-widget.jsonl');
+  const [first] = readLog(root, 'repos', 'acme-widget');
+  writeFileSync(`${file}.lock`, '');
+  const resolve = runAsync(repo, root, ['resolve', '--id', first.id, '--status', 'done']);
+  await delay(300);
+  assert.equal(readLog(root, 'repos', 'acme-widget')[0].status, 'open');
+  appendFileSync(file, `${JSON.stringify({ id: 'other', status: 'open', seen: [] })}\n`);
+  rmSync(`${file}.lock`);
+  const result = await resolve;
+  assert.equal(result.status, 0, result.stderr);
+  const entries = readLog(root, 'repos', 'acme-widget');
+  assert.deepEqual(
+    entries.map((entry) => [entry.id, entry.status]),
+    [
+      [first.id, 'done'],
+      ['other', 'open'],
+    ],
+  );
 });
 
 test('rejects a repo entry outside git', () => {
@@ -303,6 +357,26 @@ function run(cwd, root, args) {
     encoding: 'utf8',
     env: isolatedEnv(root),
   });
+}
+
+function runAsync(cwd, root, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [script, ...args], { cwd, env: isolatedEnv(root) });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk;
+    });
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout, stderr }));
+  });
+}
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function git(cwd, root, args) {
