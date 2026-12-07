@@ -8,7 +8,7 @@ Print the friction log.
 node <skill-base-dir>/scripts/friction.mjs show [--here | --scope <skill|repo>] [--name <file-name>] [--all]
 ```
 
-- `--here`: only the current repo's log.
+- `--here`: the current repo's log, and the skill entries that were logged in the current repo.
 - `--all`: also show entries that are `done` or `dropped`.
 
 Print the script output as it is.

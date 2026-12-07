@@ -129,15 +129,15 @@ function runShow(args) {
   if (values.here && (values.scope !== undefined || values.name !== undefined)) {
     throw new Error('--here does not combine with --scope or --name');
   }
-  let scopes = values.scope === undefined ? SCOPES : [requireChoice('scope', values.scope, SCOPES)];
-  let name = values.name === undefined ? null : requireName('name', values.name);
+  const scopes =
+    values.scope === undefined ? SCOPES : [requireChoice('scope', values.scope, SCOPES)];
+  const name = values.name === undefined ? null : requireName('name', values.name);
+  let here = null;
   if (values.here) {
-    const context = readGitContext();
-    if (context === null) {
+    here = readGitContext();
+    if (here === null) {
       throw new Error('--here needs a git repository in the current folder');
     }
-    scopes = ['repo'];
-    name = context.slug;
   }
   const sections = [];
   for (const scope of scopes) {
@@ -146,7 +146,10 @@ function runShow(args) {
       if (name !== null && fileName !== name) {
         continue;
       }
-      const entries = readEntries(file).filter((entry) => values.all || entry.status === 'open');
+      const entries = readEntries(file).filter(
+        (entry) =>
+          (values.all || entry.status === 'open') && belongsHere(here, scope, fileName, entry),
+      );
       if (entries.length > 0) {
         sections.push(formatSection(scope, fileName, file, entries));
       }
@@ -157,6 +160,16 @@ function runShow(args) {
     return;
   }
   console.log(sections.join('\n\n'));
+}
+
+function belongsHere(here, scope, fileName, entry) {
+  if (here === null) {
+    return true;
+  }
+  if (scope === 'repo') {
+    return fileName === here.slug;
+  }
+  return entry.repo === here.repo;
 }
 
 function runResolve(args) {

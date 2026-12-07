@@ -181,6 +181,37 @@ test('show lists open entries and hides resolved ones', () => {
   assert.match(all.stdout, /note: PR 4/);
 });
 
+test('show --here includes skill entries logged in this repo only', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  const otherRepo = join(root, 'other-repo');
+  mkdirSync(otherRepo);
+  git(otherRepo, root, ['init', '-q', '-b', 'main']);
+  git(otherRepo, root, ['remote', 'add', 'origin', 'git@github.com:acme/other.git']);
+  const logSkill = (cwd, summary) =>
+    run(cwd, root, [
+      'log',
+      '--scope',
+      'skill',
+      '--skill',
+      'implement-spec',
+      '--category',
+      'unclear-docs',
+      '--summary',
+      summary,
+    ]);
+  assert.equal(logSkill(repo, 'Logged here').status, 0);
+  assert.equal(logSkill(otherRepo, 'Logged elsewhere').status, 0);
+  logRepo(repo, root, 'Repo problem');
+
+  const result = run(repo, root, ['show', '--here']);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /## skill: implement-spec/);
+  assert.match(result.stdout, /Logged here/);
+  assert.doesNotMatch(result.stdout, /Logged elsewhere/);
+  assert.match(result.stdout, /## repo: acme-widget/);
+  assert.match(result.stdout, /Repo problem/);
+});
+
 test('show reports an empty log', () => {
   const { root, repo } = setupRepo(null);
   const result = run(repo, root, ['show']);
