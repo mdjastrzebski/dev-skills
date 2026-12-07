@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   appendFileSync,
   closeSync,
@@ -285,20 +285,33 @@ function readGitContext() {
     return null;
   }
   const remote = git(['remote', 'get-url', 'origin']);
-  const repo = (remote && parseRemote(remote)) ?? basename(top);
+  const repo = remote ? parseRemote(remote) : localIdentity(top);
   const branch = git(['branch', '--show-current']) || null;
   return { repo, branch, slug: slugify(repo) };
 }
 
 function parseRemote(remote) {
-  const match = remote.match(/[:/]([^/:]+\/[^/]+?)(?:\.git)?\/?$/);
-  return match ? match[1] : null;
+  const urlMatch = remote.match(/^[a-z][a-z0-9+.-]*:\/\/(?:[^@/]+@)?([^/:@]+)(?::\d+)?\/(.+)$/i);
+  const scpMatch = remote.match(/^(?:[^@/:]+@)?([^/:@]+):(?!\/\/)\/?(.+)$/);
+  const match = urlMatch ?? scpMatch;
+  const path = match?.[2].replace(/\/+$/, '').replace(/\.git$/, '');
+  if (!path) {
+    throw new Error(
+      `cannot parse the origin remote "${remote}": use a remote like git@host:owner/repo.git or https://host/owner/repo`,
+    );
+  }
+  return `${match[1]}/${path}`;
+}
+
+function localIdentity(top) {
+  const hash = createHash('sha1').update(top).digest('hex').slice(0, 8);
+  return `local/${basename(top)}-${hash}`;
 }
 
 function slugify(repo) {
   return repo
     .toLowerCase()
-    .replaceAll('/', '-')
+    .replaceAll('/', '__')
     .replaceAll(/[^a-z0-9._-]/g, '-');
 }
 

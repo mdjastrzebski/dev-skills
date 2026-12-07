@@ -7,6 +7,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -42,7 +43,7 @@ test('logs a skill entry with repo context', () => {
   const [entry] = readLog(root, 'skills', 'implement-spec');
   assert.equal(entry.status, 'open');
   assert.equal(entry.skill, 'implement-spec');
-  assert.equal(entry.repo, 'acme/Widget');
+  assert.equal(entry.repo, 'github.com/acme/Widget');
   assert.equal(entry.branch, 'main');
 });
 
@@ -50,15 +51,60 @@ test('logs a repo entry under the remote slug', () => {
   const { root, repo } = setupRepo('https://github.com/acme/Widget.git');
   const result = logRepo(repo, root, 'Date test fails near midnight');
   assert.equal(result.status, 0, result.stderr);
-  const [entry] = readLog(root, 'repos', 'acme-widget');
+  const [entry] = readLog(root, 'repos', 'github.com__acme__widget');
   assert.equal(entry.category, 'flaky-test');
   assert.equal(entry.skill, null);
 });
 
-test('uses the folder name when the repo has no origin', () => {
-  const { root, repo } = setupRepo(null);
-  assert.equal(logRepo(repo, root, 'No origin').status, 0);
-  assert.equal(readLog(root, 'repos', 'repo').length, 1);
+test('keeps the host and the full path in the slug', () => {
+  const cases = [
+    ['https://gitlab.com/a/b/c.git', 'gitlab.com__a__b__c'],
+    ['ssh://git@git.example.com:2222/team/app.git', 'git.example.com__team__app'],
+    ['git@github.com:acme/widget', 'github.com__acme__widget'],
+  ];
+  for (const [remote, slug] of cases) {
+    const { root, repo } = setupRepo(remote);
+    assert.equal(logRepo(repo, root, 'Remote case').status, 0);
+    assert.equal(readLog(root, 'repos', slug).length, 1, remote);
+  }
+});
+
+test('does not mix a repo with a dash in its name and a folder', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  const dashed = join(root, 'acme-widget');
+  mkdirSync(dashed);
+  git(dashed, root, ['init', '-q', '-b', 'main']);
+  assert.equal(logRepo(repo, root, 'In remote repo').status, 0);
+  assert.equal(logRepo(dashed, root, 'In folder repo').status, 0);
+  const slugs = readdirSync(join(root, 'friction', 'repos')).toSorted();
+  assert.equal(slugs.length, 2);
+  assert.ok(slugs.includes('github.com__acme__widget.jsonl'));
+});
+
+test('keeps repos without origin apart even when the folder names match', () => {
+  const root = makeRoot();
+  const first = join(root, 'one', 'app');
+  const second = join(root, 'two', 'app');
+  for (const folder of [first, second]) {
+    mkdirSync(folder, { recursive: true });
+    git(folder, root, ['init', '-q', '-b', 'main']);
+  }
+  assert.equal(logRepo(first, root, 'In first').status, 0);
+  assert.equal(logRepo(second, root, 'In second').status, 0);
+  const files = readdirSync(join(root, 'friction', 'repos'));
+  assert.equal(files.length, 2);
+  assert.ok(files.every((file) => /^local__app-[0-9a-f]{8}\.jsonl$/.test(file)));
+  const here = run(first, root, ['show', '--here']);
+  assert.match(here.stdout, /In first/);
+  assert.doesNotMatch(here.stdout, /In second/);
+});
+
+test('fails when the origin remote does not parse', () => {
+  const { root, repo } = setupRepo('/srv/git/widget.git');
+  const result = logRepo(repo, root, 'Bad remote');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /cannot parse the origin remote/);
+  assert.equal(existsSync(join(root, 'friction', 'repos')), false);
 });
 
 test('counts a repeated open entry instead of adding a new one', () => {
@@ -66,7 +112,7 @@ test('counts a repeated open entry instead of adding a new one', () => {
   logRepo(repo, root, 'Same problem');
   const second = logRepo(repo, root, 'Same problem');
   assert.match(second.stdout, /^repeated: .* \(seen 2 times\)/);
-  const entries = readLog(root, 'repos', 'acme-widget');
+  const entries = readLog(root, 'repos', 'github.com__acme__widget');
   assert.equal(entries.length, 1);
   assert.equal(entries[0].seen.length, 2);
 });
@@ -74,7 +120,7 @@ test('counts a repeated open entry instead of adding a new one', () => {
 test('a repeat waits for the lock and keeps an entry appended meanwhile', async () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   logRepo(repo, root, 'Same problem');
-  const file = join(root, 'friction', 'repos', 'acme-widget.jsonl');
+  const file = join(root, 'friction', 'repos', 'github.com__acme__widget.jsonl');
   const before = readFileSync(file, 'utf8');
   writeFileSync(`${file}.lock`, '');
   const repeat = runAsync(repo, root, [
@@ -92,7 +138,7 @@ test('a repeat waits for the lock and keeps an entry appended meanwhile', async 
   rmSync(`${file}.lock`);
   const result = await repeat;
   assert.equal(result.status, 0, result.stderr);
-  const entries = readLog(root, 'repos', 'acme-widget');
+  const entries = readLog(root, 'repos', 'github.com__acme__widget');
   assert.deepEqual(
     entries.map((entry) => entry.id),
     [entries[0].id, 'other'],
@@ -104,17 +150,17 @@ test('a repeat waits for the lock and keeps an entry appended meanwhile', async 
 test('resolve waits for the lock and keeps an entry appended meanwhile', async () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   logRepo(repo, root, 'To resolve');
-  const file = join(root, 'friction', 'repos', 'acme-widget.jsonl');
-  const [first] = readLog(root, 'repos', 'acme-widget');
+  const file = join(root, 'friction', 'repos', 'github.com__acme__widget.jsonl');
+  const [first] = readLog(root, 'repos', 'github.com__acme__widget');
   writeFileSync(`${file}.lock`, '');
   const resolve = runAsync(repo, root, ['resolve', '--id', first.id, '--status', 'done']);
   await delay(300);
-  assert.equal(readLog(root, 'repos', 'acme-widget')[0].status, 'open');
+  assert.equal(readLog(root, 'repos', 'github.com__acme__widget')[0].status, 'open');
   appendFileSync(file, `${JSON.stringify({ id: 'other', status: 'open', seen: [] })}\n`);
   rmSync(`${file}.lock`);
   const result = await resolve;
   assert.equal(result.status, 0, result.stderr);
-  const entries = readLog(root, 'repos', 'acme-widget');
+  const entries = readLog(root, 'repos', 'github.com__acme__widget');
   assert.deepEqual(
     entries.map((entry) => [entry.id, entry.status]),
     [
@@ -159,7 +205,7 @@ test('show lists open entries and hides resolved ones', () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   logRepo(repo, root, 'First');
   logRepo(repo, root, 'Second');
-  const [first] = readLog(root, 'repos', 'acme-widget');
+  const [first] = readLog(root, 'repos', 'github.com__acme__widget');
   const resolved = run(repo, root, [
     'resolve',
     '--id',
@@ -172,7 +218,7 @@ test('show lists open entries and hides resolved ones', () => {
   assert.equal(resolved.status, 0, resolved.stderr);
 
   const open = run(repo, root, ['show', '--here']);
-  assert.match(open.stdout, /## repo: acme-widget/);
+  assert.match(open.stdout, /## repo: github.com__acme__widget/);
   assert.match(open.stdout, /Second/);
   assert.doesNotMatch(open.stdout, /First/);
 
@@ -208,7 +254,7 @@ test('show --here includes skill entries logged in this repo only', () => {
   assert.match(result.stdout, /## skill: implement-spec/);
   assert.match(result.stdout, /Logged here/);
   assert.doesNotMatch(result.stdout, /Logged elsewhere/);
-  assert.match(result.stdout, /## repo: acme-widget/);
+  assert.match(result.stdout, /## repo: github.com__acme__widget/);
   assert.match(result.stdout, /Repo problem/);
 });
 
@@ -229,7 +275,7 @@ test('resolve fails for an unknown id', () => {
 test('fails on a corrupt log line', () => {
   const { root, repo } = setupRepo('git@github.com:acme/widget.git');
   mkdirSync(join(root, 'friction', 'repos'), { recursive: true });
-  writeFileSync(join(root, 'friction', 'repos', 'acme-widget.jsonl'), '{not json\n');
+  writeFileSync(join(root, 'friction', 'repos', 'github.com__acme__widget.jsonl'), '{not json\n');
   const result = run(repo, root, ['show']);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /invalid JSON on line 1/);
