@@ -26,10 +26,17 @@ Start from the GitHub severity. Change it only for a reason in this file, and re
 
 ## Settings findings (`G` IDs)
 
+Use the ratings below as defaults. Adjust the rating when the repository's use, exposure, or team size changes the impact. Give the reason in the finding. If context is unknown, use the default and state the assumption.
+
+Report a feature as off only when GitHub gives an explicit off state and the repository is eligible. For plan-dependent checks, use the feature settings returned by the API or confirmed plan and license details. If eligibility is unknown or the feature is unavailable on the plan, record that in Coverage. A missing result or an empty alert list leaves the feature state unknown unless another source confirms it. See [GitHub feature availability](https://docs.github.com/en/code-security/getting-started/github-security-features).
+
+- Evaluate `branchProtection` and `branchRules` together. `protected: false` means there is no classic protection. It says nothing about rulesets. Use active rules and their parameters to check approvals, status checks, and force pushes. See the [GitHub rules API](https://docs.github.com/en/rest/repos/rules#get-rules-for-a-branch).
+- For approvals, use the highest minimum from `requiredReviews` and `pull_request` rules with `required_approving_review_count`. Account for rules that require approval for specific paths or the last push. A `non_fast_forward` rule blocks force pushes for actors subject to the rule.
+- Report a branch control as missing only when both sources cover it and show it is absent. If a source failed, was truncated, or lacks needed parameters, report the gap in Coverage. A confirmed control still counts when the other source is incomplete.
 - Secret scanning or push protection off on a public repo: `high`. On a private repo: `medium`.
 - Dependabot alerts off: `high`. Dependabot security updates off: `medium`.
-- Code scanning off or no analysis: `medium` when the repo has application code, else `low`.
-- Default branch not protected, or force pushes allowed: `medium`. No required review: `low` for a solo repo, else `medium`.
+- Code scanning off: `medium` when the repo has application code, else `low`.
+- Default branch without protection, or force pushes allowed: `medium`. No required review: `medium` by default, or `low` for a solo repo.
 - `defaultWorkflowPermissions` is `write`: `medium`. `canApprovePullRequestReviews` is true: `medium`.
 - Private vulnerability reporting off on a public repo: `low`.
 - Archived repo: lower all settings findings to `low`, and say so in the header.

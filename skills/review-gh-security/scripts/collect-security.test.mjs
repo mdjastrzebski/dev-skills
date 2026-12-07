@@ -26,8 +26,8 @@ test('collects settings, checks, and alerts of a repo', () => {
     enforce_admins: { enabled: false },
     allow_force_pushes: { enabled: false },
   });
-  respond(root, `repos/${REPO}/rules/branches/main`, [
-    { type: 'pull_request' },
+  respond(root, branchRulesEndpoint(1), [
+    { type: 'pull_request', parameters: { required_approving_review_count: 2 } },
     { type: 'deletion' },
     { type: 'pull_request' },
   ]);
@@ -68,7 +68,13 @@ test('collects settings, checks, and alerts of a repo', () => {
   assert.equal(result.checks.branchProtection.allowForcePushes, false);
   assert.deepEqual(result.checks.branchRules, {
     status: 'ok',
+    truncated: false,
     types: ['deletion', 'pull_request'],
+    rules: [
+      { type: 'pull_request', parameters: { required_approving_review_count: 2 } },
+      { type: 'deletion', parameters: null },
+      { type: 'pull_request', parameters: null },
+    ],
   });
   assert.equal(result.checks.workflowPermissions.defaultWorkflowPermissions, 'write');
 
@@ -111,6 +117,7 @@ test('collects settings, checks, and alerts of a repo', () => {
 test('reports missing features and access per source without failing', () => {
   const root = setup();
   respondWithBaseRepo(root);
+  respond(root, `repos/${REPO}/private-vulnerability-reporting`, {});
   respondError(
     root,
     alertsEndpoint('dependabot/alerts?state=open', 1),
@@ -124,17 +131,42 @@ test('reports missing features and access per source without failing', () => {
   respondError(
     root,
     alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true', 1),
-    'gh: Server Error (HTTP 500)',
+    'gh: Service temporarily disabled (HTTP 500)',
   );
 
   const result = runJson(root, [REPO]);
 
-  assert.deepEqual(result.checks.dependabotAlertsEnabled, { status: 'ok', enabled: false });
+  assert.equal(result.checks.dependabotAlertsEnabled.status, 'not_found');
+  assert.deepEqual(result.checks.privateVulnerabilityReporting, { status: 'ok', enabled: null });
   assert.equal(result.checks.branchProtection.status, 'not_found');
   assert.equal(result.alerts.dependabot.status, 'disabled');
   assert.equal(result.alerts.codeScanning.status, 'no_access');
   assert.equal(result.alerts.secretScanning.status, 'error');
-  assert.equal(result.alerts.secretScanning.message, 'gh: Server Error (HTTP 500)');
+  assert.equal(result.alerts.secretScanning.message, 'gh: Service temporarily disabled (HTTP 500)');
+});
+
+test('collects active rules across pages when classic protection is absent', () => {
+  const root = setup();
+  respondWithBaseRepo(root);
+  respondError(
+    root,
+    `repos/${REPO}/branches/main/protection`,
+    'gh: Branch not protected (HTTP 404)',
+  );
+  respond(
+    root,
+    branchRulesEndpoint(1),
+    Array.from({ length: 100 }, () => ({ type: 'deletion' })),
+  );
+  const review = { type: 'pull_request', parameters: { required_approving_review_count: 1 } };
+  respond(root, branchRulesEndpoint(2), [review, { type: 'non_fast_forward' }]);
+
+  const { checks } = runJson(root, [REPO]);
+
+  assert.deepEqual(checks.branchProtection, { status: 'ok', protected: false });
+  assert.equal(checks.branchRules.truncated, false);
+  assert.deepEqual(checks.branchRules.types, ['deletion', 'non_fast_forward', 'pull_request']);
+  assert.deepEqual(checks.branchRules.rules[100], review);
 });
 
 test('reports a request that a network proxy refused as blocked', () => {
@@ -250,6 +282,10 @@ function respondWithBaseRepo(root) {
 
 function alertsEndpoint(path, page) {
   return `repos/${REPO}/${path}&per_page=100&page=${page}`;
+}
+
+function branchRulesEndpoint(page) {
+  return `repos/${REPO}/rules/branches/main?per_page=100&page=${page}`;
 }
 
 function dependabotAlert(number, severity) {

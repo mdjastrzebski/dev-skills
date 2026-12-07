@@ -99,15 +99,10 @@ function collect(repo) {
       dependabotAlertsEnabled: fetchNoContent(`repos/${repo}/vulnerability-alerts`),
       privateVulnerabilityReporting: pick(
         fetchJson(`repos/${repo}/private-vulnerability-reporting`),
-        (data) => ({ enabled: data.enabled === true }),
+        (data) => ({ enabled: data.enabled ?? null }),
       ),
-      branchProtection: pick(
-        fetchJson(`repos/${repo}/branches/${branch}/protection`),
-        toBranchProtection,
-      ),
-      branchRules: pick(fetchJson(`repos/${repo}/rules/branches/${branch}`), (data) => ({
-        types: [...new Set(data.map((rule) => rule.type))].toSorted(),
-      })),
+      branchProtection: collectBranchProtection(`repos/${repo}/branches/${branch}/protection`),
+      branchRules: collectBranchRules(`repos/${repo}/rules/branches/${branch}`),
       workflowPermissions: pick(
         fetchJson(`repos/${repo}/actions/permissions/workflow`),
         (data) => ({
@@ -135,11 +130,36 @@ function toRepoSettings(data) {
   };
 }
 
+function collectBranchProtection(endpoint) {
+  const result = fetchJson(endpoint);
+  if (result.status === 'not_found' && /\bbranch not protected\b/i.test(result.message)) {
+    return { status: 'ok', protected: false };
+  }
+  return pick(result, toBranchProtection);
+}
+
+function collectBranchRules(endpoint) {
+  const result = fetchPages(endpoint);
+  if (result.status !== 'ok') {
+    return result;
+  }
+  const rules = result.items.map(({ type, parameters }) => ({
+    type,
+    parameters: parameters ?? null,
+  }));
+  return {
+    status: 'ok',
+    truncated: result.truncated,
+    types: [...new Set(rules.map((rule) => rule.type))].toSorted(),
+    rules,
+  };
+}
+
 function toBranchProtection(data) {
   const reviews = data.required_pull_request_reviews;
   return {
     protected: true,
-    requiredReviews: reviews ? (reviews.required_approving_review_count ?? 0) : null,
+    requiredReviews: reviews?.required_approving_review_count ?? null,
     dismissStaleReviews: reviews?.dismiss_stale_reviews ?? null,
     requireCodeOwnerReviews: reviews?.require_code_owner_reviews ?? null,
     requiredStatusChecks: data.required_status_checks?.contexts ?? null,
@@ -214,17 +234,33 @@ function normalizeSeverity(value) {
 }
 
 function collectAlerts(endpoint, toAlert) {
+  const result = fetchPages(endpoint);
+  if (result.status !== 'ok') {
+    return result;
+  }
+  const items = result.items.map(toAlert);
+  return {
+    status: 'ok',
+    count: items.length,
+    truncated: result.truncated,
+    bySeverity: countBySeverity(items),
+    items,
+  };
+}
+
+function fetchPages(endpoint) {
   const items = [];
+  const separator = endpoint.includes('?') ? '&' : '?';
   let truncated = false;
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const result = fetchJson(`${endpoint}&per_page=${PAGE_SIZE}&page=${page}`);
+    const result = fetchJson(`${endpoint}${separator}per_page=${PAGE_SIZE}&page=${page}`);
     if (result.status !== 'ok') {
       return { status: result.status, message: result.message };
     }
     if (!Array.isArray(result.data)) {
       return { status: 'error', message: `Expected a list from ${endpoint}` };
     }
-    items.push(...result.data.map(toAlert));
+    items.push(...result.data);
     if (result.data.length < PAGE_SIZE) {
       break;
     }
@@ -232,13 +268,7 @@ function collectAlerts(endpoint, toAlert) {
       truncated = true;
     }
   }
-  return {
-    status: 'ok',
-    count: items.length,
-    truncated,
-    bySeverity: countBySeverity(items),
-    items,
-  };
+  return { status: 'ok', truncated, items };
 }
 
 function countBySeverity(items) {
@@ -272,9 +302,6 @@ function fetchNoContent(endpoint) {
   if (result.status === 'ok') {
     return { status: 'ok', enabled: true };
   }
-  if (result.status === 'not_found') {
-    return { status: 'ok', enabled: false };
-  }
   return { status: result.status, message: result.message };
 }
 
@@ -305,7 +332,10 @@ function classifyFailure(output) {
   if (/not permitted through this proxy/.test(text)) {
     return 'blocked';
   }
-  if (/disabled|not enabled|no analysis found|advanced security must be enabled/.test(text)) {
+  if (httpStatus >= 500 || httpStatus === 429 || /rate limit/.test(text)) {
+    return 'error';
+  }
+  if (/disabled|not enabled|advanced security must be enabled/.test(text)) {
     return 'disabled';
   }
   if (httpStatus === 404) {
