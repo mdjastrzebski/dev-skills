@@ -6,6 +6,10 @@ Turn open friction entries into fixes, issues, or drops. Change no file and post
 
 Run `show` with the filter that the user gives. With no filter, use `--here` inside a repo, else no filter. If there are no open entries, tell the user and stop.
 
+```sh
+node <skill-base-dir>/scripts/friction.mjs show [--here | --scope <skill|repo>] [--name <file-name>]
+```
+
 ## 2. Check each entry
 
 - Check that the problem still exists: read the file, or run the failing command once. Mark entries that are already fixed as `stale`.
