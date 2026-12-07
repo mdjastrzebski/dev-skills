@@ -10,7 +10,8 @@ node <skill-base-dir>/scripts/friction.mjs install --check
 
 The script first prints the instruction line as `line: <text>`. Then it prints one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the target lines.
 
-If no target is `missing`, tell the user that the line is already there, and stop.
+- If all targets are `skipped`, tell the user that no agent config folder was found, and stop.
+- If no target is `missing`, tell the user that the line is already there, and stop.
 
 ## 2. Ask the user
 
