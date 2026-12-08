@@ -56,4 +56,4 @@ Narrate in one-line updates. The user sees your text, not your tool calls.
 - Ask the user only about deviations or fixes that change behavior or scope.
 - Run the full checks again only if the fix round changed code. Then check each acceptance criterion.
 
-Report: **Changed** (key files), **Deviations**, **Builder** and **Reviewer** (difficulty, model, effort), **Review fixes**, **Checks**, **Criteria** (met or not), **Try it**, **PR** (link). If there is a PR, update its body with the `pr` skill. Do not mark it ready unless asked.
+Report: **Changed** (key files), **Deviations**, **Builder** and **Reviewer** (difficulty, model, effort), **Review fixes**, **Checks**, **Criteria** (met or not), **Try it**, **PR** (link). If there is a PR, update its body to describe the final change. Do not mark it ready unless asked.
