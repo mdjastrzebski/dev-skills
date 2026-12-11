@@ -125,5 +125,5 @@ The command skips a target when its config folder does not exist. It adds the li
 ## Next
 
 - [Pick a skill](../README.md#skills) from the skill tables.
-- Follow the skills [from idea to shipped change](../README.md#go-from-idea-to-shipped-change).
+- Follow the [typical flow](../README.md#typical-flow) from idea to shipped change.
 - Read the steps of your first skill in [`skills/summarize-changes/SKILL.md`](../skills/summarize-changes/SKILL.md).

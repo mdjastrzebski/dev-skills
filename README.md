@@ -16,7 +16,7 @@ node scripts/link-skills.mjs
 
 - Read [Install](docs/install.md) for the requirements, a first skill call, and fixes for common problems.
 - Pick a skill for your task from the [skill tables](#skills).
-- Use the skills in order to [go from idea to shipped change](#go-from-idea-to-shipped-change).
+- Follow the [typical flow](#typical-flow) from idea to shipped change.
 - Read the steps of a skill in its `skills/<name>/SKILL.md` file.
 
 ## Skills
@@ -66,7 +66,7 @@ node scripts/link-skills.mjs
 | [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                                                                                    |
 | [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). See [setup](docs/install.md#optional-add-the-friction-line). |
 
-## Go from idea to shipped change
+## Typical Flow
 
 1. Turn the idea into `SPEC.md` with `prepare-spec`.
 2. Build the change with `implement-spec`.
