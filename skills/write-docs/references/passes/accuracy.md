@@ -14,4 +14,4 @@ Checklist:
 - Requirements (runtime versions, platforms) match the project files.
 - Each version badge or "Added in" note matches the history of the code.
 - The page does not state what the code does not support.
-- A claim that the code does not decide: do not guess. Report it with `FIX: open: <what information is missing>`.
+- A claim that the code does not decide: do not guess. Report it with `FIX: open: <what information is missing>`. The agent that applies findings looks up external facts in official docs.
