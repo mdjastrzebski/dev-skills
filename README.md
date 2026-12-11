@@ -1,34 +1,34 @@
 # Dev Skills
 
-Dev Skills are workflow skills for Claude Code and Codex. Each skill runs one step of the development loop (spec, build, verify, fix, or document) and stops at a result that you can check.
+Workflow skills for Claude Code and Codex. They take a change from a rough idea to a verified, shipped commit, with you in the loop at every step.
 
-Dev Skills is a simpler version of a software factory, one step back. A software factory runs the full loop from idea to shipped change with no human between the steps.
+Think of Dev Skills as a software factory with one step taken back. A factory runs the whole loop on its own, from idea to merged code. Here, you start each step and look at what it produced before you move on.
 
-With Dev Skills, you start each step and check its result. The agent automates the work inside the step. Use it when you want to stay hands-on and still get the speed of agent automation.
+The agent still does the heavy lifting inside each step: the questions, the code, the checks, and the commits. You get most of the speed of agent automation and keep your hands on the wheel.
 
-For example, in Claude Code (in Codex, type `$prepare-spec`):
+Here is what a first step looks like in Claude Code (in Codex, type `$prepare-spec`):
 
 ```text
 > /prepare-spec Add a dark mode toggle to the settings page
 ```
 
-The agent asks you questions one at a time, shows you a summary to approve, and then writes `SPEC.md`. Next, `/implement-spec` builds the change from that file in a subagent and verifies it.
+The agent grills you on the idea one question at a time, shows you a summary to approve, and writes `SPEC.md`. Then `/implement-spec` hands that spec to a subagent, builds the change, and verifies it.
 
 ## Why
 
-- **Checked results**: each skill ends in something you can check, such as an approved spec, one commit for each fix, or a verdict with evidence.
-- **You approve the plan**: `prepare-spec` and `write-docs` stop for your approval before they act.
-- **Less text for the agent**: each skill loads only the text for the current step. The agent keeps more room for your code.
+- **Every step ends in something real**: an approved spec, one commit for each fix, or a verdict backed by evidence. You never have to take "done" on faith.
+- **You sign off on the plan**: `prepare-spec` and `write-docs` stop and wait for your approval before they start the work.
+- **Room for your code**: each skill loads only the text for the step at hand. The rest of the context stays free for your work.
 
 ## How it works
 
-- **Workers and reviewers in subagents**: `implement-spec`, `fix-issues`, and `write-docs` hand the work or the review to fresh subagents. The main agent plans, checks, and commits.
-- **Scripts for the facts**: some skills run Node.js scripts to collect git changes, GitHub security alerts, session transcripts, or docs stats. The agent reads the script output and does not guess.
-- **Read-only checks**: `summarize-changes`, `verify-review-findings`, and `review-gh-security` do not change your code.
+- **Fresh eyes from subagents**: `implement-spec`, `fix-issues`, and `write-docs` hand the work or the review to fresh subagents. The main agent plans, checks, and commits.
+- **Scripts for the facts**: some skills run small Node.js scripts to collect git changes, GitHub security alerts, session transcripts, or docs stats. The agent works from that output instead of guessing.
+- **Look, don't touch**: `summarize-changes`, `verify-review-findings`, and `review-gh-security` are read-only. They never touch your code.
 
 ## Get started
 
-Clone this repo, then link the skills:
+Clone the repo and link the skills:
 
 ```bash
 git clone https://github.com/mdjastrzebski/dev-skills.git
