@@ -33,13 +33,13 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
    All skills linked from /Users/you/dev-skills
    ```
 
-3. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill:
-
-   ```text
-   > /summarize-changes
-   ```
+3. Start a new agent session in a git repo that has local changes. Call a skill by name:
+   - Claude Code: type `/summarize-changes`.
+   - Codex: type `$summarize-changes`, or run `/skills` and pick the skill from the list.
 
    The agent reads your branch and local changes, and replies with a one-screen summary of what changed and why.
+
+Both agents also pick a skill on their own when your request matches its description.
 
 The links point into your clone. When you pull changes to a skill, the change applies with no new step. When a pull adds or removes a skill, run the script again.
 
@@ -47,8 +47,8 @@ The links point into your clone. When you pull changes to a skill, the change ap
 
 The script makes two links for each skill:
 
-- `~/.agents/skills/<name>` points to `<repo>/skills/<name>`.
-- `~/.claude/skills/<name>` points to `../../.agents/skills/<name>`.
+- `~/.agents/skills/<name>` points to `<repo>/skills/<name>`. Codex reads this folder.
+- `~/.claude/skills/<name>` points to `../../.agents/skills/<name>`. Claude Code reads this folder.
 
 Run the script again after you add, rename, or remove a skill. On each run, the script:
 

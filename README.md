@@ -1,8 +1,12 @@
-# Software Atelier Skills
+# Dev Skills
 
-Software Atelier Skills are workflow skills for Claude Code and Codex. Each skill runs one step of the development loop (spec, build, verify, fix, or document) and stops at a result that you can check.
+Dev Skills are workflow skills for Claude Code and Codex. Each skill runs one step of the development loop (spec, build, verify, fix, or document) and stops at a result that you can check.
 
-For example, in Claude Code:
+Dev Skills is a simpler version of a software factory, one step back. A software factory runs the full loop from idea to shipped change with no human between the steps.
+
+With Dev Skills, you start each step and check its result. The agent automates the work inside the step. Use it when you want to stay hands-on and still get the speed of agent automation.
+
+For example, in Claude Code (in Codex, type `$prepare-spec`):
 
 ```text
 > /prepare-spec Add a dark mode toggle to the settings page
@@ -41,7 +45,7 @@ node scripts/link-skills.mjs
 
 - ✅ Ready: well tested in daily use.
 - 🧪 Beta: work in progress, can change.
-- \*: runs only when you call it by name (for example, `/handoff-task`).
+- \*: runs only when you call it by name (for example, `/handoff-task` in Claude Code or `$handoff-task` in Codex).
 
 ### Define
 
@@ -89,7 +93,7 @@ node scripts/link-skills.mjs
 1. Turn the idea into `SPEC.md` with `prepare-spec`.
 2. Build the change with `implement-spec`.
 3. Understand the change with `summarize-changes`, and prove it with `verify-in-practice`.
-4. Review the code with any review skill, for example `/code-review` in Claude Code, or Matt Pocock's.
+4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
