@@ -1,6 +1,6 @@
 # Structure pass
 
-Check the shape of each page, not its wording.
+Check the shape of each page, not its wording. Read `references/page-types.md` and `references/style.md` from the skill folder that the brief names.
 
 Checklist:
 

@@ -1,6 +1,6 @@
 # Examples pass
 
-Check the code samples and the places where a page needs one.
+Check the code samples and the places where a page needs one. Read the code rules in `references/style.md` from the skill folder that the brief names.
 
 Checklist:
 

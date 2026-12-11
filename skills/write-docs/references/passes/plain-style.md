@@ -1,6 +1,6 @@
 # Plain style pass
 
-Check the wording. Read `references/style.md` first. Use the `docs-stats.mjs` report from the brief: it lists long sentences and paragraphs with line numbers. Agents count badly, so trust the report for counts.
+Check the wording. Read `references/style.md` from the skill folder that the brief names, first. Use the `docs-stats.mjs` report from the brief: it lists long sentences and paragraphs with line numbers. Agents count badly, so trust the report for counts.
 
 Checklist:
 

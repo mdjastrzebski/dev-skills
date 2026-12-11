@@ -1,6 +1,6 @@
 # Cross-page pass
 
-Check the pages as one set. Read the landing page, the navigation files, and all pages in scope.
+Check the pages as one set. Read `references/style.md` from the skill folder that the brief names. Read the landing page, the navigation files, and all pages in scope.
 
 Checklist:
 
