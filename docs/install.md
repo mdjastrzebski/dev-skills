@@ -76,7 +76,14 @@ The script prints `skip` and exits with code 1 when it cannot link a skill. The 
 
 ### `skip ... is a real folder or file; remove it first`
 
-A folder or file with the same name as the skill is already in `~/.agents/skills` or `~/.claude/skills`. The script does not delete it. Move or remove it yourself, then run the script again.
+A folder or file with the same name as the skill is already in `~/.agents/skills` or `~/.claude/skills`. The script does not delete it. Move or remove it yourself, then run the script again. For example, to keep a backup:
+
+```bash
+mv ~/.claude/skills/<name> ~/.claude/skills/<name>.bak
+node scripts/link-skills.mjs
+```
+
+Replace `<name>` with the skill name from the `skip` line.
 
 ### `skip ... points to ..., not to this repo; use --force to replace it`
 
@@ -93,6 +100,8 @@ The script has no remove command. To remove one skill, delete its two links:
 ```bash
 rm ~/.claude/skills/<name> ~/.agents/skills/<name>
 ```
+
+Replace `<name>` with the skill name, for example `fix-issues`. If the skill folder is still in the repo, the next run of the script links it again.
 
 ## Optional: add the friction line
 

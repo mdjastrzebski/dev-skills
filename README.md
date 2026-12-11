@@ -4,6 +4,8 @@ Agent skills for everyday development work with Claude Code and Codex, from a ro
 
 A skill is a folder of instructions and scripts that a coding agent loads when a task needs it. These skills cover the full loop: spec, build, verify, fix, and document. Use them if you build software with Claude Code or Codex and want each step to end in a checked result.
 
+For example, in Claude Code:
+
 ```text
 > /prepare-spec Add a dark mode toggle to the settings page
 ```
@@ -27,6 +29,8 @@ The agent asks you questions one at a time, shows you a summary to approve, and 
 Clone this repo, then link the skills:
 
 ```bash
+git clone https://github.com/mdjastrzebski/dev-skills.git
+cd dev-skills
 node scripts/link-skills.mjs
 ```
 
