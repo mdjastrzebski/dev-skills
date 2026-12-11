@@ -14,7 +14,7 @@ Goal example: "Tell a visitor what the project is, and send them to the right pa
 2. Two plain sentences on what the project is and who uses it.
 3. One real code sample that shows the project at work.
 4. "Why": a short bullet list. Start each bullet with a bold lead.
-5. "How it works": a short bullet list. Start each bullet with a bold lead.
+5. "How it works": a short bullet list of what is specific to this project. Start each bullet with a bold lead. Do not explain general concepts that the readers already know.
 6. "Get started": links to the quickstart, the guides, and the reference.
 
 Add an agent path (a setup prompt) only when the project has one or the user asks. Put it after the human path.
