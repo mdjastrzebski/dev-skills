@@ -13,7 +13,7 @@ The agent asks you questions one at a time, shows you a summary to approve, and 
 ## Why
 
 - **Checked results**: each skill ends in something you can check, such as an approved spec, a commit for each fix, or a verdict with evidence.
-- **You stay in control**: skills ask for your approval before they write a spec, a plan, or a file outside the repo.
+- **You stay in control**: skills ask for your approval before they write a spec, a docs plan, or your agent instruction files.
 - **Small context**: each skill loads only the text and scripts for the step in use.
 
 ## Get started
@@ -24,7 +24,7 @@ The agent asks you questions one at a time, shows you a summary to approve, and 
    node scripts/link-skills.mjs
    ```
 
-2. Start a new agent session and call a skill, for example `/summarize-changes`.
+2. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill, for example `/summarize-changes`.
 
 For the requirements, the link layout, and fixes for common problems, see [Install](docs/install.md).
 

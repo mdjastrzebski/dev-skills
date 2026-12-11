@@ -6,6 +6,7 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
 
 - Node.js 22.13 or later.
 - git.
+- GitHub CLI (`gh`), signed in, for the skills that read from or post to GitHub.
 - Claude Code, Codex, or both.
 
 ## Link the skills
@@ -23,7 +24,7 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
    node scripts/link-skills.mjs
    ```
 
-   The script prints one `link` line for each new link, and then a last line:
+   The script prints one `link` line for each new link. When all skills link, it prints a last line:
 
    ```text
    link   /Users/you/.agents/skills/fix-issues -> /Users/you/dev-skills/skills/fix-issues
@@ -32,9 +33,9 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
    All skills linked from /Users/you/dev-skills
    ```
 
-3. Start a new agent session in any project. Call a skill, for example `/summarize-changes`.
+3. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill, for example `/summarize-changes`.
 
-The links point into your clone. When you pull changes, the skills update with no new step.
+The links point into your clone. When you pull changes to a skill, the change applies with no new step. When a pull adds or removes a skill, run the script again.
 
 ## How the links work
 
@@ -43,7 +44,22 @@ The script makes two links for each skill:
 - `~/.agents/skills/<name>` points to `<repo>/skills/<name>`.
 - `~/.claude/skills/<name>` points to `../../.agents/skills/<name>`.
 
-Run the script again after you add, rename, or remove a skill. It adds links for new skills. It also removes the links of skills that are no longer in the repo. It does not touch links to other places.
+Run the script again after you add, rename, or remove a skill. It adds links for new skills. It also removes the links of skills that are no longer in the repo. It does not touch links to other places. It prints a `relink` line when it moves a link and a `remove` line when it removes one.
+
+## Link to other folders
+
+The script reads two environment variables:
+
+- `AGENTS_SKILLS_DIR`: the folder for the first link, default `~/.agents/skills`.
+- `CLAUDE_SKILLS_DIR`: the folder for the second link, default `~/.claude/skills`.
+
+If you set `CLAUDE_CONFIG_DIR` for Claude Code, link into its `skills` folder:
+
+```bash
+CLAUDE_SKILLS_DIR="$CLAUDE_CONFIG_DIR/skills" node scripts/link-skills.mjs
+```
+
+## Run from a worktree
 
 If you run the script from a git worktree, it links the skills from the main checkout, not from the worktree.
 
