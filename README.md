@@ -2,7 +2,7 @@
 
 Dev Skills I use every day to build software. When used together they form an SDLC toolkit, similar to steps in a software factory: writing a spec, implementing it, various verification techniques, and some specific utility skills.
 
-I wanted something between doing all of it by hand and a software factory that goes from idea to merged PR with nobody watching. With these skills, you start each step yourself and read its result before the next one. Inside a step, the agent does the work.
+These skills codify the best practices I've developed when working with agentic engineering. I update them on a regular basis based on my experience working with them.
 
 A typical start, in Claude Code (`$prepare-spec` in Codex):
 
