@@ -1,30 +1,34 @@
 # Dev Skills
 
-Workflow skills for Claude Code and Codex. They take a change from a rough idea to a verified, shipped commit, with you in the loop at every step.
+Skills for Claude Code and Codex that cover the everyday loop: write a spec, build it, check it, fix what review found, and document it.
 
-Think of Dev Skills as a software factory with one step taken back. A factory runs the whole loop on its own, from idea to merged code. Here, you start each step and look at what it produced before you move on.
+I wanted something between doing all of it by hand and a software factory that goes from idea to merged PR with nobody watching. With these skills, you start each step yourself and read its result before the next one. Inside a step, the agent does the work.
 
-The agent still does the heavy lifting inside each step: the questions, the code, the checks, and the commits. You get most of the speed of agent automation and keep your hands on the wheel.
-
-Here is what a first step looks like in Claude Code (in Codex, type `$prepare-spec`):
+A typical start, in Claude Code (`$prepare-spec` in Codex):
 
 ```text
 > /prepare-spec Add a dark mode toggle to the settings page
 ```
 
-The agent grills you on the idea one question at a time, shows you a summary to approve, and writes `SPEC.md`. Then `/implement-spec` hands that spec to a subagent, builds the change, and verifies it.
+The agent asks one question at a time until the design is clear, shows you a summary, and writes `SPEC.md` once you approve it. `/implement-spec` picks up that file, builds the change in a subagent, and runs the checks.
 
-## Why
+## What you get back
 
-- **Every step ends in something real**: an approved spec, one commit for each fix, or a verdict backed by evidence. You never have to take "done" on faith.
-- **You sign off on the plan**: `prepare-spec` and `write-docs` stop and wait for your approval before they start the work.
-- **Room for your code**: each skill loads only the text for the step at hand. The rest of the context stays free for your work.
+Every skill ends with something you can check. `fix-issues`, for example, gives a verdict for each issue and one commit per fix. Two rows from a real run on this repo:
 
-## How it works
+```text
+| ID | Verdict | Commit |
+| #1 | VALID   | 2d2694d fix(write-docs): ask about readers and voice before the plan |
+| #4 | VALID   | 4abe72a fix(write-docs): look up external facts in official docs before keeping an open point |
+```
 
-- **Fresh eyes from subagents**: `implement-spec`, `fix-issues`, and `write-docs` hand the work or the review to fresh subagents. The main agent plans, checks, and commits.
-- **Scripts for the facts**: some skills run small Node.js scripts to collect git changes, GitHub security alerts, session transcripts, or docs stats. The agent works from that output instead of guessing.
-- **Look, don't touch**: `summarize-changes`, `verify-review-findings`, and `review-gh-security` are read-only. They never touch your code.
+`prepare-spec` and `write-docs` wait for your approval before they start writing. The read-only skills, such as `summarize-changes` and `review-gh-security`, never edit your code.
+
+## How the skills work
+
+The bigger skills split the work. `implement-spec`, `fix-issues`, and `write-docs` hand the coding or the review to fresh subagents, while the main agent plans and commits. When a fact matters, a small Node.js script collects it, so the agent does not guess. `summarize-changes` gets the diff from git, and `review-gh-security` gets the alerts from GitHub.
+
+Each skill loads only the text for its current step. That leaves more of the context for your code.
 
 ## Get started
 
