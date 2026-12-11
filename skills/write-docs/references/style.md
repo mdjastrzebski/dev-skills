@@ -20,7 +20,7 @@ These targets are soft. `scripts/docs-stats.mjs` measures the first four.
 
 - Split docs by reader goal: learn (a path), guides (tasks), reference (lookup). One page serves one goal.
 - Open each page with what the thing is and why a reader cares. Do not open with rules, setup, or history.
-- Write headings as tasks or questions: "Rerun a test while you fix it", "Why a step was not replayed". In troubleshooting, write headings as symptoms: "I updated the state, but the screen does not change".
+- On guides and tutorials, write headings as tasks or questions: "Rerun a test while you fix it", "Why a step was not replayed". In troubleshooting, write headings as symptoms: "I updated the state, but the screen does not change". On landing and reference pages, short labels are fine: "Skills", "Typical Flow".
 - Put advanced details in collapsible blocks, callouts, or "Deep Dive" sections. Do not show them in the main flow.
 - End each page with "Next" links. Add a recap only to a long tutorial chapter.
 - Link each term to a glossary or concept page on first use. When no page exists, define the term in the sentence.
@@ -68,7 +68,12 @@ Agents leave typical marks in text. Do not write them. Each line gives the tell 
 - Contrast framing: "It's not just X, it's Y", "X isn't about A, it's about B". Fix: say what X is.
 - Forced groups of three: "fast, flexible, and reliable". Fix: keep only the items that are true and matter.
 - Em-dash chains, and packed parentheses or semicolons. Fix: split into short sentences.
-- Bold on many phrases in each paragraph, emoji in headings, a heading for each short paragraph. Fix: bold only key terms or bullet leads. Use headings only for sections that a reader looks for.
+- Bold on many phrases in each paragraph, emoji in headings, a heading for each short paragraph. Fix: bold only key terms. Use headings only for sections that a reader looks for.
+- Lists of bullets with bold leads, most often three bullets in each list. Fix: write a short paragraph, or a plain list with the number of items that is true.
+- Catchy phrases and idioms: "heavy lifting", "hands on the wheel", "Look, don't touch". Fix: state the fact.
+- Lead-in phrases: "Think of X as…", "Here is what…". Fix: start with the fact.
+- Sentences that all have the same length and shape. Fix: mix short and long sentences, while you keep the targets.
+- Feature descriptions with no real output. Fix: show a real result from the project, or remove the claim.
 - Telegraphic fragments with no verb, such as "The only required reading; the rest is lookup." Fix: write full sentences.
 - Summaries that repeat the page. Fix: end with next links, or add a recap only to a long tutorial.
 - Hedging and over-qualifying: "may potentially", "in most cases, generally". Fix: state the fact and its real limit once.

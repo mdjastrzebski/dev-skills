@@ -8,7 +8,7 @@ Checklist:
 - The page opens with what the thing is and why a reader cares.
 - The page has one topic and one goal. Report a page that serves two goals, so that the main agent can split it.
 - The page follows the template of its page type in `references/page-types.md`. Report each missing or extra part.
-- Headings are tasks or questions. In troubleshooting, headings are symptoms. Heading depth is 3 or less.
+- On guides and tutorials, headings are tasks or questions. In troubleshooting, headings are symptoms. On landing and reference pages, short labels are fine. Heading depth is 3 or less.
 - The reader meets code and results before long rules.
 - Details that most readers do not need are hidden: collapsible blocks, callouts, or Deep Dive sections. Long type definitions are collapsed.
 - Requirements are short, or hidden in a note or a collapsible block.

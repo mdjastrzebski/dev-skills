@@ -11,11 +11,24 @@ Every page: starts with what and why, holds one topic, uses task or question hea
 Goal example: "Tell a visitor what the project is, and send them to the right page."
 
 1. Title and a one-line summary.
-2. Two plain sentences on what the project is and who uses it.
+2. Two plain sentences on what the project is and who uses it. Place it next to a thing that the readers know, for example "an SDLC toolkit, like the steps of a software factory".
 3. One real code sample that shows the project at work.
-4. "Why": a short bullet list. Start each bullet with a bold lead.
-5. "How it works": a short bullet list of what is specific to this project. Start each bullet with a bold lead. Do not explain general concepts that the readers already know.
+4. "Why": what the project gives that other options do not. Use a short paragraph or a list.
+5. "How it works": only what is specific to this project. Do not explain general concepts that the readers already know.
 6. "Get started": links to the quickstart, the guides, and the reference.
+
+Parts 3 to 5 are optional. Add one only when it gives the readers a fact that the rest of the page does not. A short page that the readers read to the end is better than a full template.
+
+### Collection README
+
+For a collection (skills, plugins, components, templates), use this order: a short intro, "Get started", the catalog, and an optional typical flow.
+
+- Catalog rows: start with a verb that says what the item does: "Writes or improves user-facing docs with focused review passes." Keep a row to one short sentence. Leave out process details, such as the number of commits. Name the column "What it does".
+- Typical flow: a numbered list of the items in the order that a reader uses them.
+
+### Owner's voice
+
+A personal or small-team project can speak in the first person of its owner: what the project is to them, and how they keep it up to date. Ask the owner for these lines. Do not write a motive or a story for the owner. Use their words, and fix only spelling and grammar.
 
 Add an agent path (a setup prompt) only when the project has one or the user asks. Put it after the human path.
 
