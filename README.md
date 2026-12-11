@@ -1,8 +1,6 @@
 # Software Atelier Skills
 
-Software Atelier Skills is a set of agent skills for Claude Code and Codex. They take your everyday development work from a rough idea to a verified, shipped change.
-
-A skill is a folder of instructions and scripts that a coding agent loads when a task needs it. These skills cover the full loop: spec, build, verify, fix, and document. Use them if you build software with Claude Code or Codex and want each step to end in a checked result.
+Software Atelier Skills are workflow skills for Claude Code and Codex. Each skill runs one step of the development loop (spec, build, verify, fix, or document) and stops at a result that you can check.
 
 For example, in Claude Code:
 
@@ -10,19 +8,19 @@ For example, in Claude Code:
 > /prepare-spec Add a dark mode toggle to the settings page
 ```
 
-The agent asks you questions one at a time, shows you a summary to approve, and then writes `SPEC.md`. Next, `/implement-spec` builds the change from that file.
+The agent asks you questions one at a time, shows you a summary to approve, and then writes `SPEC.md`. Next, `/implement-spec` builds the change from that file in a subagent and verifies it.
 
 ## Why
 
-- **Checked results**: each skill ends in something you can check, such as an approved spec, a commit for each fix, or a verdict with evidence.
-- **You stay in control**: skills ask for your approval before they write a spec, a docs plan, or your agent instruction files.
+- **Checked results**: each skill ends in something you can check, such as an approved spec, one commit for each fix, or a verdict with evidence.
+- **You approve the plan**: `prepare-spec` and `write-docs` stop for your approval before they act.
 - **Less text for the agent**: each skill loads only the text for the current step. The agent keeps more room for your code.
 
 ## How it works
 
-- **One folder for each skill**: `skills/<name>/SKILL.md` holds the steps. Some skills also have scripts that collect data or check results.
-- **Global links**: a script links each skill into `~/.agents/skills` and `~/.claude/skills`, so every project on your machine can use it.
-- **Two ways to start**: the agent picks a skill when your request matches it, or you call the skill by name.
+- **Workers and reviewers in subagents**: `implement-spec`, `fix-issues`, and `write-docs` hand the work or the review to fresh subagents. The main agent plans, checks, and commits.
+- **Scripts for the facts**: some skills run Node.js scripts to collect git changes, GitHub security alerts, session transcripts, or docs stats. The agent reads the script output and does not guess.
+- **Read-only checks**: `summarize-changes`, `verify-review-findings`, and `review-gh-security` do not change your code.
 
 ## Get started
 
@@ -79,12 +77,12 @@ node scripts/link-skills.mjs
 
 ### Insights
 
-| Skill                                        | Status  | Use it when…                                                                                |
-| -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------- |
-| [session-summary](skills/session-summary) \* | 🧪 Beta | You want to see subagents, models, costs, and durations of a session.                       |
-| [session-retro](skills/session-retro) \*     | 🧪 Beta | You want evidence-based ideas to improve how a session went.                                |
-| [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                       |
-| [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). |
+| Skill                                        | Status  | Use it when…                                                                                                                                             |
+| -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [session-summary](skills/session-summary) \* | 🧪 Beta | You want to see subagents, models, costs, and durations of a session.                                                                                    |
+| [session-retro](skills/session-retro) \*     | 🧪 Beta | You want evidence-based ideas to improve how a session went.                                                                                             |
+| [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                                                                                    |
+| [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). See [setup](docs/install.md#optional-add-the-friction-line). |
 
 ## Go from idea to shipped change
 

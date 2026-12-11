@@ -57,7 +57,7 @@ Run the script again after you add, rename, or remove a skill. On each run, the 
 - Moves a link that points to an old place in this repo, and prints a `relink` line.
 - Does not touch links to other places.
 
-A git worktree is a second checkout of the same repo in another folder. If you run the script from a worktree, it links the skills from the main checkout, not from the worktree.
+If you run the script from a git worktree, it links the skills from the main checkout, not from the worktree.
 
 <details>
 <summary>Link to other folders</summary>
@@ -110,7 +110,7 @@ Replace `<name>` with the skill name, for example `fix-issues`. If the skill fol
 
 ## Optional: add the friction line
 
-The `friction` skill logs problems that an agent meets in a skill or in a repo. Agents seldom call it on their own. To make that more likely, add one line to your global agent instructions:
+The [`friction`](../skills/friction/SKILL.md) skill logs problems that an agent meets in a skill or in a repo. Agents seldom call it on their own. To make that more likely, add one line to your global agent instructions:
 
 1. Ask your agent to run `/friction setup`.
 2. Read the line and the target files that the agent shows you. Say `yes` to approve the write.
