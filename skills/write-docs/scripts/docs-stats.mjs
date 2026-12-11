@@ -6,7 +6,15 @@ const TARGETS = {
   maxParagraphSentences: 4,
 };
 
-const ABBREVIATION_BEFORE_PERIOD = /(?:^|[\s(])(?:e\.g|i\.e|vs|cf|approx)$/;
+const ABBREVIATION_BEFORE_PERIOD = /(?:^|[\s(])(?:e\.g|i\.e|vs|cf|approx|mr|mrs|dr)$/;
+const STATEMENT_START_PATTERNS = [
+  /^import\s+.+\s+from\s+['"]/,
+  /^import\s*['"]/,
+  /^import\s*(?:[\w$]+\s*,\s*)?\{[^}]*$/,
+  /^export\s+(?:const|default|function|let|var|\{)/,
+];
+const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/;
+const INDENTED_CODE = /^(?: {4}|\t)/;
 
 function main() {
   const paths = process.argv.slice(2);
@@ -14,7 +22,9 @@ function main() {
     fail('no file paths given. Usage: docs-stats.mjs <file.md|file.mdx>...');
   }
   const sources = paths.map(readSource);
-  const reports = sources.map((source) => formatReport(source.path, analyze(source.text)));
+  const reports = sources.map((source) =>
+    formatReport(source.path, analyze(source.text, isMdx(source.path))),
+  );
   console.log(reports.join('\n\n'));
 }
 
@@ -40,9 +50,13 @@ function readSource(path) {
   }
 }
 
-function analyze(text) {
-  const lines = text.replace(/^﻿/, '').split(/\r\n|\r|\n/);
-  const proseLines = blankIgnoredLines(lines);
+function isMdx(path) {
+  return path.toLowerCase().endsWith('.mdx');
+}
+
+function analyze(text, mdx) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/);
+  const proseLines = blankIgnoredLines(lines, mdx);
   const cleanLines = stripMarkup(proseLines);
   const blocks = splitBlocks(cleanLines);
   return summarize(blocks);
@@ -101,34 +115,80 @@ function formatReport(path, result) {
   return lines.join('\n');
 }
 
-function blankIgnoredLines(lines) {
+function blankIgnoredLines(lines, mdx) {
   const frontmatterEnd = findFrontmatterEnd(lines);
+  const state = { fence: null, statementDepth: 0, inList: false, inIndentedCode: false };
   const result = [];
-  let fence = null;
-  let statementDepth = 0;
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    if (index <= frontmatterEnd) {
-      result.push('');
-    } else if (fence) {
-      if (closesFence(line, fence)) {
-        fence = null;
-      }
-      result.push('');
-    } else if (openFence(line)) {
-      fence = openFence(line);
-      result.push('');
-    } else if (statementDepth > 0) {
-      statementDepth += bracketBalance(line);
-      result.push('');
-    } else if (/^(?:import|export)\s/.test(line)) {
-      statementDepth = Math.max(0, bracketBalance(line));
+    const previousIsBlank = index === 0 || result[index - 1].trim() === '';
+    if (index <= frontmatterEnd || isIgnoredLine(line, state, previousIsBlank, mdx)) {
       result.push('');
     } else {
       result.push(line);
     }
   }
   return result;
+}
+
+function isIgnoredLine(line, state, previousIsBlank, mdx) {
+  if (state.fence) {
+    if (closesFence(line, state.fence)) {
+      state.fence = null;
+    }
+    return true;
+  }
+  if (state.statementDepth > 0) {
+    return continueStatement(line, state);
+  }
+  const fence = openFence(line);
+  if (fence) {
+    state.fence = fence;
+    return true;
+  }
+  if (line.trim() === '') {
+    state.inIndentedCode = false;
+    return false;
+  }
+  if (mdx && previousIsBlank && isStatementStart(line)) {
+    state.statementDepth = Math.max(0, bracketBalance(line));
+    return true;
+  }
+  if (!mdx && isIndentedCode(line, state, previousIsBlank)) {
+    state.inIndentedCode = true;
+    return true;
+  }
+  state.inIndentedCode = false;
+  updateListState(line, state);
+  return false;
+}
+
+function continueStatement(line, state) {
+  if (line.trim() === '') {
+    state.statementDepth = 0;
+    return false;
+  }
+  state.statementDepth += bracketBalance(line);
+  return true;
+}
+
+function isStatementStart(line) {
+  return STATEMENT_START_PATTERNS.some((pattern) => pattern.test(line));
+}
+
+function isIndentedCode(line, state, previousIsBlank) {
+  if (!INDENTED_CODE.test(line) || state.inList) {
+    return false;
+  }
+  return previousIsBlank || state.inIndentedCode;
+}
+
+function updateListState(line, state) {
+  if (LIST_ITEM.test(line)) {
+    state.inList = true;
+  } else if (!/^\s/.test(line)) {
+    state.inList = false;
+  }
 }
 
 function findFrontmatterEnd(lines) {
@@ -174,15 +234,55 @@ function stripMarkup(lines) {
   const withoutComments = joined
     .replace(/<!--[\s\S]*?-->/g, replaceKeepingNewlines)
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, replaceKeepingNewlines);
-  const withoutTags = withoutComments.replace(
-    /<\/?[A-Za-z][\w.:-]*(?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^>"'{}])*>/g,
-    replaceKeepingNewlines,
-  );
-  return withoutTags.split('\n');
+  return stripTags(withoutComments).split('\n');
 }
 
 function replaceKeepingNewlines(match) {
   return ` ${match.replace(/[^\n]/g, '')}`;
+}
+
+function stripTags(text) {
+  let output = '';
+  let index = 0;
+  while (index < text.length) {
+    const end = text[index] === '<' ? findTagEnd(text, index) : -1;
+    if (end === -1) {
+      output += text[index];
+      index += 1;
+    } else {
+      output += replaceKeepingNewlines(text.slice(index, end + 1));
+      index = end + 1;
+    }
+  }
+  return output;
+}
+
+function findTagEnd(text, start) {
+  if (!/[A-Za-z/>]/.test(text[start + 1] ?? '')) {
+    return -1;
+  }
+  let quote = null;
+  let braceDepth = 0;
+  for (let index = start + 1; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === '\n' && braceDepth <= 0 && text[index + 1] === '\n') {
+      return -1;
+    }
+    if (quote) {
+      if (char === quote) {
+        quote = null;
+      }
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '{') {
+      braceDepth += 1;
+    } else if (char === '}') {
+      braceDepth -= 1;
+    } else if (char === '>' && braceDepth <= 0) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 function splitBlocks(lines) {
@@ -191,6 +291,12 @@ function splitBlocks(lines) {
   lines.forEach((rawLine, index) => {
     const lineNumber = index + 1;
     let text = rawLine.trim();
+    if (paragraph && !paragraph.listItem && isSetextUnderline(text)) {
+      paragraph.kind = 'heading';
+      paragraph.depth = text.startsWith('=') ? 1 : 2;
+      paragraph = null;
+      return;
+    }
     if (text === '' || isSkippedLine(text)) {
       paragraph = null;
       return;
@@ -218,7 +324,7 @@ function splitBlocks(lines) {
     }
     const item = text.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);
     if (item) {
-      paragraph = startParagraph(blocks, lineNumber, cleanInline(item[1]));
+      paragraph = startParagraph(blocks, lineNumber, cleanInline(item[1]), true);
     } else if (paragraph) {
       addToParagraph(paragraph, lineNumber, cleanInline(text));
     } else {
@@ -226,6 +332,10 @@ function splitBlocks(lines) {
     }
   });
   return blocks;
+}
+
+function isSetextUnderline(text) {
+  return /^(?:=+|-{2,})$/.test(text);
 }
 
 function isSkippedLine(text) {
@@ -242,11 +352,12 @@ function cleanInline(text) {
     .trim();
 }
 
-function startParagraph(blocks, lineNumber, text) {
+function startParagraph(blocks, lineNumber, text, listItem = false) {
   const paragraph = {
     kind: 'paragraph',
     line: lineNumber,
     text,
+    listItem,
     lineStarts: [{ offset: 0, lineNumber }],
   };
   blocks.push(paragraph);
