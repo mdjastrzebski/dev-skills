@@ -29,6 +29,7 @@ This links every skill as a global user skill. See [docs/install.md](docs/instal
 | --------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
 | [implement-spec](skills/implement-spec) | ✅ Ready | You have a spec (file, paste, or GitHub issue) and want it built and verified.                       |
 | [fix-issues](skills/fix-issues)         | ✅ Ready | You have bugs, TODOs, or review findings and want each one verified and fixed, one commit at a time. |
+| [write-docs](skills/write-docs)         | 🧪 Beta  | You want user-facing docs written or improved, with focused review passes and one commit per step.   |
 
 ### Verify
 
