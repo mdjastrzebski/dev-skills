@@ -1,6 +1,6 @@
 # Install
 
-This page takes you from a clone of this repo to a first skill call in Claude Code or Codex. You link each skill as a global user skill, so every project on your machine can use it.
+This page takes you from a clone of this repo to a first skill call in Claude Code or Codex. You link each skill into your home folder, so every project on your machine can use it.
 
 ## Requirements
 
@@ -50,9 +50,14 @@ The script makes two links for each skill:
 - `~/.agents/skills/<name>` points to `<repo>/skills/<name>`.
 - `~/.claude/skills/<name>` points to `../../.agents/skills/<name>`.
 
-Run the script again after you add, rename, or remove a skill. It adds links for new skills. It also removes the links of skills that are no longer in the repo. It does not touch links to other places. It prints a `relink` line when it moves a link and a `remove` line when it removes one.
+Run the script again after you add, rename, or remove a skill. On each run, the script:
 
-If you run the script from a git worktree, it links the skills from the main checkout, not from the worktree.
+- Adds links for new skills.
+- Removes the links of skills that are no longer in the repo, and prints a `remove` line.
+- Moves a link that points to an old place in this repo, and prints a `relink` line.
+- Does not touch links to other places.
+
+A git worktree is a second checkout of the same repo in another folder. If you run the script from a worktree, it links the skills from the main checkout, not from the worktree.
 
 <details>
 <summary>Link to other folders</summary>

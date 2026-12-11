@@ -1,6 +1,6 @@
 # Software Atelier Skills
 
-Agent skills for everyday development work with Claude Code and Codex, from a rough idea to a verified, shipped change.
+Software Atelier Skills is a set of agent skills for Claude Code and Codex. They take your everyday development work from a rough idea to a verified, shipped change.
 
 A skill is a folder of instructions and scripts that a coding agent loads when a task needs it. These skills cover the full loop: spec, build, verify, fix, and document. Use them if you build software with Claude Code or Codex and want each step to end in a checked result.
 
@@ -16,7 +16,7 @@ The agent asks you questions one at a time, shows you a summary to approve, and 
 
 - **Checked results**: each skill ends in something you can check, such as an approved spec, a commit for each fix, or a verdict with evidence.
 - **You stay in control**: skills ask for your approval before they write a spec, a docs plan, or your agent instruction files.
-- **Small context**: each skill loads only the text and scripts for the step in use.
+- **Less text for the agent**: each skill loads only the text for the current step. The agent keeps more room for your code.
 
 ## How it works
 
@@ -34,10 +34,10 @@ cd dev-skills
 node scripts/link-skills.mjs
 ```
 
-- [Install](docs/install.md): the requirements, a first skill call, and fixes for common problems.
-- [Skills](#skills): pick a skill for your task.
-- [Go from idea to shipped change](#go-from-idea-to-shipped-change): the skills in order.
-- Reference: each skill folder has a `SKILL.md` with its steps.
+- Read [Install](docs/install.md) for the requirements, a first skill call, and fixes for common problems.
+- Pick a skill for your task from the [skill tables](#skills).
+- Use the skills in order to [go from idea to shipped change](#go-from-idea-to-shipped-change).
+- Read the steps of a skill in its `skills/<name>/SKILL.md` file.
 
 ## Skills
 
@@ -88,13 +88,15 @@ node scripts/link-skills.mjs
 
 ## Go from idea to shipped change
 
-1. `prepare-spec` → turn the idea into `SPEC.md`.
-2. `implement-spec` → build it.
-3. `summarize-changes` and `verify-in-practice` → understand and prove the change.
-4. Code review → any review skill (for example, `/code-review` in Claude Code, or Matt Pocock's).
-5. `fix-issues` → verify and fix the findings. To only verify (for example, someone else's PR), use `verify-review-findings`.
+1. Turn the idea into `SPEC.md` with `prepare-spec`.
+2. Build the change with `implement-spec`.
+3. Understand the change with `summarize-changes`, and prove it with `verify-in-practice`.
+4. Review the code with any review skill, for example `/code-review` in Claude Code, or Matt Pocock's.
+5. Verify and fix the review findings with `fix-issues`.
+
+To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
 ## Contributing
 
-- Package manager: pnpm. Run `pnpm format`, `pnpm lint`, and `pnpm test` before you finish a change.
-- Authoring guides: [skills](docs/agent/skill-authoring.md), [scripts](docs/agent/script-authoring.md), [tests](docs/agent/testing.md).
+- Use pnpm. Run `pnpm format`, `pnpm lint`, and `pnpm test` before you finish a change.
+- Read the authoring guides for [skills](docs/agent/skill-authoring.md), [scripts](docs/agent/script-authoring.md), [tests](docs/agent/testing.md).
