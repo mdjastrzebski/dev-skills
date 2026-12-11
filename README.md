@@ -4,32 +4,6 @@ Dev Skills I use every day to build software. When used together they form an SD
 
 These skills codify the best practices I've developed when working with agentic engineering. I update them on a regular basis based on my experience working with them.
 
-A typical start, in Claude Code (`$prepare-spec` in Codex):
-
-```text
-> /prepare-spec Add a dark mode toggle to the settings page
-```
-
-The agent asks one question at a time until the design is clear, shows you a summary, and writes `SPEC.md` once you approve it. `/implement-spec` picks up that file, builds the change in a subagent, and runs the checks.
-
-## What you get back
-
-Every skill ends with something you can check. `fix-issues`, for example, gives a verdict for each issue and one commit per fix. Two rows from a real run on this repo:
-
-```text
-| ID | Verdict | Commit |
-| #1 | VALID   | 2d2694d fix(write-docs): ask about readers and voice before the plan |
-| #4 | VALID   | 4abe72a fix(write-docs): look up external facts in official docs before keeping an open point |
-```
-
-`prepare-spec` and `write-docs` wait for your approval before they start writing. The read-only skills, such as `summarize-changes` and `review-gh-security`, never edit your code.
-
-## How the skills work
-
-The bigger skills split the work. `implement-spec`, `fix-issues`, and `write-docs` hand the coding or the review to fresh subagents, while the main agent plans and commits. When a fact matters, a small Node.js script collects it, so the agent does not guess. `summarize-changes` gets the diff from git, and `review-gh-security` gets the alerts from GitHub.
-
-Each skill loads only the text for its current step. That leaves more of the context for your code.
-
 ## Get started
 
 Clone the repo and link the skills:
