@@ -27,44 +27,44 @@ node scripts/link-skills.mjs
 
 ### Define
 
-| Skill                                   | Status   | Use it when…                                                             |
-| --------------------------------------- | -------- | ------------------------------------------------------------------------ |
-| [prepare-spec](skills/prepare-spec)     | ✅ Ready | You have a rough idea and want an approved `SPEC.md` an agent can build. |
-| [prototype-idea](skills/prototype-idea) | 🧪 Beta  | You want a quick spike to see an idea work or explore solutions.         |
+| Skill                                   | Status   | What it does                                                           |
+| --------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| [prepare-spec](skills/prepare-spec)     | ✅ Ready | Turns a rough idea into an approved `SPEC.md` that an agent can build. |
+| [prototype-idea](skills/prototype-idea) | 🧪 Beta  | Builds a quick spike to see an idea work or explore solutions.         |
 
 ### Build
 
-| Skill                                   | Status   | Use it when…                                                                                         |
-| --------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------- |
-| [implement-spec](skills/implement-spec) | ✅ Ready | You have a spec (file, paste, or GitHub issue) and want it built and verified.                       |
-| [fix-issues](skills/fix-issues)         | ✅ Ready | You have bugs, TODOs, or review findings and want each one verified and fixed, one commit at a time. |
-| [write-docs](skills/write-docs)         | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                                      |
+| Skill                                   | Status   | What it does                                                            |
+| --------------------------------------- | -------- | ----------------------------------------------------------------------- |
+| [implement-spec](skills/implement-spec) | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.     |
+| [fix-issues](skills/fix-issues)         | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix. |
+| [write-docs](skills/write-docs)         | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.         |
 
 ### Verify
 
-| Skill                                                   | Status   | Use it when…                                                                                                     |
-| ------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| [summarize-changes](skills/summarize-changes)           | ✅ Ready | You want a one-screen overview of a PR, branch, or local changes.                                                |
-| [verify-in-practice](skills/verify-in-practice)         | ✅ Ready | You want proof that a change does what it claims, by running it.                                                 |
-| [verify-review-findings](skills/verify-review-findings) | ✅ Ready | You only want to check which review findings are real, with no code changes (for example, on someone else's PR). |
-| [review-gh-security](skills/review-gh-security)         | 🧪 Beta  | You want the GitHub security alerts and settings of a repo assessed, with a prioritized list of changes.         |
+| Skill                                                   | Status   | What it does                                                                                    |
+| ------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| [summarize-changes](skills/summarize-changes)           | ✅ Ready | Gives a one-screen overview of a PR, branch, or local changes.                                  |
+| [verify-in-practice](skills/verify-in-practice)         | ✅ Ready | Proves that a change does what it claims, by running it.                                        |
+| [verify-review-findings](skills/verify-review-findings) | ✅ Ready | Checks which review findings are real, with no code changes, for example on someone else's PR.  |
+| [review-gh-security](skills/review-gh-security)         | 🧪 Beta  | Assesses the GitHub security alerts and settings of a repo, with a prioritized list of changes. |
 
 ### Tooling
 
-| Skill                                       | Status  | Use it when…                                                     |
-| ------------------------------------------- | ------- | ---------------------------------------------------------------- |
-| [prepare-worktree](skills/prepare-worktree) | 🧪 Beta | You want a ready git worktree for parallel work on a branch.     |
-| [handoff-task](skills/handoff-task) \*      | 🧪 Beta | You want copy-ready prompts to hand tasks off to other agents.   |
-| [post-to-gh](skills/post-to-gh) \*          | 🧪 Beta | You want to share session findings as a GitHub comment or issue. |
+| Skill                                       | Status  | What it does                                                 |
+| ------------------------------------------- | ------- | ------------------------------------------------------------ |
+| [prepare-worktree](skills/prepare-worktree) | 🧪 Beta | Prepares a git worktree for parallel work on a branch.       |
+| [handoff-task](skills/handoff-task) \*      | 🧪 Beta | Writes copy-ready prompts to hand tasks off to other agents. |
+| [post-to-gh](skills/post-to-gh) \*          | 🧪 Beta | Shares session findings as a GitHub comment or issue.        |
 
 ### Insights
 
-| Skill                                        | Status  | Use it when…                                                                                                                                             |
-| -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [session-summary](skills/session-summary) \* | 🧪 Beta | You want to see subagents, models, costs, and durations of a session.                                                                                    |
-| [session-retro](skills/session-retro) \*     | 🧪 Beta | You want evidence-based ideas to improve how a session went.                                                                                             |
-| [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                                                                                    |
-| [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). See [setup](docs/install.md#optional-add-the-friction-line). |
+| Skill                                        | Status  | What it does                                                                                                                                      |
+| -------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [session-summary](skills/session-summary) \* | 🧪 Beta | Shows the subagents, models, costs, and durations of a session.                                                                                   |
+| [session-retro](skills/session-retro) \*     | 🧪 Beta | Gives evidence-based ideas to improve how a session went.                                                                                         |
+| [retro-skill](skills/retro-skill)            | 🧪 Beta | Reviews a skill run: its status and the top change to improve the skill.                                                                          |
+| [friction](skills/friction)                  | 🧪 Beta | Lets agents log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). See [setup](docs/install.md#optional-add-the-friction-line). |
 
 ## Typical Flow
 
