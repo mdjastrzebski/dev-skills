@@ -6,8 +6,8 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
 
 - Node.js 22.13 or later.
 - git.
-- GitHub CLI (`gh`), signed in, for the skills that read from or post to GitHub.
 - Claude Code, Codex, or both.
+- Optional: GitHub CLI (`gh`), signed in, for the skills that read from or post to GitHub.
 
 ## Link the skills
 
@@ -33,7 +33,13 @@ This page takes you from a clone of this repo to a first skill call in Claude Co
    All skills linked from /Users/you/dev-skills
    ```
 
-3. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill, for example `/summarize-changes`.
+3. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill:
+
+   ```text
+   > /summarize-changes
+   ```
+
+   The agent reads your branch and local changes, and replies with a one-screen summary of what changed and why.
 
 The links point into your clone. When you pull changes to a skill, the change applies with no new step. When a pull adds or removes a skill, run the script again.
 
@@ -46,7 +52,10 @@ The script makes two links for each skill:
 
 Run the script again after you add, rename, or remove a skill. It adds links for new skills. It also removes the links of skills that are no longer in the repo. It does not touch links to other places. It prints a `relink` line when it moves a link and a `remove` line when it removes one.
 
-## Link to other folders
+If you run the script from a git worktree, it links the skills from the main checkout, not from the worktree.
+
+<details>
+<summary>Link to other folders</summary>
 
 The script reads two environment variables:
 
@@ -59,13 +68,11 @@ If you set `CLAUDE_CONFIG_DIR` for Claude Code, link into its `skills` folder:
 CLAUDE_SKILLS_DIR="$CLAUDE_CONFIG_DIR/skills" node scripts/link-skills.mjs
 ```
 
-## Run from a worktree
-
-If you run the script from a git worktree, it links the skills from the main checkout, not from the worktree.
+</details>
 
 ## Fix a skipped skill
 
-The script prints `skip` and exits with code 1 when it cannot link a skill. It skips a skill in these cases.
+The script prints `skip` and exits with code 1 when it cannot link a skill. The two sections below give each `skip` message and its fix.
 
 ### `skip ... is a real folder or file; remove it first`
 
@@ -104,4 +111,5 @@ The command skips a target when its config folder does not exist. It adds the li
 ## Next
 
 - [Pick a skill](../README.md#skills) from the skill tables.
-- Follow [a typical flow](../README.md#a-typical-flow) from idea to shipped change.
+- Follow the skills [from idea to shipped change](../README.md#go-from-idea-to-shipped-change).
+- Read the steps of your first skill in [`skills/summarize-changes/SKILL.md`](../skills/summarize-changes/SKILL.md).

@@ -16,17 +16,24 @@ The agent asks you questions one at a time, shows you a summary to approve, and 
 - **You stay in control**: skills ask for your approval before they write a spec, a docs plan, or your agent instruction files.
 - **Small context**: each skill loads only the text and scripts for the step in use.
 
+## How it works
+
+- **One folder for each skill**: `skills/<name>/SKILL.md` holds the steps. Some skills also have scripts that collect data or check results.
+- **Global links**: a script links each skill into `~/.agents/skills` and `~/.claude/skills`, so every project on your machine can use it.
+- **Two ways to start**: the agent picks a skill when your request matches it, or you call the skill by name.
+
 ## Get started
 
-1. Clone this repo, then link the skills:
+Clone this repo, then link the skills:
 
-   ```bash
-   node scripts/link-skills.mjs
-   ```
+```bash
+node scripts/link-skills.mjs
+```
 
-2. Start a new agent session in a git repo that has local changes. In Claude Code, call a skill, for example `/summarize-changes`.
-
-For the requirements, the link layout, and fixes for common problems, see [Install](docs/install.md).
+- [Install](docs/install.md): the requirements, a first skill call, and fixes for common problems.
+- [Skills](#skills): pick a skill for your task.
+- [Go from idea to shipped change](#go-from-idea-to-shipped-change): the skills in order.
+- Reference: each skill folder has a `SKILL.md` with its steps.
 
 ## Skills
 
@@ -75,7 +82,7 @@ For the requirements, the link layout, and fixes for common problems, see [Insta
 | [retro-skill](skills/retro-skill)            | 🧪 Beta | You ran a skill and want its status and the top change to improve it.                       |
 | [friction](skills/friction)                  | 🧪 Beta | You want agents to log skill and repo friction (`log`, `show`, `retro`, `triage`, `setup`). |
 
-## A typical flow
+## Go from idea to shipped change
 
 1. `prepare-spec` → turn the idea into `SPEC.md`.
 2. `implement-spec` → build it.
