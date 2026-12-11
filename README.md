@@ -1,14 +1,32 @@
 # Software Atelier Skills
 
-A small set of agent skills for everyday development work with Claude Code and Codex: from a rough idea to a verified, shipped change.
+Agent skills for everyday development work with Claude Code and Codex, from a rough idea to a verified, shipped change.
 
-## Quick start
+A skill is a folder of instructions and scripts that a coding agent loads when a task needs it. These skills cover the full loop: spec, build, verify, fix, and document. Use them if you build software with Claude Code or Codex and want each step to end in a checked result.
 
-```bash
-node scripts/link-skills.mjs
+```text
+> /prepare-spec Add a dark mode toggle to the settings page
 ```
 
-This links every skill as a global user skill. See [docs/install.md](docs/install.md) for details.
+The agent asks you questions one at a time, shows you a summary to approve, and then writes `SPEC.md`. Next, `/implement-spec` builds the change from that file.
+
+## Why
+
+- **Checked results**: each skill ends in something you can check, such as an approved spec, a commit for each fix, or a verdict with evidence.
+- **You stay in control**: skills ask for your approval before they write a spec, a plan, or a file outside the repo.
+- **Small context**: each skill loads only the text and scripts for the step in use.
+
+## Get started
+
+1. Clone this repo, then link the skills:
+
+   ```bash
+   node scripts/link-skills.mjs
+   ```
+
+2. Start a new agent session and call a skill, for example `/summarize-changes`.
+
+For the requirements, the link layout, and fixes for common problems, see [Install](docs/install.md).
 
 ## Skills
 
