@@ -72,6 +72,7 @@ Agents leave typical marks in text. Do not write them. Each line gives the tell 
 - Lists of bullets with bold leads, most often three bullets in each list. Fix: write a short paragraph, or a plain list with the number of items that is true.
 - Catchy phrases and idioms: "heavy lifting", "hands on the wheel", "Look, don't touch". Fix: state the fact.
 - Lead-in phrases: "Think of X as…", "Here is what…". Fix: start with the fact.
+- Page-purpose openers: "This page takes you from X to Y". Fix: when the title already says the purpose ("Install"), start with the first section.
 - Sentences that all have the same length and shape. Fix: mix short and long sentences, while you keep the targets.
 - Feature descriptions with no real output. Fix: show a real result from the project, or remove the claim.
 - Telegraphic fragments with no verb, such as "The only required reading; the rest is lookup." Fix: write full sentences.

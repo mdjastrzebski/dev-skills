@@ -1,7 +1,5 @@
 # Install
 
-This page takes you from a clone of this repo to a first skill call in Claude Code or Codex. You link each skill into your home folder, so every project on your machine can use it.
-
 ## Requirements
 
 - Node.js 22.13 or later.
