@@ -2,7 +2,7 @@
 
 Read this before you draft. These rules come from docs that work (react.dev, Reanimated, React Navigation, e2e.com) and from one docs set that does not work (a "word flood").
 
-The main readers are humans. Write for them first. If the project has its own style guide, it wins where it conflicts with this file. If the project's voice is already good, keep it.
+The main readers are humans. Write for them first. If the project has its own style guide, it wins where it conflicts with this file. If the project's voice is already good, keep it. The readers and voice in the approved plan decide the tone: plain means clear, not dry.
 
 ## Targets
 
