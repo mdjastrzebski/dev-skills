@@ -1,6 +1,6 @@
 # Reviewer brief
 
-Use this brief in step 3 only when your agent has no `code-review` skill. Start one fresh subagent: strong (`opus` / `sol`), high effort. Fill in the brackets. Do not give it the build report or the verify report: they can bias the review.
+Use this brief in step 3 only when your agent has no `code-review` skill. Start one fresh subagent: strong (`opus` / `sol`), high effort. Fill in the brackets from the state block, and the repo root from `git rev-parse --show-toplevel`. Do not give it the build report or the verify report: they can bias the review.
 
 ```text
 Review a code change for bugs. You did not write it. Repo root: [repo root]. Start point: [start point]. Use `git diff [start point]` and `git status` to see the change, with uncommitted and untracked files. Intent: [spec path, or "the PR or commit messages"]. Review level: [level].
