@@ -24,10 +24,9 @@ node <skill-base-dir>/scripts/friction.mjs log --scope <skill|repo> [--skill <na
   --category <category> --summary "<one line>" [--evidence "<command and short output>"]
 ```
 
-- Give `--skill-dir` with the base folder of the skill named in `--skill`, when you know it. Do not use the base folder of the friction skill. The script records the skill version from that folder, and fails if the folder is for another skill. Without the option, it searches the usual skill folders.
+- `--skill-dir`: the base folder of the skill in `--skill`, not of the friction skill. Give it when you know it.
 - Categories: `bug`, `flaky-test`, `low-value-test`, `broken-tooling`, `unclear-docs`, `workaround`, `paper-cut`.
 - Write the summary so that a reader without this session understands it. Name the file, test, or step.
 - Put a failing command and its key output line in `--evidence`, when you have one.
-- The script counts a repeated open entry instead of adding a new one. It keeps the `--evidence` of each repeat.
 
 Tell the user in one line what you logged, then continue the task. Do not stop the task to fix the friction.

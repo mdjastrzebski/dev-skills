@@ -407,17 +407,6 @@ test('log fails for a --skill-dir of another skill and writes no entry', () => {
   assert.equal(existsSync(join(root, 'friction', 'skills', 'fix-issues.jsonl')), false);
 });
 
-test('--skill-dir uses the name in the SKILL.md front matter', () => {
-  const { root, repo } = setupRepo(null);
-  const { skillsRepo, dir } = setupSkillRepo(root, 'renamed-folder');
-  writeFileSync(join(dir, 'SKILL.md'), '---\nname: fix-issues\ndescription: Fix.\n---\n');
-  commitAll(skillsRepo, root, 'add front matter');
-  const result = logSkill(repo, root, 'fix-issues', 'Unclear', ['--skill-dir', dir]);
-  assert.equal(result.status, 0, result.stderr);
-  const [entry] = readLog(root, 'skills', 'fix-issues');
-  assert.equal(entry.skillVersion.dir, dir);
-});
-
 test('log reads the commit when git log shows signatures', () => {
   const { root, repo } = setupRepo(null);
   const { skillsRepo, dir } = setupSkillRepo(root, 'fix-issues');
@@ -485,34 +474,6 @@ test('show marks an entry logged against an older skill version', () => {
     older.stdout,
     new RegExp(`version: ${commit}, older version: 1 commit to the skill since`),
   );
-});
-
-test('show marks an old entry without a version by date', () => {
-  const { root, repo } = setupRepo(null);
-  const { dir } = setupSkillRepo(root, 'fix-issues');
-  linkSkill(root, 'fix-issues', dir);
-  mkdirSync(join(root, 'friction', 'skills'), { recursive: true });
-  const legacy = {
-    id: '20200101-000000-abcd',
-    status: 'open',
-    date: '2020-01-01T00:00:00.000Z',
-    seen: ['2020-01-01T00:00:00.000Z'],
-    scope: 'skill',
-    category: 'unclear-docs',
-    summary: 'Old entry',
-    evidence: null,
-    skill: 'fix-issues',
-    repo: null,
-    branch: null,
-    cwd: repo,
-  };
-  writeFileSync(
-    join(root, 'friction', 'skills', 'fix-issues.jsonl'),
-    `${JSON.stringify(legacy)}\n`,
-  );
-  const result = run(repo, root, ['show']);
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /version: unknown, logged before the last skill change \(\d{4}-/);
 });
 
 test('a repeat after a skill change keeps the first version and adds a later one', () => {

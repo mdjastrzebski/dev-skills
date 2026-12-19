@@ -341,7 +341,7 @@ function versionLine(entry, versions) {
     return `none (${entry.skillVersionError})`;
   }
   if (entry.skillVersion === undefined) {
-    return legacyVersionLine(entry, versions);
+    return null;
   }
   const stored = shortVersion(entry.skillVersion);
   const current = versions.lookup(entry.skill, entry.skillVersion.dir);
@@ -367,24 +367,6 @@ function versionLine(entry, versions) {
   }
   const noun = commits === 1 ? 'commit' : 'commits';
   return `${stored}, older version: ${commits} ${noun} to the skill since`;
-}
-
-function legacyVersionLine(entry, versions) {
-  const current = versions.lookup(entry.skill, null);
-  if (current.skillVersion === null) {
-    return null;
-  }
-  const changed = gitIn(current.skillVersion.dir, [
-    'show',
-    '-s',
-    '--no-show-signature',
-    '--format=%cI',
-    current.skillVersion.commit,
-  ]);
-  if (!changed.ok || new Date(changed.out) <= new Date(entry.date)) {
-    return null;
-  }
-  return `unknown, logged before the last skill change (${changed.out.slice(0, 10)})`;
 }
 
 function currentVersions(repoTop) {
@@ -442,9 +424,6 @@ function versionAt(dir) {
   if (commit.out === '') {
     return { skillVersion: null, skillVersionError: 'no commit for the skill folder' };
   }
-  if (!/^[0-9a-f]{40,64}$/.test(commit.out)) {
-    return { skillVersion: null, skillVersionError: `unexpected commit "${commit.out}"` };
-  }
   const status = gitIn(dir, ['status', '--porcelain', '--', '.']);
   if (!status.ok) {
     return { skillVersion: null, skillVersionError: status.error };
@@ -469,20 +448,13 @@ function requireSkillDir(value, skill) {
     throw new Error(`invalid --skill-dir "${value}": use a folder that contains SKILL.md`);
   }
   const dir = realpathSync(value);
-  const name = skillName(dir);
+  const name = basename(dir);
   if (name !== skill) {
     throw new Error(
       `invalid --skill-dir "${value}": the folder is for skill "${name}", not "${skill}"`,
     );
   }
   return dir;
-}
-
-function skillName(dir) {
-  const content = readFileSync(join(dir, 'SKILL.md'), 'utf8');
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content);
-  const name = frontmatter && /^name:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(frontmatter[1]);
-  return name ? name[1] : basename(dir);
 }
 
 function readGitContext() {
