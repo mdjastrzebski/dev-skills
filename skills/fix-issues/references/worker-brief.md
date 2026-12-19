@@ -1,6 +1,6 @@
 # Worker brief
 
-Fill in the brackets, and give the full brief to the worker. A hard or moderate worker gets one issue. The tail worker gets all easy issues in plan order.
+Fill in the brackets, and give the full brief to the worker. A hard or moderate worker gets one issue. A tail worker gets all easy issues in plan order. If you fix the easy tail yourself, use this brief as your checklist.
 
 ```text
 You verify and fix the issues below, in the given order. Do not start subagents, push, or switch branches. When you start and when you finish each issue, append one short line to the progress file below.
