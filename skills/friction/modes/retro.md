@@ -18,11 +18,7 @@ Outside a git repository, run `show` without `--here`. Note the open entries.
 
 Go through this session. List problems in skills and in the repo. Look for retries, failed commands, workarounds, guesses, unclear skill steps, and flaky or slow tests.
 
-Skip:
-
-- problems that already have an open entry,
-- problems that you fixed in the current change,
-- your own mistakes, when the text was clear.
+Skip problems that already have an open entry.
 
 ## 4. Log each problem
 

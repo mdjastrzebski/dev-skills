@@ -20,13 +20,13 @@ If both have a problem, log two entries.
 ## 3. Log it
 
 ```sh
-node <skill-base-dir>/scripts/friction.mjs log --scope <skill|repo> [--skill <name>] \
+node <skill-base-dir>/scripts/friction.mjs log --scope <skill|repo> [--skill <name>] [--skill-dir <path>] \
   --category <category> --summary "<one line>" [--evidence "<command and short output>"]
 ```
 
+- `--skill-dir`: the base folder of the skill in `--skill`, not of the friction skill. Give it when you know it.
 - Categories: `bug`, `flaky-test`, `low-value-test`, `broken-tooling`, `unclear-docs`, `workaround`, `paper-cut`.
 - Write the summary so that a reader without this session understands it. Name the file, test, or step.
 - Put a failing command and its key output line in `--evidence`, when you have one.
-- The script counts a repeated open entry instead of adding a new one. It keeps the `--evidence` of each repeat.
 
 Tell the user in one line what you logged, then continue the task. Do not stop the task to fix the friction.

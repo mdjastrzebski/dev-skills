@@ -15,7 +15,7 @@ The script first prints the instruction line as `line: <text>`. Then it prints o
 
 ## 2. Ask the user
 
-Ask the user to approve the write to each `missing` file: `yes` or `no`. Do not run step 3 before the user says yes. If the user says no, stop.
+Ask the user to approve the write to each `missing` file: `yes` or `no`. If the user says no, stop.
 
 ## 3. Add the line
 

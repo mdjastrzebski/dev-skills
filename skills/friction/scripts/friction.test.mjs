@@ -10,6 +10,7 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -258,7 +259,7 @@ test('show --here includes skill entries logged in this repo only', () => {
   mkdirSync(otherRepo);
   git(otherRepo, root, ['init', '-q', '-b', 'main']);
   git(otherRepo, root, ['remote', 'add', 'origin', 'git@github.com:acme/other.git']);
-  const logSkill = (cwd, summary) =>
+  const logImplementSpec = (cwd, summary) =>
     run(cwd, root, [
       'log',
       '--scope',
@@ -270,8 +271,8 @@ test('show --here includes skill entries logged in this repo only', () => {
       '--summary',
       summary,
     ]);
-  assert.equal(logSkill(repo, 'Logged here').status, 0);
-  assert.equal(logSkill(otherRepo, 'Logged elsewhere').status, 0);
+  assert.equal(logImplementSpec(repo, 'Logged here').status, 0);
+  assert.equal(logImplementSpec(otherRepo, 'Logged elsewhere').status, 0);
   logRepo(repo, root, 'Repo problem');
 
   const result = run(repo, root, ['show', '--here']);
@@ -325,6 +326,174 @@ test('an empty FRICTION_DIR uses the default folder under HOME', () => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(existsSync(join(root, 'home', '.agents', 'friction', 'repos')));
   assert.equal(existsSync(join(repo, 'repos')), false);
+});
+
+test('log records the version of a symlinked skill', () => {
+  const { root, repo } = setupRepo('git@github.com:acme/widget.git');
+  const { dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  const result = logSkill(repo, root, 'fix-issues', 'Step 5 is unclear');
+  assert.equal(result.status, 0, result.stderr);
+  const commit = lastCommit(dir, root);
+  assert.match(result.stdout, new RegExp(`\\(version ${commit.slice(0, 7)}\\)$`, 'm'));
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.deepEqual(entry.skillVersion, { commit, dirty: false, dir });
+  assert.equal(entry.skillVersionError, undefined);
+});
+
+test('a commit to another folder does not change the skill version', () => {
+  const { root, repo } = setupRepo(null);
+  const { skillsRepo, dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  const commit = lastCommit(dir, root);
+  writeFileSync(join(skillsRepo, 'other', 'README.md'), 'changed\n');
+  commitAll(skillsRepo, root, 'other change');
+  assert.equal(logSkill(repo, root, 'fix-issues', 'Unclear').status, 0);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.commit, commit);
+});
+
+test('log marks a skill with uncommitted edits as dirty', () => {
+  const { root, repo } = setupRepo(null);
+  const { dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n\nEdited.\n');
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear');
+  assert.match(result.stdout, /, dirty\)$/m);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.dirty, true);
+});
+
+test('log writes the entry without a version for a skill outside git', () => {
+  const { root, repo } = setupRepo(null);
+  const dir = join(root, 'loose', 'fix-issues');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n');
+  linkSkill(root, 'fix-issues', dir);
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /\(no version: not in a git repository\)$/m);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion, null);
+  assert.equal(entry.skillVersionError, 'not in a git repository');
+});
+
+test('log writes the entry without a version when no skill folder exists', () => {
+  const { root, repo } = setupRepo(null);
+  const result = logSkill(repo, root, 'ghost', 'Unclear');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /\(no version: skill folder not found\)$/m);
+  const [entry] = readLog(root, 'skills', 'ghost');
+  assert.equal(entry.skillVersionError, 'skill folder not found');
+});
+
+test('log fails for a --skill-dir without SKILL.md and writes no entry', () => {
+  const { root, repo } = setupRepo(null);
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear', [
+    '--skill-dir',
+    join(root, 'missing'),
+  ]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /invalid --skill-dir/);
+  assert.equal(existsSync(join(root, 'friction', 'skills', 'fix-issues.jsonl')), false);
+});
+
+test('log fails for a --skill-dir of another skill and writes no entry', () => {
+  const { root, repo } = setupRepo(null);
+  const other = setupSkillRepo(root, 'friction');
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear', ['--skill-dir', other.dir]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /is for skill "friction", not "fix-issues"/);
+  assert.equal(existsSync(join(root, 'friction', 'skills', 'fix-issues.jsonl')), false);
+});
+
+test('log reads the commit when git log shows signatures', () => {
+  const { root, repo } = setupRepo(null);
+  const { skillsRepo, dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  const key = join(root, 'signing-key');
+  execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]);
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n\nSigned.\n');
+  git(skillsRepo, root, ['add', '-A']);
+  git(skillsRepo, root, [
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.com',
+    '-c',
+    'gpg.format=ssh',
+    '-c',
+    `user.signingkey=${key}`,
+    'commit',
+    '-q',
+    '-S',
+    '-m',
+    'signed change',
+  ]);
+  git(skillsRepo, root, ['config', 'log.showSignature', 'true']);
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear');
+  assert.equal(result.status, 0, result.stderr);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.commit, git(dir, root, ['rev-parse', 'HEAD']));
+});
+
+test('--skill-dir wins, and a repo-local skill wins over the global one', () => {
+  const { root, repo } = setupRepo(null);
+  const global = setupSkillRepo(root, 'fix-issues', 'global-skills');
+  linkSkill(root, 'fix-issues', global.dir);
+  const local = join(repo, '.claude', 'skills', 'fix-issues');
+  mkdirSync(local, { recursive: true });
+  writeFileSync(join(local, 'SKILL.md'), '# Local\n');
+  commitAll(repo, root, 'local skill');
+  const explicit = setupSkillRepo(root, 'fix-issues', 'explicit-skills');
+
+  assert.equal(logSkill(repo, root, 'fix-issues', 'First').status, 0);
+  assert.equal(
+    logSkill(repo, root, 'fix-issues', 'Second', ['--skill-dir', explicit.dir]).status,
+    0,
+  );
+  const [first, second] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(first.skillVersion.dir, local);
+  assert.equal(second.skillVersion.dir, explicit.dir);
+});
+
+test('show marks an entry logged against an older skill version', () => {
+  const { root, repo } = setupRepo(null);
+  const { dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  assert.equal(logSkill(repo, root, 'fix-issues', 'Unclear').status, 0);
+  const commit = lastCommit(dir, root).slice(0, 7);
+
+  const current = run(repo, root, ['show']);
+  assert.match(current.stdout, new RegExp(`^  - version: ${commit}$`, 'm'));
+
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n\nFixed.\n');
+  commitAll(dir, root, 'fix the skill');
+  const older = run(repo, root, ['show']);
+  assert.match(
+    older.stdout,
+    new RegExp(`version: ${commit}, older version: 1 commit to the skill since`),
+  );
+});
+
+test('a repeat after a skill change keeps the first version and adds a later one', () => {
+  const { root, repo } = setupRepo(null);
+  const { dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  const first = lastCommit(dir, root);
+  assert.equal(logSkill(repo, root, 'fix-issues', 'Unclear').status, 0);
+  assert.equal(logSkill(repo, root, 'fix-issues', 'Unclear').status, 0);
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n\nTried a fix.\n');
+  commitAll(dir, root, 'try a fix');
+  const second = lastCommit(dir, root);
+  assert.equal(logSkill(repo, root, 'fix-issues', 'Unclear').status, 0);
+
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.commit, first);
+  assert.equal(entry.laterVersions.length, 1);
+  assert.equal(entry.laterVersions[0].commit, second);
+  const shown = run(repo, root, ['show']);
+  assert.match(shown.stdout, /the problem stayed after a skill change/);
 });
 
 const LINE =
@@ -449,6 +618,57 @@ function logRepo(cwd, root, summary) {
   ]);
 }
 
+function logSkill(cwd, root, skill, summary, extra = []) {
+  return run(cwd, root, [
+    'log',
+    '--scope',
+    'skill',
+    '--skill',
+    skill,
+    '--category',
+    'unclear-docs',
+    '--summary',
+    summary,
+    ...extra,
+  ]);
+}
+
+function setupSkillRepo(root, skill, folder = 'skills-repo') {
+  const skillsRepo = join(root, folder);
+  const dir = join(skillsRepo, 'skills', skill);
+  mkdirSync(dir, { recursive: true });
+  mkdirSync(join(skillsRepo, 'other'));
+  writeFileSync(join(dir, 'SKILL.md'), `# ${skill}\n`);
+  writeFileSync(join(skillsRepo, 'other', 'README.md'), 'other\n');
+  git(skillsRepo, root, ['init', '-q', '-b', 'main']);
+  commitAll(skillsRepo, root, 'add skill');
+  return { skillsRepo, dir };
+}
+
+function linkSkill(root, skill, dir) {
+  const skillsFolder = join(root, 'claude', 'skills');
+  mkdirSync(skillsFolder, { recursive: true });
+  symlinkSync(dir, join(skillsFolder, skill));
+}
+
+function commitAll(cwd, root, message) {
+  git(cwd, root, ['add', '-A']);
+  git(cwd, root, [
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.com',
+    'commit',
+    '-q',
+    '-m',
+    message,
+  ]);
+}
+
+function lastCommit(dir, root) {
+  return git(dir, root, ['log', '-1', '--format=%H', '--', '.']);
+}
+
 function setupRepo(remote) {
   const root = makeRoot();
   const repo = join(root, 'repo');
@@ -511,7 +731,7 @@ function isolatedEnv(root) {
     Object.entries(process.env).filter(
       ([name]) =>
         !name.startsWith('GIT_') &&
-        !['FRICTION_DIR', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME'].includes(name),
+        !['FRICTION_DIR', 'CLAUDE_CONFIG_DIR', 'CODEX_HOME', 'AGENTS_SKILLS_DIR'].includes(name),
     ),
   );
   return {
@@ -520,6 +740,7 @@ function isolatedEnv(root) {
     FRICTION_DIR: join(root, 'friction'),
     CLAUDE_CONFIG_DIR: join(root, 'claude'),
     CODEX_HOME: join(root, 'codex'),
+    AGENTS_SKILLS_DIR: join(root, 'agents-skills'),
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_CEILING_DIRECTORIES: root,
