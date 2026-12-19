@@ -9,7 +9,7 @@ Build the smallest thing that lets the user see the idea, check it, or explore s
 
 ## 1. Ask the key questions
 
-- Ask one question per message: usually 3-5 questions, 8 at most.
+- Usually ask 3-5 questions, 8 at most. With complete input, ask none. Ask up to 3 independent questions in one message. If the answer to a question can change a later question or its options, ask it alone in its message.
 - First, ask the goal: prove the idea, or explore solutions. Skip if the idea says it.
 - Then ask only about decisions that change what you build, for example the main flow, the tools, who uses the prototype, and the hardest case. Do not ask what the code can answer.
 - If best-practice choices exist, give up to 3 options plus "Other", and mark one option as recommended. Else, ask an open question.
