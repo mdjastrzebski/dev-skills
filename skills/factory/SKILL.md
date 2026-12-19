@@ -16,12 +16,11 @@ Ask every question in step 1, then run to the end with no user stops: the user i
 - Review mode: on the default branch with no changes, say "no changes" and stop. If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Get the check plan, ranked (new behavior, old path, edge cases), one line per check:
   - Build mode: read the spec and note the design gaps. Write the plan from the acceptance criteria and claims of the spec. Reason: `verify-in-practice` stops with "no changes" before code exists.
-  - Review mode: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). It runs `verify-in-practice` on the target up to its ranked check plan, and returns the plan instead of asking. If it returns a checkout warning, stop and say so.
+  - Review mode: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). It runs `verify-in-practice` on the target up to its questions about checks and target, and returns the plan and those questions word for word instead of asking. If it returns a checkout warning, stop and say so.
   - Mark user-only checks (physical device, OAuth, manual settings). Leave them out of the choices: they go to **Not proven**.
 - Ask in one message, with your question tool if you have one, and wait. Make each question stand alone: the user may see only the question dialog.
-  - **Checks:** multiple choice, one option per rank group (new behavior, old path, edge cases), recommended groups first. In each option, name its checks in plain words: what each one does and proves. Do not use check numbers.
+  - **Checks and target:** review mode: ask the questions of the verify subagent unchanged, except that you leave out the user-only checks. Build mode: ask in the same form, one option per check in rank order, with the new-behavior checks recommended. Ask about a target only if more than one target (browser, emulator, simulator) can run the checks, and recommend the cheapest local one. The answer approves you to start that target.
   - **Review level:** build mode default is "follow builder difficulty" (simple → `low`, moderate → `medium`, hard → `high`). Review mode default comes from diff size and risk: small or familiar → `low`, usual logic → `medium`, subtle logic, security, data, or concurrency → `high`. Use `xhigh` or `max` only if the user names it.
-  - **Target:** only if more than one target (browser, emulator, simulator) can run the checks. Recommend the cheapest local target. The answer approves you to start that target.
   - Build mode: the design gaps, and the questions of `implement-spec` about current changes and a new branch (if on the default branch). Do not ask about the PR: the build always opens a draft PR.
   - Review mode with uncommitted changes or on the default branch: what to do with the changes, and a new branch name. Reason: `fix-issues` asks both.
 
