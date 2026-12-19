@@ -23,17 +23,19 @@ Verify and fix the issues one worker at a time. If your agent cannot start subag
    - Moderate: its own worker, standard (`sonnet` / `terra`), high effort.
    - Easy: the tail worker, standard, medium effort.
 7. **Show the plan** in your response, in fix order: `ID | difficulty | worker | issue`. Then start step 8. Do not wait for approval.
-8. **Fix the hard and moderate issues** in plan order. For each issue, fill the [worker brief](references/worker-brief.md) with the issue, its leads, the use case, and the earlier commits. Pass user context in its own field. Do not add a cause, a fix, or a verdict of your own. Start one subagent with the model and effort from step 6, then do step 9 before the next issue.
+8. **Fix the hard and moderate issues** in plan order. For each issue, fill the [worker brief](references/worker-brief.md) with the issue, its leads, the use case, and the earlier commits. Pass user context in its own field. Do not add a cause, a fix, or a verdict of your own. Start one subagent with the model and effort from step 6, then do step 9 before the next issue. For NEEDS_DECISION, keep the worker's `OPTIONS` and go on with the next issue.
 9. **Check the commits.** Workers commit each fixed issue. For each reported commit, check that `git show --stat` matches the worker's `CHANGES`, holds one issue only, and stays in the issue's scope. Revert edits outside the scope in a new commit. Check that `git status` is clean. Never amend, squash, or push.
 10. **Fix the easy tail.** Fill one worker brief with all easy issues in plan order, their leads, the use case, and the earlier commits. Pass user context in its own field. Start one subagent, then do step 9.
-11. **Run all checks** once on the full repo. For each failure, find the commit that caused the failure, or report that the failure was already there. Tell the user.
-12. **Summarize.** In your response, show a table in plan order. For NOT_WORTH_FIXING, put the worker's `SEVERITY` and `TRADE-OFF` in the Note:
+11. **Ask about decisions.** If an issue has the verdict NEEDS_DECISION, ask the user about all such issues in one question: for each issue, its options and the recommendation. For each picked option, fill a worker brief with the issue and the option as user context, start a new worker (the model from step 6), then do step 9. Mark an issue that the user defers as NEEDS_DECISION in the table.
+12. **Run all checks** once on the full repo. For each failure, find the commit that caused the failure, or report that the failure was already there. Tell the user.
+13. **Summarize.** In your response, show a table in plan order. For NOT_WORTH_FIXING, put the worker's `SEVERITY` and `TRADE-OFF` in the Note:
 
     ```text
     | ID | Verdict | Commit | Note |
     | #3 | VALID   | a1b2c3d fix: ... | |
     | #1 | PARTIAL | d4e5f6a fix: ... | real cause was X |
     | #4 | NOT_WORTH_FIXING | - | low, edge case; gain too small for the risk |
+    | #5 | NEEDS_DECISION | - | user deferred: migrate or keep the old column |
     ```
 
     Then give one line with a count for each verdict, the reason for each failure, and the checks with their results.

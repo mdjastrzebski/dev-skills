@@ -19,6 +19,7 @@ For each issue:
    - PARTIAL: partly wrong or misdiagnosed, but a real problem remains. Write the corrected issue, and fix that.
    - ALREADY_FIXED: the problem is gone.
    - INVALID: the claim is false.
+   - NEEDS_DECISION: the fix needs a choice that the issue does not settle, and the choice changes behavior, data, a schema, or a public interface, or the repo rules leave the choice to the user. Make no edits. Give 2-3 options and a recommendation in OPTIONS.
    - NOT_WORTH_FIXING: real, with no security impact in the intended use, and the benefit does not justify the work or the risk. The fix cost can be low. Give the reason in SEVERITY and TRADE-OFF. Else, use VALID or PARTIAL.
 4. For VALID or PARTIAL, make the smallest full fix. Add or update a test if the area has tests.
 5. Run the cheap checks (lint, typecheck) on the full repo. Run the tests that can catch a regression from your change, including the tests of callers whose behavior changed. If you cannot tell which tests those are, run the full test suite. Failures that also occur without your edits do not count. If you cannot fix the issue cleanly, or the checks fail, undo your edits for this issue and report FAILED.
@@ -26,10 +27,11 @@ For each issue:
 
 Reply with one block for each issue, and no diffs or logs:
 ID: [issue ID]
-VERDICT: VALID | PARTIAL | ALREADY_FIXED | INVALID | NOT_WORTH_FIXING | FAILED
+VERDICT: VALID | PARTIAL | ALREADY_FIXED | INVALID | NOT_WORTH_FIXING | NEEDS_DECISION | FAILED
 ISSUE: [corrected issue for PARTIAL, else "same"]
 REASON: [1-3 sentences of evidence]
-SEVERITY: [critical | high | medium | low for VALID, PARTIAL, NOT_WORTH_FIXING, and FAILED (if known, else "unknown"). "none" for ALREADY_FIXED and INVALID.]
+SEVERITY: [critical | high | medium | low for VALID, PARTIAL, NOT_WORTH_FIXING, NEEDS_DECISION, and FAILED (if known, else "unknown"). "none" for ALREADY_FIXED and INVALID.]
+OPTIONS: [NEEDS_DECISION only: 2-3 options, one line each, then "Recommend: [option]". Else "none".]
 TRADE-OFF: [NOT_WORTH_FIXING only: why the benefit does not justify the work or the risk, with the fix cost, in one sentence. Else "none".]
 CHANGES: [files and what changed, or "none"]
 CHECKS: [commands and results, or "none"]
