@@ -26,8 +26,8 @@ Ask every question in step 1, then run to the end with no user stops: the user i
 
 ## 2. Build (build mode only)
 
-- **Say** `Building: implement-spec`. Record `HEAD` as the start point.
-- Run `implement-spec` with the spec. Give it the gap answers as decisions, the Intake answers for changes and branch, and "open a draft PR". If it fails or reports a blocker, stop and report.
+- **Say** `Building: implement-spec`. Do the Intake answers for changes and branch first (commit, new branch), then record `HEAD` as the start point. Reason: earlier work must stay out of the verify and review diff.
+- Run `implement-spec` with the spec. Give it the gap answers as decisions, "the changes and branch are done", and "open a draft PR". If it fails or reports a blocker, stop and report.
 - Record its builder difficulty, model, effort, and PR. Set the review level from the difficulty if the user chose "follow builder difficulty".
 
 ## 3. Verify and review (in parallel)
