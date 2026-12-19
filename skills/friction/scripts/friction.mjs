@@ -9,6 +9,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   renameSync,
   statSync,
   unlinkSync,
@@ -65,6 +66,7 @@ function runLog(args) {
       category: { type: 'string' },
       summary: { type: 'string' },
       evidence: { type: 'string' },
+      'skill-dir': { type: 'string' },
     },
   });
   const scope = requireChoice('scope', values.scope, SCOPES);
@@ -74,20 +76,27 @@ function runLog(args) {
   if (scope === 'skill' && skill === null) {
     throw new Error('missing --skill: scope skill needs the skill name');
   }
+  if (values['skill-dir'] !== undefined && skill === null) {
+    throw new Error('--skill-dir needs --skill');
+  }
+  const explicitDir =
+    values['skill-dir'] === undefined ? null : requireSkillDir(values['skill-dir']);
   const context = readGitContext();
   if (scope === 'repo' && context === null) {
     throw new Error('scope repo needs a git repository in the current folder');
   }
   const name = scope === 'skill' ? skill : context.slug;
   const file = logFile(scope, name);
+  const version =
+    skill === null ? null : readSkillVersion(skill, explicitDir, context?.top ?? null);
   mkdirSync(join(frictionRoot(), dirFor(scope)), { recursive: true });
   const message = withLock(file, () =>
-    logEntry(file, { scope, category, summary, skill, context }, values.evidence),
+    logEntry(file, { scope, category, summary, skill, context, version }, values.evidence),
   );
-  console.log(message);
+  console.log(`${message}${versionSuffix(version)}`);
 }
 
-function logEntry(file, { scope, category, summary, skill, context }, evidence) {
+function logEntry(file, { scope, category, summary, skill, context, version }, evidence) {
   const entries = readEntries(file);
   const now = new Date().toISOString();
   const repeated = entries.find(
@@ -97,6 +106,10 @@ function logEntry(file, { scope, category, summary, skill, context }, evidence) 
     repeated.seen.push(now);
     if (evidence !== undefined) {
       repeated.laterEvidence = [...(repeated.laterEvidence ?? []), { date: now, evidence }];
+    }
+    if (versionChanged(repeated, version)) {
+      const { commit, dirty } = version.skillVersion;
+      repeated.laterVersions = [...(repeated.laterVersions ?? []), { date: now, commit, dirty }];
     }
     writeEntries(file, entries);
     return `repeated: ${repeated.id} (seen ${repeated.seen.length} times) in ${file}`;
@@ -111,6 +124,7 @@ function logEntry(file, { scope, category, summary, skill, context }, evidence) 
     summary,
     evidence: evidence ?? null,
     skill,
+    ...version,
     repo: context?.repo ?? null,
     branch: context?.branch ?? null,
     cwd: process.cwd(),
@@ -118,6 +132,24 @@ function logEntry(file, { scope, category, summary, skill, context }, evidence) 
   const separator = endsWithoutNewline(file) ? '\n' : '';
   appendFileSync(file, `${separator}${JSON.stringify(entry)}\n`);
   return `logged: ${entry.id} in ${file}`;
+}
+
+function versionChanged(entry, version) {
+  if (!version?.skillVersion || !entry.skillVersion) {
+    return false;
+  }
+  const last = entry.laterVersions?.at(-1) ?? entry.skillVersion;
+  return last.commit !== version.skillVersion.commit || last.dirty !== version.skillVersion.dirty;
+}
+
+function versionSuffix(version) {
+  if (version === null) {
+    return '';
+  }
+  if (version.skillVersion === null) {
+    return ` (no version: ${version.skillVersionError})`;
+  }
+  return ` (version ${shortVersion(version.skillVersion)})`;
 }
 
 function endsWithoutNewline(file) {
@@ -151,6 +183,7 @@ function runShow(args) {
       throw new Error('--here needs a git repository in the current folder');
     }
   }
+  const versions = currentVersions(git(['rev-parse', '--show-toplevel']));
   const sections = [];
   for (const scope of scopes) {
     for (const file of listLogFiles(scope)) {
@@ -163,7 +196,7 @@ function runShow(args) {
           (values.all || entry.status === 'open') && belongsHere(here, scope, fileName, entry),
       );
       if (entries.length > 0) {
-        sections.push(formatSection(scope, fileName, file, entries));
+        sections.push(formatSection(scope, fileName, file, entries, versions));
       }
     }
   }
@@ -266,7 +299,7 @@ function isDirectory(folder) {
   return existsSync(folder) && statSync(folder).isDirectory();
 }
 
-function formatSection(scope, name, file, entries) {
+function formatSection(scope, name, file, entries, versions) {
   const lines = [`## ${scope}: ${name}`, `\`${file}\``, ''];
   for (const entry of entries) {
     const count = entry.seen.length > 1 ? ` (seen ${entry.seen.length}×)` : '';
@@ -281,6 +314,15 @@ function formatSection(scope, name, file, entries) {
     if (context.length > 0) {
       lines.push(`  - ${context.join(', ')}`);
     }
+    const version = entry.skill ? versionLine(entry, versions) : null;
+    if (version) {
+      lines.push(`  - version: ${version}`);
+    }
+    for (const later of entry.laterVersions ?? []) {
+      lines.push(
+        `  - seen again at version ${shortVersion(later)} (${later.date.slice(0, 10)}): the problem stayed after a skill change`,
+      );
+    }
     if (entry.evidence) {
       lines.push(`  - evidence: ${entry.evidence}`);
     }
@@ -294,6 +336,132 @@ function formatSection(scope, name, file, entries) {
   return lines.join('\n');
 }
 
+function versionLine(entry, versions) {
+  if (entry.skillVersion === null) {
+    return `none (${entry.skillVersionError})`;
+  }
+  if (entry.skillVersion === undefined) {
+    return legacyVersionLine(entry, versions);
+  }
+  const stored = shortVersion(entry.skillVersion);
+  const current = versions.lookup(entry.skill, entry.skillVersion.dir);
+  if (current.skillVersion === null) {
+    return `${stored}, current version unknown (${current.skillVersionError})`;
+  }
+  if (current.skillVersion.commit === entry.skillVersion.commit) {
+    return stored;
+  }
+  const count = gitIn(current.skillVersion.dir, [
+    'rev-list',
+    '--count',
+    `${entry.skillVersion.commit}..HEAD`,
+    '--',
+    '.',
+  ]);
+  if (!count.ok) {
+    return `${stored}, older version: commit not found`;
+  }
+  const commits = Number(count.out);
+  if (commits === 0) {
+    return `${stored}, not on the current branch of the skill`;
+  }
+  const noun = commits === 1 ? 'commit' : 'commits';
+  return `${stored}, older version: ${commits} ${noun} to the skill since`;
+}
+
+function legacyVersionLine(entry, versions) {
+  const current = versions.lookup(entry.skill, null);
+  if (current.skillVersion === null) {
+    return null;
+  }
+  const changed = gitIn(current.skillVersion.dir, ['log', '-1', '--format=%cI', '--', '.']);
+  if (!changed.ok || new Date(changed.out) <= new Date(entry.date)) {
+    return null;
+  }
+  return `unknown, logged before the last skill change (${changed.out.slice(0, 10)})`;
+}
+
+function currentVersions(repoTop) {
+  const cache = new Map();
+  return {
+    lookup(skill, storedDir) {
+      const key = `${skill}\0${storedDir ?? ''}`;
+      if (!cache.has(key)) {
+        const dir =
+          storedDir !== null && isSkillDir(storedDir)
+            ? storedDir
+            : findSkillDir(skill, null, repoTop);
+        cache.set(key, dir === null ? notFound() : versionAt(dir));
+      }
+      return cache.get(key);
+    },
+  };
+}
+
+function readSkillVersion(skill, explicitDir, repoTop) {
+  const dir = findSkillDir(skill, explicitDir, repoTop);
+  return dir === null ? notFound() : versionAt(dir);
+}
+
+function findSkillDir(skill, explicitDir, repoTop) {
+  if (explicitDir !== null) {
+    return explicitDir;
+  }
+  const claudeFolder = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+  const agentsSkills = process.env.AGENTS_SKILLS_DIR || join(homedir(), '.agents', 'skills');
+  const codexFolder = process.env.CODEX_HOME || join(homedir(), '.codex');
+  const candidates = [
+    repoTop && join(repoTop, '.claude', 'skills', skill),
+    repoTop && join(repoTop, '.agents', 'skills', skill),
+    join(claudeFolder, 'skills', skill),
+    join(agentsSkills, skill),
+    join(codexFolder, 'skills', skill),
+  ].filter(Boolean);
+  const found = candidates.find(isSkillDir);
+  return found === undefined ? null : realpathSync(found);
+}
+
+function versionAt(dir) {
+  const inside = gitIn(dir, ['rev-parse', '--is-inside-work-tree']);
+  if (!inside.ok) {
+    const reason = /not a git repository/i.test(inside.error)
+      ? 'not in a git repository'
+      : inside.error;
+    return { skillVersion: null, skillVersionError: reason };
+  }
+  const commit = gitIn(dir, ['log', '-1', '--format=%H', '--', '.']);
+  if (!commit.ok) {
+    return { skillVersion: null, skillVersionError: commit.error };
+  }
+  if (commit.out === '') {
+    return { skillVersion: null, skillVersionError: 'no commit for the skill folder' };
+  }
+  const status = gitIn(dir, ['status', '--porcelain', '--', '.']);
+  if (!status.ok) {
+    return { skillVersion: null, skillVersionError: status.error };
+  }
+  return { skillVersion: { commit: commit.out, dirty: status.out !== '', dir } };
+}
+
+function notFound() {
+  return { skillVersion: null, skillVersionError: 'skill folder not found' };
+}
+
+function shortVersion(version) {
+  return `${version.commit.slice(0, 7)}${version.dirty ? ', dirty' : ''}`;
+}
+
+function isSkillDir(dir) {
+  return isDirectory(dir) && existsSync(join(dir, 'SKILL.md'));
+}
+
+function requireSkillDir(value) {
+  if (!isSkillDir(value)) {
+    throw new Error(`invalid --skill-dir "${value}": use a folder that contains SKILL.md`);
+  }
+  return realpathSync(value);
+}
+
 function readGitContext() {
   const top = git(['rev-parse', '--show-toplevel']);
   if (top === null) {
@@ -302,7 +470,7 @@ function readGitContext() {
   const remote = git(['remote', 'get-url', 'origin']);
   const repo = remote ? parseRemote(remote) : localIdentity(top);
   const branch = git(['branch', '--show-current']) || null;
-  return { repo, branch, slug: slugify(repo) };
+  return { repo, branch, slug: slugify(repo), top };
 }
 
 function parseRemote(remote) {
@@ -338,6 +506,19 @@ function git(args) {
     }).trim();
   } catch {
     return null;
+  }
+}
+
+function gitIn(dir, args) {
+  try {
+    const out = execFileSync('git', ['-C', dir, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim();
+    return { ok: true, out };
+  } catch (error) {
+    const message = String(error.stderr ?? '').trim() || error.message;
+    return { ok: false, error: message.split('\n')[0] };
   }
 }
 

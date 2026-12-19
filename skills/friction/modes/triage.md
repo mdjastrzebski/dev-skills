@@ -12,7 +12,9 @@ node <skill-base-dir>/scripts/friction.mjs show [--here | --scope <skill|repo>] 
 
 ## 2. Check each entry
 
+- Check entries marked `older version` or `logged before the last skill change` first. These entries are often stale, because the skill changed after the entry.
 - Check that the problem still exists: read the file, or run the failing command once. Mark entries that are already fixed as `stale`.
+- An entry that was `seen again` after a skill change has a problem that the change did not fix. Rank it high.
 - Group entries that have the same cause.
 - Rank by cost: repeated entries (`seen N×`) and blocked work first.
 
