@@ -20,7 +20,7 @@
 - If a skill starts subagents, set the model and effort explicitly. Use only standard (`sonnet` / `terra`) or strong (`opus` / `sol`). Never use frontier (`fable` / `astra`): it costs too much. This rule is for subagents that the skill starts. A skill can recommend frontier to the user if it gives a reason.
 - When you author a skill, identify steps that a short script can do better than the agent. Suggest a script for these steps. See [Script authoring](script-authoring.md).
 - Make skills report problems, not hide them. If a step fails:
-  - Fix the problem and note it in the report when the fix is cheap, local, and reversible. Example: `nvm use`. Do not turn off the sandbox or open the network on your own, unless the step says so, as in `verify-in-practice` step 1.
+  - Fix the problem and note it in the report when the fix is cheap, local, and reversible. Example: `nvm use`. Do not turn off the sandbox unless the step says so.
   - Stop and ask when the fix changes the scope or behavior, touches shared or external systems, needs a decision, or skips or weakens a check.
   - Never report a failed check as passed.
   - Keep the stop conditions of the skill, for example "On error, show the message and stop" for a script.
