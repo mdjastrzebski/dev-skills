@@ -34,11 +34,12 @@ node scripts/link-skills.mjs
 
 ### Build
 
-| Skill                                   | Status   | What it does                                                            |
-| --------------------------------------- | -------- | ----------------------------------------------------------------------- |
-| [implement-spec](skills/implement-spec) | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.     |
-| [fix-issues](skills/fix-issues)         | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix. |
-| [write-docs](skills/write-docs)         | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.         |
+| Skill                                   | Status   | What it does                                                                                        |
+| --------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| [implement-spec](skills/implement-spec) | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.                                 |
+| [factory](skills/factory)               | 🧪 Beta  | Builds a spec, or takes a finished branch, then verifies, reviews, and fixes it while you are away. |
+| [fix-issues](skills/fix-issues)         | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix.                             |
+| [write-docs](skills/write-docs)         | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                                     |
 
 ### Verify
 
@@ -73,6 +74,8 @@ node scripts/link-skills.mjs
 3. Understand the change with `summarize-changes`, and prove it with `verify-in-practice`.
 4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
+
+To run steps 2 to 5 while you are away, use `factory`. It asks all its questions at the start. To run only steps 3 to 5 on a finished branch or PR, give `factory` the branch or PR.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
