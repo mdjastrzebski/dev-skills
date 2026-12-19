@@ -5,7 +5,7 @@ description: Use when the user has a spec and wants it built ("implement the spe
 
 # Implement Spec
 
-Build the spec in a sized subagent, then verify. Do not write the code yourself. Do not re-open the spec. If a step fails, try at most one quick alternative. Else tell the user and ask what to do.
+Build the spec in a sized subagent, then verify. Do not write the code yourself. Do not re-open the spec. If a step fails, fix it when the fix is cheap, local, and reversible (for example `nvm use`), and note it in the report. Stop and ask the user when the fix changes the scope or behavior, touches shared or external systems, needs a decision, or skips or weakens a check. Never report a failed check as passed.
 
 Narrate in one-line updates. The user sees your text, not your tool calls.
 
