@@ -46,8 +46,8 @@ Ask every question in step 1, then run to the end with no user stops: the user i
 
 ## 5. Push and report
 
-- **Say** `Reporting`. If there is a PR, push the fix commits once. Else do not push or open a PR.
-- Mark the PR ready for review only if all full checks pass, every verify check passed or its problem is fixed, and no NEEDS_DECISION item is open. Else leave it a draft and say why.
+- **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
+- Mark a draft PR ready for review only if all full checks pass, every verify check passed or its problem is fixed, and no NEEDS_DECISION item is open. Else leave it a draft and say why. Do not change the state of a PR that is already ready.
 - Report in your response:
   - **Mode** (in build mode, with the builder difficulty, model, and effort) and **Review** (level and finding count).
   - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
