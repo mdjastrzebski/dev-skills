@@ -5,7 +5,7 @@ description: Use when the user wants a change taken to a clean branch while they
 
 # Factory
 
-Ask every question in step 1, then run to the end with no user stops: the user is away. Use other skills only by name, input, and output. Tell each skill that the user is away, so it records choices in its report and does not ask. If a skill or subagent still asks the user after step 1, do not guess an answer: stop and report the question. Between steps, keep only the state block: mode, spec path, start point, PR, review level, picked checks, target, push choice. Do not pass a report from one skill to the next. Narrate in one-line updates: start each step with its **Say** line, and when a skill or subagent finishes, say `<what finished>. Next: <next>`. If a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Keep the stop conditions of each step. Never report a failed check as passed. Do not write to shared systems (GitHub, issue trackers, shared data) beyond the branch, PR, and push that the user approved in step 1.
+Ask every question in step 1, then run to the end with no user stops: the user is away. Use other skills only by name, input, and output. Tell each skill that the user is away, so it records choices in its report and does not ask. If a skill or subagent still asks the user after step 1, do not guess an answer: stop and report the question. Between steps, keep only the state block: mode, spec path, start point, PR, review level, picked checks, target. Do not pass a report from one skill to the next. Narrate in one-line updates: start each step with its **Say** line, and when a skill or subagent finishes, say `<what finished>. Next: <next>`. If a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Keep the stop conditions of each step. Never report a failed check as passed. Do not write to shared systems (GitHub, issue trackers, shared data) beyond the branch from step 1, the draft PR, and the push and ready mark of step 5.
 
 ## 1. Intake (the only user stop)
 
@@ -18,40 +18,40 @@ Ask every question in step 1, then run to the end with no user stops: the user i
   - Build mode: read the spec and note the design gaps. Write the plan from the acceptance criteria and claims of the spec. Reason: `verify-in-practice` stops with "no changes" before code exists.
   - Review mode: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). It runs `verify-in-practice` on the target up to its ranked check plan, and returns the plan instead of asking. If it returns a checkout warning, stop and say so.
   - Mark user-only checks (physical device, OAuth, manual settings). Leave them out of the choices: they go to **Not proven**.
-- Ask in one message, with your question tool if you have one, and wait:
-  - **Checks:** multiple choice in rank order. The first option is "all recommended". **Extra checks:** let verify add automatable checks that the diff needs. Recommend yes.
+- Ask in one message, with your question tool if you have one, and wait. Make each question stand alone: the user may see only the question dialog.
+  - **Checks:** multiple choice, one option per rank group (new behavior, old path, edge cases), recommended groups first. In each option, name its checks in plain words: what each one does and proves. Do not use check numbers.
   - **Review level:** build mode default is "follow builder difficulty" (simple → `low`, moderate → `medium`, hard → `high`). Review mode default comes from diff size and risk: small or familiar → `low`, usual logic → `medium`, subtle logic, security, data, or concurrency → `high`. Use `xhigh` or `max` only if the user names it.
   - **Target:** only if more than one target (browser, emulator, simulator) can run the checks. Recommend the cheapest local target. The answer approves you to start that target.
-  - Build mode: the design gaps, and the questions of `implement-spec` (commit current changes, new branch if on the default branch, draft PR). Say that `implement-spec` pushes to a draft PR during the build.
+  - Build mode: the design gaps, and the questions of `implement-spec` about current changes and a new branch (if on the default branch). Do not ask about the PR: the build always opens a draft PR.
   - Review mode with uncommitted changes or on the default branch: what to do with the changes, and a new branch name. Reason: `fix-issues` asks both.
-  - **Push** the fix commits at the end: only if there is or will be a PR.
 
 ## 2. Build (build mode only)
 
 - **Say** `Building: implement-spec`. Record `HEAD` as the start point.
-- Run `implement-spec` with the spec. Give it the gap answers as decisions and the Intake answers for commit, branch, and PR. If it fails or reports a blocker, stop and report.
+- Run `implement-spec` with the spec. Give it the gap answers as decisions, the Intake answers for changes and branch, and "open a draft PR". If it fails or reports a blocker, stop and report.
 - Record its builder difficulty, model, effort, and PR. Set the review level from the difficulty if the user chose "follow builder difficulty".
 
 ## 3. Verify and review (in parallel)
 
 - **Say** `Verifying (<model>, <effort>) and reviewing (<level>)`. Review mode: the start point is the merge-base of `HEAD` with the PR base, else with the default branch.
 - Verify in the background. Review mode: resume the verify subagent with the picks. If you cannot resume it, start a new one (same model and effort) with the plan. Build mode: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). Do not give it the build report: the build story can bias the verify.
-- Tell the verify subagent: run `verify-in-practice` on the change since the start point. The picks are the answers to its question about checks and target, so it runs them and reports. It never asks the user: a check that needs the user is not proven. It never writes to shared systems: dry-run only. If it ends with a question and no verdict, its checks go to **Not proven**. Do not retry.
+- Tell the verify subagent: run `verify-in-practice` on the change since the start point. The picks are the answers to its question about checks and target, so it runs them and reports. It can add automatable local checks that the diff needs, listed apart. It never asks the user: a check that needs the user is not proven. It never writes to shared systems: dry-run only. If it ends with a question and no verdict, its checks go to **Not proven**. Do not retry.
 - At the same time, run `code-review` in the main session on the PR, else on the branch diff from the start point. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. Reason for the main session: subagents cannot start subagents, and `code-review` starts its own.
 - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
 - If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Report the verify result and the review findings.
 
 ## 4. Fix
 
-- **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, go to step 5 and report the checks as "none run".
+- **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, run the full checks (lint, typecheck, tests) once, then go to step 5.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table, because the user is away.
 
 ## 5. Push and report
 
-- **Say** `Reporting`. If the user chose push and there is a PR, push once. Else do not push.
+- **Say** `Reporting`. If there is a PR, push the fix commits once. Else do not push or open a PR.
+- Mark the PR ready for review only if all full checks pass, every verify check passed or its problem is fixed, and no NEEDS_DECISION item is open. Else leave it a draft and say why.
 - Report in your response:
   - **Mode** (in build mode, with the builder difficulty, model, and effort) and **Review** (level and finding count).
   - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
   - **Fixes:** the `fix-issues` verdict table. **Needs decision:** each item with its options and the recommendation.
   - **Not proven:** user-only checks, checks that did not finish, and the note that the final fixes were not verified in practice.
-  - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**, **PR** link.
+  - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**, **PR** link and state (ready or draft).
