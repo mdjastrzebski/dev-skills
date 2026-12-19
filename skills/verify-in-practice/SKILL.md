@@ -5,7 +5,7 @@ description: Use when the user asks to verify a PR, branch, or local change in p
 
 # Verify in Practice
 
-Prove the change by running it. Read code only to choose what to run and to explain a result. Stop and wait for the user after step 6. Do not change the code under test. Before the user picks checks, do not start devices, sign in, or write to shared systems (issue trackers, GitHub, shared data). Post nothing unless the user asks, and never approve or request changes on your own. If a step fails, try at most one quick alternative. Else tell the user what happened and ask what to do.
+Prove the change by running it. Read code only to choose what to run and to explain a result. Stop and wait for the user after step 6. Do not change the code under test. Before the user picks checks, do not start devices, sign in, or write to shared systems (issue trackers, GitHub, shared data). Post nothing unless the user asks, and never approve or request changes on your own. If a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and ask. Keep the stop conditions of each step. Never report a failed check as passed.
 
 1. **Collect.** Run `node <skill-dir>/scripts/collect-changes.mjs [target]`. Record `base`, `head`, and `pr`. If `files` is empty, say "no changes" and stop. On an error:
    - A sandbox blocked `gh` (also in `prLookup`): run the command one more time with network access.

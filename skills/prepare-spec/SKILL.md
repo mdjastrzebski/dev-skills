@@ -13,7 +13,7 @@ Read enough of the codebase to know where the change would live and which patter
 
 ## 2. Grill
 
-- Ask one question per message, 25 at most.
+- Ask 25 questions at most. With complete input, ask none. Ask up to 3 independent questions in one message. If the answer to a question can change a later question or its options, ask it alone in its message.
 - Go from fundamentals to details: goal and problem, assumptions, scope, behavior, interfaces, edge cases.
 - Give 2–4 options and mark one as recommended, with a reason.
 - Push back when an answer conflicts with an earlier answer or with the code.

@@ -5,7 +5,7 @@ description: Use when the user wants to write new user-facing project docs or im
 
 # Write Docs
 
-Write docs for human readers. If a step fails, try one quick alternative. Else tell the user and ask what to do.
+Write docs for human readers. If a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and ask. Keep the stop conditions of each step. Never report a failed check as passed.
 
 1. **Find the docs.** Find `README.md`, the docs folders, the docs tooling (such as Docusaurus, VitePress, or Mintlify), the sidebar and navigation files, versioned and generated folders, and any style guide of the project.
 2. **Check the working tree.** If `git status` shows changes, tell the user and ask before the first commit.
