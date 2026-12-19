@@ -398,6 +398,56 @@ test('log fails for a --skill-dir without SKILL.md and writes no entry', () => {
   assert.equal(existsSync(join(root, 'friction', 'skills', 'fix-issues.jsonl')), false);
 });
 
+test('log fails for a --skill-dir of another skill and writes no entry', () => {
+  const { root, repo } = setupRepo(null);
+  const other = setupSkillRepo(root, 'friction');
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear', ['--skill-dir', other.dir]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /is for skill "friction", not "fix-issues"/);
+  assert.equal(existsSync(join(root, 'friction', 'skills', 'fix-issues.jsonl')), false);
+});
+
+test('--skill-dir uses the name in the SKILL.md front matter', () => {
+  const { root, repo } = setupRepo(null);
+  const { skillsRepo, dir } = setupSkillRepo(root, 'renamed-folder');
+  writeFileSync(join(dir, 'SKILL.md'), '---\nname: fix-issues\ndescription: Fix.\n---\n');
+  commitAll(skillsRepo, root, 'add front matter');
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear', ['--skill-dir', dir]);
+  assert.equal(result.status, 0, result.stderr);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.dir, dir);
+});
+
+test('log reads the commit when git log shows signatures', () => {
+  const { root, repo } = setupRepo(null);
+  const { skillsRepo, dir } = setupSkillRepo(root, 'fix-issues');
+  linkSkill(root, 'fix-issues', dir);
+  const key = join(root, 'signing-key');
+  execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]);
+  writeFileSync(join(dir, 'SKILL.md'), '# Fix Issues\n\nSigned.\n');
+  git(skillsRepo, root, ['add', '-A']);
+  git(skillsRepo, root, [
+    '-c',
+    'user.name=Test',
+    '-c',
+    'user.email=test@example.com',
+    '-c',
+    'gpg.format=ssh',
+    '-c',
+    `user.signingkey=${key}`,
+    'commit',
+    '-q',
+    '-S',
+    '-m',
+    'signed change',
+  ]);
+  git(skillsRepo, root, ['config', 'log.showSignature', 'true']);
+  const result = logSkill(repo, root, 'fix-issues', 'Unclear');
+  assert.equal(result.status, 0, result.stderr);
+  const [entry] = readLog(root, 'skills', 'fix-issues');
+  assert.equal(entry.skillVersion.commit, git(dir, root, ['rev-parse', 'HEAD']));
+});
+
 test('--skill-dir wins, and a repo-local skill wins over the global one', () => {
   const { root, repo } = setupRepo(null);
   const global = setupSkillRepo(root, 'fix-issues', 'global-skills');

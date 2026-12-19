@@ -80,7 +80,7 @@ function runLog(args) {
     throw new Error('--skill-dir needs --skill');
   }
   const explicitDir =
-    values['skill-dir'] === undefined ? null : requireSkillDir(values['skill-dir']);
+    values['skill-dir'] === undefined ? null : requireSkillDir(values['skill-dir'], skill);
   const context = readGitContext();
   if (scope === 'repo' && context === null) {
     throw new Error('scope repo needs a git repository in the current folder');
@@ -374,7 +374,13 @@ function legacyVersionLine(entry, versions) {
   if (current.skillVersion === null) {
     return null;
   }
-  const changed = gitIn(current.skillVersion.dir, ['log', '-1', '--format=%cI', '--', '.']);
+  const changed = gitIn(current.skillVersion.dir, [
+    'show',
+    '-s',
+    '--no-show-signature',
+    '--format=%cI',
+    current.skillVersion.commit,
+  ]);
   if (!changed.ok || new Date(changed.out) <= new Date(entry.date)) {
     return null;
   }
@@ -429,12 +435,15 @@ function versionAt(dir) {
       : inside.error;
     return { skillVersion: null, skillVersionError: reason };
   }
-  const commit = gitIn(dir, ['log', '-1', '--format=%H', '--', '.']);
+  const commit = gitIn(dir, ['rev-list', '-1', 'HEAD', '--', '.']);
   if (!commit.ok) {
     return { skillVersion: null, skillVersionError: commit.error };
   }
   if (commit.out === '') {
     return { skillVersion: null, skillVersionError: 'no commit for the skill folder' };
+  }
+  if (!/^[0-9a-f]{40,64}$/.test(commit.out)) {
+    return { skillVersion: null, skillVersionError: `unexpected commit "${commit.out}"` };
   }
   const status = gitIn(dir, ['status', '--porcelain', '--', '.']);
   if (!status.ok) {
@@ -455,11 +464,25 @@ function isSkillDir(dir) {
   return isDirectory(dir) && existsSync(join(dir, 'SKILL.md'));
 }
 
-function requireSkillDir(value) {
+function requireSkillDir(value, skill) {
   if (!isSkillDir(value)) {
     throw new Error(`invalid --skill-dir "${value}": use a folder that contains SKILL.md`);
   }
-  return realpathSync(value);
+  const dir = realpathSync(value);
+  const name = skillName(dir);
+  if (name !== skill) {
+    throw new Error(
+      `invalid --skill-dir "${value}": the folder is for skill "${name}", not "${skill}"`,
+    );
+  }
+  return dir;
+}
+
+function skillName(dir) {
+  const content = readFileSync(join(dir, 'SKILL.md'), 'utf8');
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(content);
+  const name = frontmatter && /^name:\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(frontmatter[1]);
+  return name ? name[1] : basename(dir);
 }
 
 function readGitContext() {
