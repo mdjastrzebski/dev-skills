@@ -11,6 +11,11 @@
 - Use plain words. Do not use internal jargon unless you define it.
 - Use short sentences in the active voice. Write "Check", not "Make sure that".
 - Name the thing. Do not use "this" or "it" to point to an earlier sentence.
+- Give the reason for each rule that is not obvious.
+- Keep hard rules apart from defaults. Hard rules cover safety, authority, irreversible or shared actions, untrusted data, and the output contract. Write method rules as defaults. The agent can leave a default when the goal of the skill needs it, and says why in the report.
+- Each prohibition says what to do in the case that it does not cover. Example: "Do not switch branches. On the default branch, ask for a branch name."
+- Do not prescribe reading or tool mechanics (files to read, batch sizes, number of calls) unless a script enforces them.
+- Define each verdict by the decision that it drives, not by a matrix of factors.
 - Write the skill `description` for the agent that must decide to use the skill. Say when to use the skill and what the agent gets from it. Do not summarize how the skill works.
 - If a skill starts subagents, set the model and effort explicitly. Use only standard (`sonnet` / `terra`) or strong (`opus` / `sol`). Never use frontier (`fable` / `astra`): it costs too much. This rule is for subagents that the skill starts. A skill can recommend frontier to the user if it gives a reason.
 - When you author a skill, identify steps that a short script can do better than the agent. Suggest a script for these steps. See [Script authoring](script-authoring.md).
