@@ -5,7 +5,7 @@ description: Use when the user has a spec and wants it built ("implement the spe
 
 # Implement Spec
 
-Build the spec, then verify. By default, a sized subagent builds it. You can build a simple spec yourself: a subagent has a cold start and does not know your context, but your model usually costs more per token. If a step fails, fix it when the fix is cheap, local, and reversible (for example `nvm use`), and note it in the report. Stop and ask the user when the fix changes the scope or behavior, touches shared or external systems, needs a decision, or skips or weakens a check. Never report a failed check as passed.
+Build the spec, then verify. By default, a sized subagent builds it. You can build a simple spec yourself: a subagent has a cold start and does not know your context, but your model usually costs more per token. If a step fails, fix it when the fix is cheap, local, and reversible (for example `nvm use`), and note it in the report. Stop and ask the user when the fix changes the scope or behavior, touches shared or external systems, needs a decision, or skips or weakens a check. Keep the stop conditions of each step. Never report a failed check as passed.
 
 Narrate in one-line updates. The user sees your text, not your tool calls.
 
