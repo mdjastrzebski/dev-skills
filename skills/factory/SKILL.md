@@ -41,8 +41,9 @@ Ask every question in step 1, then run to the end with no user stops: the user i
 
 ## 4. Fix
 
-- **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, run the full checks (lint, typecheck, tests) once, then go to step 5.
+- **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table, because the user is away. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
+- Run the full checks (lint, typecheck, tests) once on the final branch, and keep the results for step 5.
 
 ## 5. Push and report
 
