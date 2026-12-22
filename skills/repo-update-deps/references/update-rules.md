@@ -66,10 +66,10 @@ Also show:
 
 Combine compatible updates from all selected areas of the stack in one PR. Include structural groups, docs and examples when they need at most small mechanical fixes. For example, Jest and React Native patches can ship together. Skip an empty PR.
 
-When an update breaks a check:
-
-- The fix is small and mechanical: make the fix.
-- Else: put the dep back to its old version, record why, and keep it for the end question.
+1. Apply one coupled group at a time. Install and run focused checks before adding another group.
+2. Fix small mechanical issues in place. If a group needs substantial work, remove only that group's edits, regenerate the lockfile with its owner and recheck the remaining changes.
+3. Move the group and its dependents to a migration PR if the approved plan covers the work. Otherwise hold them for the end question. Record the failure and revised placement.
+4. Validate the combined PR before stacking. If a later check reveals an interaction, isolate the responsible groups and repeat the decision.
 
 ## Migration PRs
 
