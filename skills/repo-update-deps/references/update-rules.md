@@ -10,9 +10,16 @@
 - **Coupled groups move together**, for example `react`, `react-native`, and `@react-native/*`, because they have exact peer requirements. Find more groups in the `peerDependencies` of the target versions.
 - **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them.
 - **Regular deps** are all other deps.
-- **Published contract.** Change `peerDependencies` and `engines` only if the user approves the change in the plan. Mark each major update of a runtime `dependencies` entry of a published (not private) package in the plan and in the PR, because it reaches users.
+- Apply the [published package rules](#published-packages) to every public workspace.
 - **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
 - Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
+
+## Published packages
+
+- Update development and test versions separately from the minimum versions users need. Keep supported `dependencies` and `peerDependencies` ranges when the library still works at the minimum. Refresh compatible lockfile resolutions.
+- Test the current minimum and the target in separate installs. Check public types and runtime behavior. If the minimum cannot be tested, report the gap and keep the floor pending a decision.
+- Propose a higher floor only with a reason, such as a required API or a dropped support target. Show the old and new ranges and affected users. Get explicit approval for higher floors and all peer or engine changes before applying them.
+- Mark major runtime updates in the plan and PR. Check whether a new range or override excludes supported versions.
 
 ## Version risk
 
@@ -41,7 +48,7 @@ Each plan shows:
 - the regular deps
 - the structural groups with from → to versions, and a warning for each large migration
 - the caps with their reasons, and the caps to remove
-- the changes to `peerDependencies` or `engines`
+- published floor decisions, peer and engine changes
 - the `resolutions` and `overrides` to update or remove
 - the release age exceptions that you propose
 - which PR takes each dep
