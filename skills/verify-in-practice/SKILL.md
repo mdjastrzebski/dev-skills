@@ -23,14 +23,15 @@ Prove the change by running it. Read code only to choose what to run and to expl
    2. The old path still works.
    3. An edge case the author did not run.
 6. **Ask.** Ask which checks to run, multiple choice, in rank order, with your agent's question tool if it has one. Recommend the checks for the new behavior. If more than one target (device, emulator, browser, account) can run the checks, ask which one in the same call. Offer all targets together if the change has separate code for each, and say what each choice leaves unproven. Wait for the answers. Write for a developer who uses the project but did not read the diff and sees only the question:
-   - **Question:** first say in one plain sentence what the change does for its users, then ask.
+   - **Question:** one plain sentence of 20 words or less on what the change does for its users, then ask.
    - **Label:** the situation, in a few words. No numbers, categories, test names, or file names.
-   - **Description:** three short parts. What I do and what must happen. "If broken:" and what a user or caller would notice. The cost, only if it is slow, needs the user, or changes something outside the repo.
+   - **Description:** one sentence of 20 words or less: what must happen, and the failure that it rules out if that is not obvious. Do not repeat the label or describe your setup. Add a cost of a few words only if the check is slow, needs the user, or changes something outside the repo.
    - Use names that a user of the project knows, such as public API and screen text. Replace an internal name with what it does.
 
    ```text
    Bad:  Edge cases | Null cursor on the last page; escaped delimiter in the serializer.
-   Good: Export a name that has a comma | I export a customer named "Smith, Ann" and open the CSV file. The name must stay in one column. If broken: all columns after the name move by one, and imports read wrong data.
+   Bad:  Export a name that has a comma | I export a customer named "Smith, Ann" and open the CSV file. The name must stay in one column. If broken: all columns after the name move by one, and imports read wrong data.
+   Good: Export a name that has a comma | "Smith, Ann" stays in one column and does not shift the columns after it.
    ```
 
 7. **Run.** Run each picked check on the picked target, and the routine commands that CI did not cover.
