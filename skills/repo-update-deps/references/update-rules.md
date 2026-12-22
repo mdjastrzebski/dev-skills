@@ -58,7 +58,7 @@ Also show:
 
 - each stack, its lockfile, shared groups and prerequisites
 - the proposed policy file, if there is none
-- the start branch of the stack, if it is not the default branch
+- the base of each PR and [CI coverage](stack.md#ci) for that base
 - that the repo forbids agent commits, if it does
 
 **Check each cap on each run.** Propose to remove a cap when its end condition is met. Typical causes of a cap:

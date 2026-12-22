@@ -13,10 +13,12 @@ Write the body when you open the PR. Add the practice evidence and the CI result
 
 ## CI
 
+- Before approval, check workflow events, base branch and path filters, and draft conditions for every planned PR. Identify required checks that will not run.
+- For default-branch-only CI, keep independent stacks on the default branch when approved. For upper PRs, run local equivalents and list checks to repeat after the maintainer retargets the PR. If repo rules require green remote checks before stacking, wait for the prerequisite to merge and the maintainer to confirm the new base.
 - Wait until the CI checks of the draft PR finish, then read each result.
 - A failure that the change causes: fix it in a new commit on the same branch, run the checks that can see the failure, push, and read CI again.
 - A failure that the base branch also has: report it as already there.
-- No CI run on the PR (for example, workflows that run only for PRs to the default branch): record CI as not proven and go on.
+- No CI run on the PR (for example, workflows that run only for PRs to the default branch): record CI as not proven. Investigate unexpected missing runs. Pause dependent work if a required gate is unmet.
 
 ## Blocked PRs
 
