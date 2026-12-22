@@ -1,57 +1,48 @@
 ---
 name: summarize-changes
-description: Use when the user asks to summarize, explain, or get an overview of a PR, branch, git range, or their current changes ("what does this PR do", "summarize my branch", "is this the right approach"). Takes a PR number or URL, a branch, or `A..B`; defaults to the current branch plus uncommitted changes, against the PR base when one exists. Gives a one-screen, high-level summary that answers the basic PR questions for a human reviewer. Not for line-level code review.
+description: Use when the user asks to summarize, explain, or get an overview of a PR, branch, git range, or their current changes ("what does this PR do", "summarize my branch", "is this the right approach"). Takes a PR number or URL, a branch, or `A..B`; defaults to the current branch plus uncommitted changes, against the PR base when one exists. Gives a short summary for a human reviewer: what changes and why, then the decisions and assumptions behind the code, each with the place to review. Not for line-level code review.
 ---
 
 # Summarize Changes
 
-Give evidence and let the human judge; give no overall verdict. Read only: do not edit files, commit, push, post to GitHub, or use subagents.
+Work back from the code to a short PR description and the spec behind it, so that the reader can decide if they agree with the change. Give evidence and let the human judge; give no overall verdict. Read only: do not edit files, commit, push, post to GitHub, or use subagents.
 
 1. **Collect.** Run `node <skill-dir>/scripts/collect-changes.mjs [target]`. On error, show the message and stop; if `gh` failed for a PR, ask for the branch name. If a sandbox or blocked network caused a `gh` error (also in `prLookup`), run the command again one time with network access. If `files` is empty, say "no changes" and stop; report other `prLookup` errors. `gh_missing` is not an error: continue without PR data. Show `baseRef` as `<base>` in the template, even when it is not the default branch.
 2. **Find the intent.** Use the spec or issue the user names, else `pr` (title, body, `linkedIssues`), else local `*SPEC*` or `PLAN*` files at the repo root (even if git ignores them), else changesets, ADRs, or docs in the diff, else issue keys in the branch name or commits, else commit messages. If none, write "intent inferred from code".
-3. **Read.** Read the diff with `node <skill-dir>/scripts/collect-changes.mjs --diff [target] -- <path>...`, with the same target as step 1, in batches of about 4,000 tokens (estimate from `added` and `removed`). Split a large file with `--lines <start>-<end>`; a last line `[diff continues: ...]` gives the rest. Read implementation first, then tests in separate calls; go in depth on risky paths. Track each file's coverage: `in depth`, `skimmed`, `collapsed`, or `skipped`; a rename counts once.
+3. **Read.** Read the diff with `node <skill-dir>/scripts/collect-changes.mjs --diff [target] -- <path>...`, with the same target as step 1, in batches of about 4,000 tokens (estimate from `added` and `removed`). Split a large file with `--lines <start>-<end>`; a last line `[diff continues: ...]` gives the rest. Read implementation first, then tests in separate calls; go in depth on risky paths. Track which files you read, skimmed, or skipped.
 4. **Large change** (`totals` over ~30 files or ~1,500 lines): read by priority: public interfaces, types, schemas, deleted code, entry points, core logic. Spot-check each mechanical pattern (renames, codemods, import moves), then collapse it into one line. Read in depth the files that break the pattern.
-5. **Answer the core questions.**
-   - **Matches intent:** yes, partly, or no, against the named source. **Not in this change:** up to 3 things the intent promises that the diff does not do. **Not in intent:** up to 3 things the diff does that the intent does not mention.
-   - **Focused:** the size and the number of unrelated topics. If topics are unrelated, say "consider splitting".
-   - **Main changes:** 2–6 blocks by purpose, one sentence each, each with a key file.
-   - **Fits codebase:** does it follow the repo's patterns, or add a new pattern, dependency, or abstraction? Compare with 1–2 similar files and the agent docs (AGENTS.md, CLAUDE.md, and the files they link).
-   - **Decisions** (real choices only, max 5) and **Assumptions** (non-trivial only, max 4), most impact first. Mark each `stated` (PR, commits) or `inferred` (code). Name the rejected alternative when obvious.
-   - **Risk:** `low`, `medium`, or `high`, from blast radius, reversibility (data, schema, public API, wire format), and safety nets (tests, flags). Name the evidence.
-   - **For review:** a read order (usually contracts, then implementation, then callers and tests), then up to 3 places to look closely at, from the **Risk** boundaries, each with a file and a risk level.
-6. **Verify.** Check the main claims with quick read-only commands (for example, run the tests) when repo rules permit. Under **Evidence**, say what the checks showed and what rests on reading only. Remove points that appear in two sections.
-7. **Print** the template, about one screen. Put the verdict word first in each answer. Each bullet holds one fact in about 15 words; give one item per bullet, not a list joined by `;`. Omit empty Gap, Decision, Assumption, and diagram lines; elsewhere write "none". Add a mermaid `flowchart` only for 4+ blocks that pass data or control to each other: one node per block, labeled edges, no file nodes. If the change is only generated or mechanical, say so in the what-and-why line and skip the omittable lines. Then answer the user's follow-up questions.
+5. **Find the decisions and assumptions.** They are the main part of the summary, because they are what the reader must agree with.
+   - A decision is a choice where a good developer could choose differently, and the other choice gives different behavior, API, data, or maintenance cost. Keep at most 5, most impact first. Leave out choices that only follow the repo's patterns.
+   - For each decision, find the alternative and the reason. If no source gives the reason, write "reason not stated": do not invent one.
+   - An assumption is something that the code needs to be true but does not check. Keep at most 3, and say what goes wrong if it is false.
+   - Find each place in the code where a decision or assumption lives, as `file:line`.
+6. **Compare with the intent.** Note what the intent promises and the diff does not do, what the diff does and the intent does not mention, and topics that do not belong together. If the diff is much larger than its goal suggests, find what makes it large.
+7. **Verify.** Check the main claims with quick read-only commands (for example, run the tests) when repo rules permit. If a claim is wrong, correct the summary.
+8. **Print** the template, in 300 words or less. For a large change, keep the limit and leave out the items with the least impact. Then answer the user's follow-up questions.
+   - Write for a developer who knows the project but did not read the diff. Say what the code does, and explain a new term where you first use it.
+   - Say each fact one time, in the section where the reader needs it.
+   - Leave out a section or line that has nothing to say, except **Checked**. Do not write "none", "matches intent", or "follows the patterns".
+   - Add a mermaid `flowchart` only if the user asks for one.
 
 ```text
-## Summary: <target>
+## <what the change does, as a PR title>
 `<PR # / branch / range>` · base `<base>` · N files, +X/−Y · uncommitted <included | not included>
-<what and why, one line>
 
-- **Intent:** <source>
-- **Matches intent:** **<yes | partly | no>**: <why>
-- **Focused:** **<yes | no>**: <why>
-- **Risk:** **<low | medium | high>**: <why, evidence>
-- **Fits codebase:** **<yes | partly | no>**: <why>
+<Why: the problem, then how the change solves it. 2-3 sentences. If no source gives the problem, add "(intent inferred from code)".>
+
+**What changes**
+- <behavior, API, or data: before → after> (2-5 bullets)
+
+**Decisions to review**
+1. **<the choice>**, not <the alternative>. <The reason, or "Reason not stated."> <What it costs or can break.> `file:line`
+
+**Assumptions**
+- <what must be true>. If not: <what goes wrong>. `file:line`
 
 **Gaps**
-- Not in this change: <item>
-- Not in intent: <item>
+- <missing from the change, not in the intent, or unrelated topic>
 
-**Main changes**
-1. **<block>**: <one sentence>. `file`
-
-<optional mermaid flowchart>
-
-**Review**
-- Read: <block> → <block> → <block>
-- Look closely: <what it touches> (`file`, <risk>)
-
-**Approach**
-- Decision: <decision> (<stated | inferred>); rejects <alternative>
-- Assumption: <assumption> (<stated | inferred>)
-
-**Evidence**
-- Checked: <check>: <result>
-- Reading only: <claim>
-- Coverage: <"all files read" | N in depth, N skimmed, N collapsed (<patterns>), N skipped>; <N not code, if any>
+**Size:** <what makes the diff large, only if the size is surprising>
+**Risk:** <low | medium | high>: <the worst realistic result, and what protects against it>
+**Checked:** <what you ran and the result>. Not checked: <claims that rest on reading, files not read>.
 ```

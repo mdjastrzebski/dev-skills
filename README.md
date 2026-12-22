@@ -45,7 +45,7 @@ node scripts/link-skills.mjs
 
 | Skill                                                   | Status   | What it does                                                                                    |
 | ------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| [summarize-changes](skills/summarize-changes)           | ✅ Ready | Gives a one-screen overview of a PR, branch, or local changes.                                  |
+| [summarize-changes](skills/summarize-changes)           | ✅ Ready | Explains a change and the decisions behind it, for a quick review.                              |
 | [verify-in-practice](skills/verify-in-practice)         | ✅ Ready | Proves that a change does what it claims, by running it.                                        |
 | [verify-review-findings](skills/verify-review-findings) | ✅ Ready | Checks which review findings are real, with no code changes, for example on someone else's PR.  |
 | [review-gh-security](skills/review-gh-security)         | 🧪 Beta  | Assesses the GitHub security alerts and settings of a repo, with a prioritized list of changes. |
