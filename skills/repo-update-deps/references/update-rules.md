@@ -2,10 +2,10 @@
 
 ## Versions
 
-- **Newest stable** is the version that the registry tags as `latest`.
+- The target is the **newest stable** version. Usually the registry tags it as `latest`. When the script gives `latestIsPrerelease` for a package, pick the newest stable version from `npm view <name> versions time --json`.
 - Never move a dep down. Move a dep on a prerelease only to a newer version. The script marks a dep above `latest` as `ahead`: leave it.
-- **Current version.** The script compares the lowest version of each declared range, not the installed version. Check the lockfile when the difference matters for the plan.
-- **Minimum release age.** Obey the settings in `releaseAge` and their exceptions. If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates). `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version. Add an exception only with approval.
+- **Current version.** The script compares the lowest version of each declared range, not the installed version. For a `||` range, it takes the lower bound of the highest alternative. Check the lockfile when the difference matters for the plan.
+- **Minimum release age.** Obey the settings in `releaseAge` and their exceptions. If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates). `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version, with no question. Propose an exception only in the plan.
 - **Capped deps** do not move past their cap.
 - **Coupled groups move together**, for example `react`, `react-native`, and `@react-native/*`, because they have exact peer requirements. Find more groups in the `peerDependencies` of the target versions.
 - **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them.
@@ -29,6 +29,9 @@ Each plan shows:
 - the structural groups with from → to versions, and a warning for each large migration
 - the caps with their reasons, and the caps to remove
 - the changes to `peerDependencies` or `engines`
+- the `resolutions` and `overrides` to update or remove
+- the release age exceptions that you propose
+- which PR takes each dep
 - for example apps: the template, and the files to restore
 
 Also show:
@@ -46,9 +49,17 @@ Also show:
 
 `esmOnlyHint` comes from package metadata. Check the package before you add a cap because of it.
 
+### Which PR takes a dep
+
+- Regular deps of all picked areas, also of other areas: the regular deps PR.
+- Packages of the docs engine group: the docs site PR.
+- A structural group: its structural PR.
+- All deps of an example app that you regenerate: the example apps PR.
+- An example app that you update in place, and that shares a lockfile or a structural group with the main project: the shared group moves in the structural PR, and only the template changes go in the example apps PR.
+
 ## Regular deps
 
-Update all regular deps in one PR. When an update breaks a check:
+Update the regular deps in one PR. When an update breaks a check:
 
 - The fix is small and mechanical: make the fix.
 - Else: put the dep back to its old version, record why, and keep it for the end question.
@@ -73,20 +84,4 @@ Regenerate each app from the latest stable template, then restore the repo-speci
 
 ## Fixes for held-back deps
 
-Each dep that the user picked for a fix goes on top of the stack. Make the full fix, not only the small and mechanical part.
-
-## The PR body
-
-- the updates (from → to)
-- the migrations
-- the checks with their results
-- the practice evidence
-- what is not proven
-- the place of the PR in the stack
-
-## Repos that forbid agent commits
-
-- Do one group at a time in the working tree.
-- Validate it as usual.
-- Give the user the commands to commit, push, and open the draft PR.
-- Wait for the user to commit, then start the next group.
+Each dep that the user picked for a fix goes on top of the last passing PR. Make the full fix, not only the small and mechanical part.

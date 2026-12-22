@@ -1,0 +1,47 @@
+# Stack rules
+
+## The PR body
+
+- the updates (from → to)
+- the migrations
+- the checks with their results
+- the practice evidence
+- what is not proven
+- the place of the PR in the stack
+
+Write the body when you open the PR. Add the practice evidence and the CI result when you have them.
+
+## CI
+
+- Wait until the CI checks of the draft PR finish, then read each result.
+- A failure that the change causes: fix it in a new commit on the same branch, run the checks that can see the failure, push, and read CI again.
+- A failure that the base branch also has: report it as already there.
+- No CI run on the PR (for example, workflows that run only for PRs to the default branch): record CI as not proven and go on.
+
+## Blocked PRs
+
+A PR of any type is blocked when a check or the practice check still fails because of the change, and the [update rules](update-rules.md) give no fix.
+
+1. Commit and push the work. Open it as a draft PR, or keep the open one. Mark it blocked in the title and the body, and say what fails and what you tried. If a hook refuses the commit or the push, do not skip the hook: keep the work on the branch and report it.
+2. Take the PR out of the stack. Nothing builds on it, and it is not in the merge order.
+3. Start no later PR of the plan.
+4. Go to the end question. The run has only one end question, so after a blocked fix PR, go to the report. PRs that come from the end question build on the last passing PR, not on the blocked branch. If no PR passed, they start from the branch that the stack started from.
+
+## Caps for dropped deps
+
+- Add the cap to the policy file on the branch of the last passing PR. Commit, push, and update the body of that PR. Do this before you build fix PRs, so that no branch needs a restack.
+- If no PR passed, make a branch from the branch that the stack started from, and open a draft PR for the cap.
+- In a repo that forbids agent commits, change the file and give the user the commands.
+
+## Repos that forbid agent commits
+
+Do one group at a time. The repo rules also decide if you may create the branch.
+
+1. Update and fix in the working tree.
+2. Run the local CI-like checks.
+3. Run the practice check before the user commits. `verify-in-practice` compares with the default branch when the branch has no PR. Tell it that only the uncommitted change is under test, and to leave out the changes of the lower PRs.
+4. Give the user the commands to commit, push, and open the draft PR with the branch below as its base, and give the PR body.
+5. Wait until the user has committed, pushed, and opened the PR.
+6. Read CI. If the change causes a failure, fix it, give the commands again, and wait.
+
+Start the next group only when no check fails because of the change. For a blocked PR, give the commands to push and open it.
