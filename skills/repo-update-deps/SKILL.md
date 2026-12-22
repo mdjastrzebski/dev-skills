@@ -42,7 +42,7 @@ For each PR, with the [stack rules](references/stack.md):
 5. Run the practice check that [validation](references/validation.md) gives, against that PR.
 6. Wait for CI and read it. Fix failures in new commits, push, and check again. Start the next PR only when no check fails because of the change.
 
-A PR of any type that cannot pass is blocked. Follow [blocked PRs](references/stack.md#blocked-prs), start no later PR of the plan, and go to step 4.
+A PR of any type that cannot pass is blocked. Follow [blocked PRs](references/stack.md#blocked-prs), pause that stack and its dependents, and finish independent stacks before step 4.
 
 ## 4. Ask the end question (stop 2)
 
@@ -53,4 +53,4 @@ A PR of any type that cannot pass is blocked. Follow [blocked PRs](references/st
 
 ## 5. Report
 
-In your response, give: a table of the PRs in merge order (link, base, content, checks result, practice verdict), the blocked PR and the PRs not started, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, the obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).
+In your response, give: a table of the PRs in merge order (link, base, content, checks result, practice verdict), blocked PRs and work not started by stack, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, the obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).

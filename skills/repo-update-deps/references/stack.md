@@ -24,8 +24,8 @@ A PR of any type is blocked when a check or the practice check still fails becau
 
 1. Commit and push the work. Open it as a draft PR, or keep the open one. Mark it blocked in the title and the body, and say what fails and what you tried. If a hook refuses the commit or the push, do not skip the hook: keep the work on the branch and report it.
 2. Take the PR out of the stack. Nothing builds on it, and it is not in the merge order.
-3. Start no later PR of the plan.
-4. Go to the end question. The run has only one end question, so after a blocked fix PR, go to the report. PRs that come from the end question build on the last passing PR, not on the blocked branch. If no PR passed, they start from the branch that the stack started from.
+3. Record the last passing branch for each stack, or its original base if none passed. Pause later PRs in the blocked stack and work that requires the failed change.
+4. Continue independent stacks from their planned bases. If uncommitted changes prevent switching, use a separate clean worktree when permitted. Otherwise preserve the work and ask for help.
 
 ## Caps for dropped deps
 
