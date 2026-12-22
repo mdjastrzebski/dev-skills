@@ -29,13 +29,13 @@ Update the npm dependencies to the newest stable versions in stacked draft PRs. 
 2. Ask which areas to update, in one question. Recommend all areas, unless the policy file says otherwise. If the request already names the areas, ask only for approval of the plan.
 3. Wait. The answer approves the plans of the picked areas, the branches, commits, pushes, and draft PRs, and the start of local simulators, emulators, and browsers.
 
-## 3. Build the stack
+## 3. Build each stack
 
-Build one PR at a time, in this order: regular deps → docs site → structural groups from low to high risk → example apps → fixes for held-back deps (after step 4). A blocked PR blocks all PRs above it, so the safe PRs go first.
+Start each independent stack from the same approved base. Build one PR at a time, in this order: regular deps → docs site → structural groups from low to high risk → example apps → fixes for held-back deps (after step 4). A blocked PR blocks all PRs above it, so the safe PRs go first.
 
 For each PR, with the [stack rules](references/stack.md):
 
-1. Create its branch from the branch of the PR below it. The first branch starts from the current branch.
+1. Create its branch from the branch of the PR below it. Use the planned base for the first PR.
 2. Update, install, and fix as the [update rules](references/update-rules.md) say for the PR type.
 3. Run the local CI-like checks that [validation](references/validation.md) gives.
 4. Commit, push, and open a draft PR with the branch below as its base. Follow the repo's conventions for branch names, commits, and changesets. Write [the PR body](references/stack.md#the-pr-body).

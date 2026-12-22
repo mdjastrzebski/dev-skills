@@ -14,6 +14,13 @@
 - **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
 - Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
 
+## Stack boundaries
+
+1. Map each manifest to its effective lockfile. Resolve collector warnings about nested or multiple lockfiles against workspace settings and CI installs.
+2. Plan one stack per lockfile. Keep standalone manifests without a lockfile with their owning area. Leave independent areas on the original base.
+3. Identify shared files, local packages and version requirements across stacks. Order dependent work after its prerequisite. Combine changes that must land together in one PR and validate every affected install.
+4. If the user omits a required area, defer the dependent group and explain why.
+
 ## The plan
 
 Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
@@ -36,7 +43,7 @@ Each plan shows:
 
 Also show:
 
-- the areas that share a lockfile or a coupled group
+- each stack, its lockfile, shared groups and prerequisites
 - the proposed policy file, if there is none
 - the start branch of the stack, if it is not the default branch
 - that the repo forbids agent commits, if it does
@@ -51,7 +58,7 @@ Also show:
 
 ### Which PR takes a dep
 
-- Regular deps of all picked areas, also of other areas: the regular deps PR.
+- Regular deps of the selected areas in this stack: the regular deps PR.
 - Packages of the docs engine group: the docs site PR.
 - A structural group: its structural PR.
 - All deps of an example app that you regenerate: the example apps PR.
