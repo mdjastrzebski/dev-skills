@@ -52,7 +52,7 @@ Each plan shows:
 - the `resolutions` and `overrides` to update or remove
 - the release age exceptions that you propose
 - which PR takes each dep
-- for example apps: the template, and the files to restore
+- for example apps: refresh or regeneration, the reason, and any template and files to restore
 
 Also show:
 
@@ -94,11 +94,11 @@ Review release notes and migration guides for each structural or coupled group. 
 
 ## Example apps
 
-Regenerate each app from the latest stable template, then restore the repo-specific files.
+Refresh dependencies in place within the current SDK for routine updates. Regenerate only when the target SDK, template migration or repo guide requires a fresh project. Use the template for the approved target. Treat substantial template changes as a migration.
 
 - Follow the repo's guide, if there is one.
 - The template sets the versions of the packages that it contains, not npm `latest`. For example, a template can use an older React Native than `latest`.
-- Generate the app in a temp folder and compare before you replace files. Do not lose a repo-specific file.
+- Generate the app in a temp folder and compare before you replace files. Restore custom files, identifiers, assets, scripts and workspace links. Compare the result with the original app before validation.
 - An app with custom native code gets the template changes in place, because regeneration can delete that code.
 - Update native files that the update or the template requires, for example `Podfile.lock`.
 

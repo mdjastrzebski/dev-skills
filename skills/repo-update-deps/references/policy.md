@@ -29,9 +29,9 @@ Leave out a section that has no entries.
 
 ## Example apps
 
-| App              | Regeneration recipe   | Files to restore               |
-| ---------------- | --------------------- | ------------------------------ |
-| `examples/basic` | Expo default template | `__tests__/`, `jest.config.js` |
+| App              | Regenerate when | Regeneration recipe   | Files to restore               |
+| ---------------- | --------------- | --------------------- | ------------------------------ |
+| `examples/basic` | SDK changes     | Expo default template | `__tests__/`, `jest.config.js` |
 
 ## Areas
 
