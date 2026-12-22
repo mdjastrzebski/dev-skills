@@ -52,13 +52,14 @@ test('collects manifests, lockfile owners, updates, targets, and skipped referen
       'npmRegistryServer: "https://registry.example.com"',
     ].join('\n'),
     'packages/a/package.json': { name: 'a', type: 'module', dependencies: { lib: '^1.0.0' } },
+    'packages/a/deep/package.json': { private: true },
     'packages/loose/package.json': { private: true },
     'website/package.json': { dependencies: { redent: '^4.0.0', a: 'workspace:*' } },
     'website/yarn.lock': '',
   });
   addPackage(root, 'redent', {
     latest: '4.0.0',
-    time: { '4.0.0': '2021-05-03T00:00:00.000Z' },
+    time: { modified: '2026-01-01T00:00:00.000Z', '4.0.0': '2021-05-03T00:00:00.000Z' },
     type: 'module',
     exports: './index.js',
     engines: { node: '>=12' },
@@ -84,6 +85,7 @@ test('collects manifests, lockfile owners, updates, targets, and skipped referen
     result.manifests.map((manifest) => [manifest.path, manifest.lockfile?.path ?? null]),
     [
       ['package.json', 'yarn.lock'],
+      ['packages/a/deep/package.json', null],
       ['packages/a/package.json', 'yarn.lock'],
       ['packages/loose/package.json', null],
       ['website/package.json', 'website/yarn.lock'],
@@ -91,7 +93,7 @@ test('collects manifests, lockfile owners, updates, targets, and skipped referen
   );
   assert.equal(result.manifests[0].packageManager, 'yarn@4.19.0');
   assert.equal(result.manifests[0].lockfile.manager, 'yarn');
-  assert.equal(result.manifests[1].type, 'module');
+  assert.equal(result.manifests[2].type, 'module');
   assert.deepEqual(result.manifests[0].resolutions, { '**/@scope/nested': '2.0.0' });
   assert.deepEqual(result.releaseAge, [
     {
@@ -142,7 +144,7 @@ test('collects manifests, lockfile owners, updates, targets, and skipped referen
       ['short', 'git or URL reference'],
       ['url', 'git or URL reference'],
       ['ported', 'local reference (portal:)'],
-      ['lib', 'package in this repo'],
+      ['lib', 'package in this repo, declared with registry range ^1.0.0'],
       ['a', 'local reference (workspace:)'],
     ],
   );
@@ -153,7 +155,12 @@ test('gives the update type from the lowest version of each declared range', () 
     exact: ['2.0.0', '2.0.0', 'none'],
     ahead: ['3.0.0-beta.1', '3.0.0-beta.1', 'ahead'],
     release: ['2.0.0-rc.2', '2.0.0-rc.2', 'patch'],
-    either: ['^3.0.0 || ^1.5.0', '1.5.0', 'major'],
+    either: ['^3.0.0 || ^1.5.0', '3.0.0', 'ahead'],
+    highest: ['^1.0.0 || ^2.0.0', '2.0.0', 'none'],
+    inclusive: ['<=1.0.0', null, 'unknown'],
+    capped: ['>=1.0.0 <=3.0.0', '1.0.0', 'major'],
+    bounds: ['>=1.5.0 >=1.0.0', '1.5.0', 'major'],
+    ordered: ['>=2.0.0-rc.10 >=2.0.0-rc.2', '2.0.0-rc.10', 'patch'],
     bounded: ['>= 1.2 <3', '1.2.0', 'major'],
     above: ['>1.9.9', '1.9.10', 'major'],
     partial: ['2.x', '2.0.0', 'none'],
@@ -176,6 +183,94 @@ test('gives the update type from the lowest version of each declared range', () 
     const [place] = dependency(result, name).declarations;
     assert.deepEqual([place.current, place.update], [current, update], name);
   }
+});
+
+test('does not give an update to a latest version that is a prerelease', () => {
+  const root = setup({ 'package.json': { dependencies: { early: '^1.0.0' } } });
+  addPackage(root, 'early', { latest: '2.0.0-beta.3' });
+
+  const result = runJson(root);
+
+  const early = dependency(result, 'early');
+  assert.equal(early.latestIsPrerelease, true);
+  assert.equal(early.declarations[0].update, 'unknown');
+  assert.equal(early.target, undefined);
+  assert.match(result.warnings.join('\n'), /latest of early is a prerelease \(2\.0\.0-beta\.3\)/);
+});
+
+test('gives the ESM-only hint from type, main, and exports', () => {
+  const both = { import: './a.js', require: './b.js' };
+  const cases = {
+    'module-type': [{ type: 'module' }, true],
+    'no-metadata': [{}, false],
+    'require-condition': [{ type: 'module', exports: both }, false],
+    'cjs-file': [{ type: 'module', exports: { default: './a.cjs' } }, false],
+    'mjs-only': [{ main: 'a.mjs' }, true],
+    'import-only': [{ exports: { import: './a.js' } }, true],
+    'cjs-fallback': [{ exports: { '.': [{ import: './a.mjs' }, './a.js'] } }, false],
+    'cjs-folder': [{ type: 'module', exports: { import: './a.js', default: './cjs/a.js' } }, false],
+  };
+  const dependencies = Object.fromEntries(Object.keys(cases).map((name) => [name, '1.0.0']));
+  const root = setup({ 'package.json': { dependencies } });
+  for (const [name, [metadata]] of Object.entries(cases)) {
+    addPackage(root, name, { latest: '2.0.0', ...metadata });
+  }
+
+  const result = runJson(root);
+
+  for (const [name, [, expected]] of Object.entries(cases)) {
+    assert.equal(dependency(result, name).target.esmOnlyHint, expected, name);
+  }
+});
+
+test('warns about a lockfile inside a workspace member', () => {
+  const root = setup({
+    'package.json': { workspaces: ['packages/*'] },
+    'yarn.lock': '',
+    'packages/a/package.json': {},
+    'packages/a/yarn.lock': '',
+  });
+
+  const result = runJson(root);
+
+  assert.equal(result.manifests[1].lockfile.path, 'packages/a/yarn.lock');
+  assert.deepEqual(result.warnings, [
+    'packages/a/yarn.lock is inside a workspace of yarn.lock. The package manager can ignore it.',
+  ]);
+});
+
+test('warns about a registry in pnpm-workspace.yaml', () => {
+  const root = setup({
+    'package.json': {},
+    'pnpm-workspace.yaml': "registries:\n  '@acme': https://registry.example.com\n",
+  });
+
+  const result = runJson(root);
+
+  assert.deepEqual(result.warnings, [
+    'pnpm-workspace.yaml sets a registry that npm view does not read.',
+  ]);
+});
+
+test('reads the top-level catalogs of yarn and bun', () => {
+  const root = setup({
+    'package.json': {},
+    'yarn/package.json': { dependencies: { react: 'catalog:' } },
+    'yarn/.yarnrc.yml': 'catalog:\n  react: 18.0.0\nnpmMinimalAgeGate: 1440\n',
+    'bun/package.json': { catalog: { react: '17.0.0' }, dependencies: { react: 'catalog:' } },
+  });
+  addPackage(root, 'react', { latest: '19.0.0' });
+
+  const result = runJson(root);
+
+  assert.deepEqual(
+    dependency(result, 'react').declarations.map((place) => [place.manifest, place.resolved]),
+    [
+      ['bun/package.json', '17.0.0'],
+      ['yarn/package.json', '18.0.0'],
+    ],
+  );
+  assert.equal(result.releaseAge[0].unit, 'minutes');
 });
 
 test('reads pnpm workspaces, catalogs, overrides, and the release age', () => {

@@ -44,6 +44,7 @@ const LOCKFILES = {
 };
 const CONFIG_FILES = ['.npmrc', '.yarnrc.yml', 'bunfig.toml', 'pnpm-workspace.yaml'];
 const PACKAGE_NAME_PATTERN = /^(?:@[\w.~-]+\/)?[A-Za-z0-9~_][\w.~-]*$/;
+const CJS_PATH_PATTERN = /(^|\/)(cjs|commonjs)\/|\.cjs(\.js)?$/;
 const VERSION_PATTERN =
   /^v?(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
 
@@ -103,17 +104,24 @@ async function collect(root) {
   const { declarations, skipped } = collectDeclarations(manifests, configs, context);
   const names = [...new Set(declarations.map((declaration) => declaration.name))].toSorted();
   const registry = await queryRegistry(root, names, hasDevEngines(manifests));
+  const dependencies = names.map((name) => toDependency(name, declarations, registry.get(name)));
+  for (const { name, latest } of dependencies.filter((entry) => entry.latestIsPrerelease)) {
+    context.warnings.push(
+      `The latest of ${name} is a prerelease (${latest}). Pick the newest stable version.`,
+    );
+  }
   return {
     repo: root,
     collectedAt: new Date().toISOString(),
-    currentSource: 'lowest version of the declared range, not the installed version',
+    currentSource:
+      'lowest version of the declared range (of its highest || alternative), not the installed version',
     esmOnlyNote:
       'esmOnlyHint comes from type, main, and exports metadata. Check before you decide.',
     warnings: context.warnings,
     unparsed: context.unparsed,
     releaseAge: context.releaseAge,
     manifests: manifests.map((manifest) => toManifestReport(manifest, configs)),
-    dependencies: names.map((name) => toDependency(name, declarations, registry.get(name))),
+    dependencies,
     skipped,
   };
 }
@@ -188,7 +196,10 @@ function readPnpmWorkspace(path, text, context) {
     'minimumReleaseAge',
     'minimumReleaseAgeExclude',
   ];
-  const { values } = readYaml(path, text, wanted, context);
+  const { values, keys } = readYaml(path, text, wanted, context);
+  if (['registry', 'registries', 'namedRegistries'].some((key) => keys.includes(key))) {
+    warnAboutRegistry(path, context);
+  }
   addReleaseAge(context, {
     file: path,
     setting: 'minimumReleaseAge',
@@ -211,7 +222,7 @@ function readYarnrc(path, text, context) {
     exclude: values.npmPreapprovedPackages,
   });
   if (keys.includes('npmRegistryServer') || keys.includes('npmScopes')) {
-    context.warnings.push(`${path} sets a registry that npm view does not read.`);
+    warnAboutRegistry(path, context);
   }
   return values;
 }
@@ -286,7 +297,7 @@ function readBunfig(path, text, context) {
     exclude: values['install.minimumReleaseAgeExcludes'],
   });
   if (hasRegistry) {
-    context.warnings.push(`${path} sets a registry that npm view does not read.`);
+    warnAboutRegistry(path, context);
   }
 }
 
@@ -330,6 +341,10 @@ function parseTomlStrings(value) {
     return undefined;
   }
   return [...value.matchAll(new RegExp(item, 'g'))].map((match) => match[0].slice(1, -1));
+}
+
+function warnAboutRegistry(path, context) {
+  context.warnings.push(`${path} sets a registry that npm view does not read.`);
 }
 
 function addReleaseAge(context, { file, setting, value, unit, exclude }) {
@@ -531,15 +546,19 @@ function assignLockfiles(manifests, tracked, configs, context) {
   }
   const byDir = new Map(manifests.map((manifest) => [manifest.dir, manifest]));
   for (const manifest of manifests) {
-    const owner = findLockfileDir(manifest.dir, lockfiles, byDir, configs);
-    manifest.lockfiles = owner === undefined ? [] : lockfiles.get(owner);
+    const workspaceDir = findWorkspaceDir(manifest.dir, lockfiles, byDir, configs);
+    const own = lockfiles.get(manifest.dir);
+    const inherited = lockfiles.get(workspaceDir);
+    if (own && inherited) {
+      context.warnings.push(
+        `${own[0].path} is inside a workspace of ${inherited[0].path}. The package manager can ignore it.`,
+      );
+    }
+    manifest.lockfiles = own ?? inherited ?? [];
   }
 }
 
-function findLockfileDir(dir, lockfiles, byDir, configs) {
-  if (lockfiles.has(dir)) {
-    return dir;
-  }
+function findWorkspaceDir(dir, lockfiles, byDir, configs) {
   return ancestorsOf(dir).find((ancestor) => {
     if (!lockfiles.has(ancestor)) {
       return false;
@@ -738,7 +757,7 @@ function classifyRange(name, range, localNames) {
   }
   const target = protocol === 'npm' ? parseAlias(name, value.slice(4)) : { name, range: value };
   if (localNames.has(target.name)) {
-    return { reason: 'package in this repo' };
+    return { reason: `package in this repo, declared with registry range ${target.range}` };
   }
   if (!PACKAGE_NAME_PATTERN.test(target.name)) {
     return { reason: 'invalid package name' };
@@ -814,10 +833,11 @@ function parseView(error, stdout, stderr) {
 
 function toDependency(name, declarations, result) {
   const latest = result.data?.['dist-tags'].latest ?? null;
+  const latestIsPrerelease = latest !== null && parseVersion(latest)?.prerelease.length > 0;
   const places = declarations
     .filter((declaration) => declaration.name === name)
     .map(({ manifest, section, range, resolved, alias, key, versionRange }) => {
-      const current = lowestVersion(versionRange);
+      const current = currentVersion(versionRange);
       return {
         manifest,
         section,
@@ -826,17 +846,19 @@ function toDependency(name, declarations, result) {
         alias,
         key,
         current: current ? formatVersion(current) : null,
-        update: updateType(current, latest),
+        update: latestIsPrerelease ? 'unknown' : updateType(current, latest),
       };
     });
   if (result.error) {
     return { name, error: result.error, declarations: places };
   }
   const { data } = result;
-  const needsTarget = places.some((place) => !['none', 'ahead'].includes(place.update));
+  const needsTarget =
+    !latestIsPrerelease && places.some((place) => !['none', 'ahead'].includes(place.update));
   return {
     name,
     latest,
+    latestIsPrerelease: latestIsPrerelease || undefined,
     latestReleasedAt: data.time?.[latest] ?? null,
     deprecated: data.deprecated,
     declarations: places,
@@ -859,7 +881,7 @@ function isEsmOnly({ type, main: mainEntry, exports }) {
       : exports;
   const { conditions, targets } = describeExports(root);
   const entries = targets.length > 0 ? targets : [mainEntry].filter(Boolean);
-  if (conditions.has('require') || entries.some((entry) => String(entry).endsWith('.cjs'))) {
+  if (conditions.has('require') || entries.some((entry) => CJS_PATH_PATTERN.test(entry))) {
     return false;
   }
   if (type === 'module') {
@@ -878,6 +900,9 @@ function describeExports(node, found = { conditions: new Set(), targets: [] }) {
     }
   } else if (Array.isArray(node)) {
     for (const item of node) {
+      if (typeof item === 'string') {
+        found.conditions.add('default');
+      }
       describeExports(item, found);
     }
   } else if (isObject(node)) {
@@ -909,12 +934,12 @@ function updateType(current, latestText) {
   return current.numbers[1] !== latest.numbers[1] ? 'minor' : 'patch';
 }
 
-function lowestVersion(range) {
+function currentVersion(range) {
   const lows = range.split('||').map((alternative) => lowestOfAlternative(alternative.trim()));
   if (lows.includes(null)) {
     return null;
   }
-  return lows.toSorted(compareVersions)[0];
+  return lows.toSorted(compareVersions).at(-1);
 }
 
 function lowestOfAlternative(alternative) {
