@@ -75,7 +75,7 @@ Combine compatible updates from all selected areas of the stack in one PR. Inclu
 
 1. Apply one coupled group at a time. Install and run focused checks before adding another group.
 2. Fix small mechanical issues in place. If a group needs substantial work, remove only that group's edits, regenerate the lockfile with its owner and recheck the remaining changes.
-3. Move the group and its dependents to a migration PR if the approved plan covers the work. Otherwise hold them for the end question. Record the failure and revised placement.
+3. Move the group and its dependents to a migration PR if the approved plan covers the work. Otherwise hold them for step 4. Record the failure and revised placement.
 4. Validate the combined PR before stacking. If a later check reveals an interaction, isolate the responsible groups and repeat the decision.
 
 ## Migration PRs
@@ -86,7 +86,7 @@ Start from the passing maintenance PR, or the stack base if there is none. Order
 
 ## Docs site
 
-The engine, theme, and plugins are one coupled group. Move the engine only to a version that the theme and plugins support. If they lag, add a cap with an end condition.
+The engine, theme, and plugins are one coupled group. Move the engine only to a version that the theme and plugins support. If they lag, propose a cap with an end condition.
 
 ## Structural groups
 
@@ -101,7 +101,3 @@ Refresh dependencies in place within the current SDK for routine updates. Regene
 - Generate the app in a temp folder and compare before you replace files. Restore custom files, identifiers, assets, scripts and workspace links. Compare the result with the original app before validation.
 - An app with custom native code gets the template changes in place, because regeneration can delete that code.
 - Update native files that the update or the template requires, for example `Podfile.lock`.
-
-## Fixes for held-back deps
-
-Each dep that the user picked for a fix goes on top of the last passing PR. Make the full fix, not only the small and mechanical part.

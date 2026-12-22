@@ -31,9 +31,7 @@ A PR of any type is blocked when a check or the practice check still fails becau
 
 ## Caps for dropped deps
 
-- Add the cap to the policy file on the branch of the last passing PR. Commit, push, and update the body of that PR. Do this before you build fix PRs, so that no branch needs a restack.
-- If no PR passed, make a branch from the branch that the stack started from, and open a draft PR for the cap.
-- In a repo that forbids agent commits, change the file and give the user the commands.
+Record approved caps together in the policy file before new fixes. Use the last passing change that owns the file or a separate policy change from the original base. Follow the selected delivery mode. Validate the edit and update the PR body if applicable.
 
 ## Delivery
 
