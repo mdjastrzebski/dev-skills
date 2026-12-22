@@ -18,7 +18,7 @@ Ask every question in step 1, then run to the end with no user stops: the user i
   - Build mode: read the spec and note the design gaps. Write the plan from the acceptance criteria and claims of the spec. Reason: `verify-in-practice` stops with "no changes" before code exists.
   - Review mode: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). It runs `verify-in-practice` on the target up to its questions about checks and target, and returns the plan and those questions word for word instead of asking. If it returns a checkout warning, stop and say so.
   - Mark user-only checks (physical device, OAuth, manual settings). Leave them out of the choices: they go to **Not proven**.
-- Ask in one message, with your question tool if you have one, and wait. Make each question stand alone: the user may see only the question dialog.
+- Ask in one message, with your question tool if you have one, and wait. If the tool takes fewer questions than you have, use more calls one after the other, checks and target first. Do not drop or merge questions. Make each question stand alone: the user may see only the question dialog.
   - **Checks and target:** review mode: ask the questions of the verify subagent unchanged, except that you leave out the user-only checks. Build mode: ask in the same form, one option per check in rank order, with the new-behavior checks recommended. Ask about a target only if more than one target (browser, emulator, simulator) can run the checks, and recommend the cheapest local one. The answer approves you to start that target.
   - **Review level:** build mode default is "follow builder difficulty" (simple → `low`, moderate → `medium`, hard → `high`). Review mode default comes from diff size and risk: small or familiar → `low`, usual logic → `medium`, subtle logic, security, data, or concurrency → `high`. Use `xhigh` or `max` only if the user names it.
   - Build mode: the design gaps, and the questions of `implement-spec` about current changes and a new branch (if on the default branch). Do not ask about the PR: the build always opens a draft PR.
@@ -53,5 +53,5 @@ Ask every question in step 1, then run to the end with no user stops: the user i
   - **Mode** (in build mode, with the builder difficulty, model, and effort) and **Review** (level and finding count).
   - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
   - **Fixes:** the `fix-issues` verdict table. **Needs decision:** each item with its options and the recommendation.
-  - **Not proven:** user-only checks, checks that did not finish, and the note that the final fixes were not verified in practice.
+  - **Not proven:** user-only checks, checks left out of the choices, checks that did not finish, and the note that the final fixes were not verified in practice.
   - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**, **PR** link and state (ready or draft).
