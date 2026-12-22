@@ -50,6 +50,12 @@ node scripts/link-skills.mjs
 | [verify-review-findings](skills/verify-review-findings) | ✅ Ready | Checks which review findings are real, with no code changes, for example on someone else's PR.  |
 | [review-gh-security](skills/review-gh-security)         | 🧪 Beta  | Assesses the GitHub security alerts and settings of a repo, with a prioritized list of changes. |
 
+### Maintain
+
+| Skill                                       | Status  | What it does                                                            |
+| ------------------------------------------- | ------- | ----------------------------------------------------------------------- |
+| [repo-update-deps](skills/repo-update-deps) | 🧪 Beta | Updates the npm dependencies of a repo in stacked, validated draft PRs. |
+
 ### Tooling
 
 | Skill                                       | Status  | What it does                                                 |
