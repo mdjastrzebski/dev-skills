@@ -1,0 +1,92 @@
+# Update rules
+
+## Versions
+
+- **Newest stable** is the version that the registry tags as `latest`.
+- Never move a dep down. Move a dep on a prerelease only to a newer version. The script marks a dep above `latest` as `ahead`: leave it.
+- **Current version.** The script compares the lowest version of each declared range, not the installed version. Check the lockfile when the difference matters for the plan.
+- **Minimum release age.** Obey the settings in `releaseAge` and their exceptions. If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates). `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version. Add an exception only with approval.
+- **Capped deps** do not move past their cap.
+- **Coupled groups move together**, for example `react`, `react-native`, and `@react-native/*`, because they have exact peer requirements. Find more groups in the `peerDependencies` of the target versions.
+- **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them.
+- **Regular deps** are all other deps.
+- **Published contract.** Change `peerDependencies` and `engines` only if the user approves the change in the plan. Mark each major update of a runtime `dependencies` entry of a published (not private) package in the plan and in the PR, because it reaches users.
+- **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
+- Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
+
+## The plan
+
+Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
+
+- main project (root and published packages)
+- docs and website
+- example apps
+- other areas, for example codemods and benchmark apps
+
+Each plan shows:
+
+- the regular deps
+- the structural groups with from → to versions, and a warning for each large migration
+- the caps with their reasons, and the caps to remove
+- the changes to `peerDependencies` or `engines`
+- for example apps: the template, and the files to restore
+
+Also show:
+
+- the areas that share a lockfile or a coupled group
+- the proposed policy file, if there is none
+- the start branch of the stack, if it is not the default branch
+- that the repo forbids agent commits, if it does
+
+**Check each cap on each run.** Propose to remove a cap when its end condition is met. Typical causes of a cap:
+
+- the dep became ESM-only, but the package ships CJS
+- the supported Node range (`@types/node` follows that range)
+- a peer range of another dep
+
+`esmOnlyHint` comes from package metadata. Check the package before you add a cap because of it.
+
+## Regular deps
+
+Update all regular deps in one PR. When an update breaks a check:
+
+- The fix is small and mechanical: make the fix.
+- Else: put the dep back to its old version, record why, and keep it for the end question.
+
+## Docs site
+
+The engine, theme, and plugins are one coupled group. Move the engine only to a version that the theme and plugins support. If they lag, add a cap with an end condition.
+
+## Structural groups
+
+Make one PR for each coupled group. Read the release notes and migration guides between the two versions. List the changes that touch this code, and migrate the code fully.
+
+## Example apps
+
+Regenerate each app from the latest stable template, then restore the repo-specific files.
+
+- Follow the repo's guide, if there is one.
+- The template sets the versions of the packages that it contains, not npm `latest`. For example, a template can use an older React Native than `latest`.
+- Generate the app in a temp folder and compare before you replace files. Do not lose a repo-specific file.
+- An app with custom native code gets the template changes in place, because regeneration can delete that code.
+- Update native files that the update or the template requires, for example `Podfile.lock`.
+
+## Fixes for held-back deps
+
+Each dep that the user picked for a fix goes on top of the stack. Make the full fix, not only the small and mechanical part.
+
+## The PR body
+
+- the updates (from → to)
+- the migrations
+- the checks with their results
+- the practice evidence
+- what is not proven
+- the place of the PR in the stack
+
+## Repos that forbid agent commits
+
+- Do one group at a time in the working tree.
+- Validate it as usual.
+- Give the user the commands to commit, push, and open the draft PR.
+- Wait for the user to commit, then start the next group.

@@ -1,0 +1,22 @@
+# Validation
+
+| PR            | CI-like checks, run locally                                      | In practice                                                                                      |
+| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Regular deps  | All CI jobs that can run locally                                 | Smoke test: build the package and use it from an example or a small consumer                     |
+| Docs site     | Site build, link checks                                          | Open the main pages in a browser                                                                 |
+| Structural    | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+| Example apps  | Install, `expo install --check` for Expo, lint, typecheck, tests | `verify-in-practice`: start the app and use its main screens on web, a simulator, or an emulator |
+| Held-back fix | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+
+## Checks
+
+- Take the checks from the CI workflow files, not only from the package scripts.
+- When a check fails, find the cause, fix it within the [update rules](update-rules.md), and run the check again.
+- When a check also fails on the base branch, report the failure as already there.
+- Never skip or weaken a check to get a pass: no deleted tests, blind snapshot updates, or new ignores. If a check cannot pass without that, treat the update as broken.
+
+## verify-in-practice
+
+- Give it the change of the current PR, not the whole stack.
+- `verify-in-practice` normally asks which checks to run. Tell it that the user is away, and that its recommended checks on the cheapest local target are the picks.
+- Put the checks that need the user, a physical device, or a missing SDK in **Not proven**. They do not stop the run.
