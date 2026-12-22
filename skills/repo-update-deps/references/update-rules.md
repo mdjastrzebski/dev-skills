@@ -25,7 +25,7 @@
 ## Version risk
 
 - Compare the resolved version with the proposed target. Flag major changes, minor changes within `0.x` and patch changes within `0.0.x` as potentially breaking. Use the declared minimum if no resolution exists and say so.
-- Review release notes and migration guides for flagged updates before placement. Check affected APIs, configuration, tooling and peer support. Show the risk and evidence in the plan. Flag published runtime changes in the PR as well.
+- Review release notes and migration guides for flagged updates before placement. Check affected APIs, configuration, tooling and peer support. Show the effect in the [plan](plan.md) only if the risk applies to this repo. Put the evidence in the PR body.
 
 ## Separate PR or maintenance PR
 
@@ -52,32 +52,7 @@ The lockfile decides which changes need an order. The risk decides which changes
 
 A **stack** is a chain of PRs that build on each other. Two migrations that start from the maintenance PR are in different stacks.
 
-## The plan
-
-Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
-
-- main project (root and published packages)
-- docs and website
-- example apps
-- other areas, for example codemods and benchmark apps
-
-Each plan shows:
-
-- the regular deps
-- the structural groups with from → to versions, and a warning for each large migration
-- the caps with their reasons, and the caps to remove
-- published floor decisions, peer and engine changes
-- the `resolutions` and `overrides` to update or remove
-- the release age exceptions that you propose
-- which PR takes each dep
-- for example apps: refresh or regeneration, the reason, and any template and files to restore
-
-Also show:
-
-- the PRs as a tree with the base of each one, the lockfiles that each PR changes, and the reason for each PR that stacks on another migration
-- the proposed policy file, if there is none
-- the [CI coverage](stack.md#ci) of each PR for its base
-- delivery mode, branch and commit permissions, and any human steps
+## Caps
 
 **Check each cap on each run.** Propose to remove a cap when its end condition is met. Typical causes of a cap:
 

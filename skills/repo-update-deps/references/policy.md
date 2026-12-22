@@ -3,7 +3,7 @@
 The policy file of the target repo holds the choices that the next run needs.
 
 - Use an existing `deps-update.md` in any docs folder.
-- If there is none, propose one in the existing agent or contributor docs folder, for example `contributing/` or `docs/agent/`. Show its content in the plan, and add the file once in the first approved change. Coordinate edits across stacks to avoid conflicting copies.
+- If there is none, propose one in the existing agent or contributor docs folder, for example `contributing/` or `docs/agent/`. Give its path and choices in one line of the [plan](plan.md), and add the file once in the first approved change. Coordinate edits across stacks to avoid conflicting copies.
 - If there is no contributor or agent docs folder, propose `contributing/deps-update.md`. Never put the file in a folder that is published as a docs site, because it is for maintainers.
 - If the repo already documents a part (for example, `contributing/example-apps.md`), link to that page and do not copy it.
 - Change the file in the PR that changes the fact, for example a removed cap.

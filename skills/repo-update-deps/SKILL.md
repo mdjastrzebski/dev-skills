@@ -25,8 +25,8 @@ Plan one maintenance PR for the safe updates, and separate PRs for risky ones. G
 
 ## 2. Approve the plan
 
-1. Show [the plan](references/update-rules.md#the-plan) for each area in your response.
-2. Ask which areas to update, in one question. Recommend all areas, unless the policy file says otherwise. If the request already names the areas, ask only for approval of the plan.
+1. Show the [short plan](references/plan.md) in your response. Areas are the main project, the docs site, example apps, and others, for example codemods.
+2. Ask which areas to update, in one question. Recommend all areas, unless the policy file says otherwise. If there is only one area, or the request names the areas, ask only for approval of the plan.
 3. Wait for approval of the selected areas, delivery actions and local tools. List any simulators, emulators or browsers you need.
 
 ## 3. Build the PRs
@@ -52,4 +52,4 @@ A PR of any type that cannot pass is blocked. Follow [blocked PRs](references/st
 
 ## 5. Report
 
-In your response, give: a table in merge order (PR link, local commit or working tree, base, content, checks, practice verdict), the restack commands for PRs that build on another PR, blocked PRs and work not started, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, existing work reused or skipped, obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).
+In your response, give the items that apply, and leave out empty ones: a table in merge order (PR link, local commit or working tree, base, content, checks, practice verdict), the restack commands for PRs that build on another PR, blocked PRs and work not started, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, existing work reused or skipped, obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).

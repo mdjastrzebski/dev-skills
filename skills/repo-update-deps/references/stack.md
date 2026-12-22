@@ -8,14 +8,14 @@
 
 ## The PR body
 
-- the updates (from → to)
+- the updates (from → to), with the release-note evidence for each risky one
 - the migrations
 - the checks with their results
 - the practice evidence
 - what is not proven
 - the PR that must merge first, and the [restack command](#restack-after-a-merge), if the PR builds on another PR
 
-Write the body when you open the PR. Add the practice evidence and the CI result when you have them.
+Leave out items with nothing to say. Write the body when you open the PR. Add the practice evidence and the CI result when you have them.
 
 ## CI
 
