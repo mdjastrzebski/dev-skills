@@ -56,17 +56,11 @@ Also show:
 
 `esmOnlyHint` comes from package metadata. Check the package before you add a cap because of it.
 
-### Which PR takes a dep
+### Maintenance PR
 
-- Regular deps of the selected areas in this stack: the regular deps PR.
-- Packages of the docs engine group: the docs site PR.
-- A structural group: its structural PR.
-- All deps of an example app that you regenerate: the example apps PR.
-- An example app that you update in place, and that shares a lockfile or a structural group with the main project: the shared group moves in the structural PR, and only the template changes go in the example apps PR.
+Combine compatible updates from all selected areas of the stack in one PR. Include structural groups, docs and examples when they need at most small mechanical fixes. For example, Jest and React Native patches can ship together. Skip an empty PR.
 
-## Regular deps
-
-Update the regular deps in one PR. When an update breaks a check:
+When an update breaks a check:
 
 - The fix is small and mechanical: make the fix.
 - Else: put the dep back to its old version, record why, and keep it for the end question.
@@ -77,7 +71,7 @@ The engine, theme, and plugins are one coupled group. Move the engine only to a 
 
 ## Structural groups
 
-Make one PR for each coupled group. Read the release notes and migration guides between the two versions. List the changes that touch this code, and migrate the code fully.
+Read the release notes and migration guides between the two versions. List the changes that touch this code, and migrate the code fully.
 
 ## Example apps
 

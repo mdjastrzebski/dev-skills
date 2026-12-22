@@ -1,14 +1,16 @@
 # Validation
 
-| PR            | CI-like checks, run locally                                      | In practice                                                                                      |
-| ------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Regular deps  | All CI jobs that can run locally                                 | Smoke test: build the package and use it from an example or a small consumer                     |
-| Docs site     | Site build, link checks                                          | Open the main pages in a browser                                                                 |
-| Structural    | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
-| Example apps  | Install, `expo install --check` for Expo, lint, typecheck, tests | `verify-in-practice`: start the app and use its main screens on web, a simulator, or an emulator |
-| Held-back fix | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+| Affected area      | CI-like checks, run locally                                      | In practice                                                                                      |
+| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Library or tooling | All CI jobs that can run locally                                 | Smoke test: build the package and use it from an example or a small consumer                     |
+| Docs site          | Site build, link checks                                          | Open the main pages in a browser                                                                 |
+| Structural         | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+| Example apps       | Install, `expo install --check` for Expo, lint, typecheck, tests | `verify-in-practice`: start the app and use its main screens on web, a simulator, or an emulator |
+| Held-back fix      | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
 
 ## Checks
+
+Apply every matching row, including structural checks in a maintenance PR. Run shared checks once on the combined change.
 
 - Take the checks from the CI workflow files, not only from the package scripts.
 - When a check fails, find the cause, fix it within the [update rules](update-rules.md), and run the check again.
