@@ -7,7 +7,7 @@
 - **Current version.** The script compares the lowest version of each declared range, not the installed version. For a `||` range, it takes the lower bound of the highest alternative. Check the lockfile when the difference matters for the plan.
 - **Minimum release age.** Obey the settings in `releaseAge` and their exceptions. If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates). `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version, with no question. Propose an exception only in the plan.
 - **Capped deps** do not move past their cap.
-- **Coupled groups move together**, for example `react`, `react-native`, and `@react-native/*`, because they have exact peer requirements. Find more groups in the `peerDependencies` of the target versions.
+- Keep coupled packages together. Find constraints in target peer ranges, workspace links, overrides and framework compatibility tables. Choose the newest mutually supported set, even when individual latest versions differ.
 - **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them.
 - **Regular deps** are all other deps.
 - Apply the [published package rules](#published-packages) to every public workspace.
@@ -90,7 +90,7 @@ The engine, theme, and plugins are one coupled group. Move the engine only to a 
 
 ## Structural groups
 
-Read the release notes and migration guides between the two versions. List the changes that touch this code, and migrate the code fully.
+Review release notes and migration guides for each structural or coupled group. List changes that affect this repo. Apply required migrations and check the whole group together.
 
 ## Example apps
 
