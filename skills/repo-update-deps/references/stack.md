@@ -1,5 +1,11 @@
 # Stack rules
 
+## Existing work
+
+1. Compare local and remote update branches and open PRs, including bot PRs, with the intended base. Match the actual diff by manifest, lockfile, group and target version. Report any sources you could not check.
+2. Skip covered updates. For partial overlap, show the remaining changes and any shared lockfile conflicts. Propose resuming a compatible branch or waiting for the overlapping work. List obsolete PRs and leave them open.
+3. Before resuming, confirm the approved branch, base and head still match the plan. Preserve unrelated edits. Revalidate the combined change and update the existing PR only with approval. If ownership or overlap is unclear, hold that group and continue independent work.
+
 ## The PR body
 
 - the updates (from → to)

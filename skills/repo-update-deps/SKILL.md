@@ -20,8 +20,8 @@ Plan compatible updates by lockfile. Get approval before execution. Collect unre
 3. The script exits 0 when it cannot reach the registry, with an `error` on each package. If a sandbox or the network blocks the run, or most packages have a network error, run it once more with network access. If it still fails, show the errors and stop. Never read errors as "nothing to update".
 4. Check `warnings`, `unparsed`, `skipped`, and each package `error`. Read the named files yourself. In the plan, list the packages that you could not check, and each registry range on a package in this repo.
 5. Read the repo rules, the CI workflows, and the [policy file](references/policy.md) `deps-update.md`.
-6. Note the open dependency PRs (Dependabot, Renovate) that this run makes obsolete. Do not close them.
-7. If no dep is outdated, say so, name the packages that you could not check, and stop.
+6. [Check existing work](references/stack.md#existing-work) before proposing new branches or PRs.
+7. If no eligible work remains, report existing coverage, skipped groups and packages you could not check. Stop without creating branches.
 
 ## 2. Approve the plan
 
@@ -35,10 +35,10 @@ Start each independent stack from the same approved base. Build one PR at a time
 
 For local work, use [local delivery](references/stack.md#delivery) instead of the PR steps below. For draft PRs:
 
-1. Create its branch from the branch of the PR below it. Use the planned base for the first PR.
+1. Resume approved work or create a branch from the PR below. Use the planned base for the first PR.
 2. Update, install, and fix as the [update rules](references/update-rules.md) say for each affected group.
 3. Run the local CI-like checks that [validation](references/validation.md) gives.
-4. Commit, push, and open a draft PR with the branch below as its base. Follow the repo's conventions for branch names, commits, and changesets. Write [the PR body](references/stack.md#the-pr-body).
+4. Commit and push. Update the approved existing PR or open a draft PR against the planned base. Follow repo conventions for branch names, commits and changesets. Write [the PR body](references/stack.md#the-pr-body).
 5. Run the practice check that [validation](references/validation.md) gives, against that PR.
 6. Wait for CI and read it. Fix failures in new commits, push, and check again. Start the next PR only when no check fails because of the change.
 
@@ -52,4 +52,4 @@ A PR of any type that cannot pass is blocked. Follow [blocked PRs](references/st
 
 ## 5. Report
 
-In your response, give: a table by stack in application order (PR link, local commit or working tree, base, content, checks, practice verdict), blocked PRs and work not started by stack, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, the obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).
+In your response, give: a table by stack in application order (PR link, local commit or working tree, base, content, checks, practice verdict), blocked PRs and work not started by stack, the caps added, kept, and removed, the held-back deps with the decision, the potentially breaking runtime updates, the skipped areas, the not proven checks, the failures that were already there, existing work reused or skipped, obsolete dependency PRs, and the state left behind (servers, simulators, temp folders).
