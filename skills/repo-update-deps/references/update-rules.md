@@ -36,7 +36,7 @@
 
 ## The plan
 
-Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
+Apply [policy thresholds](policy.md) after selecting compatible targets. Show deferred groups and any requested exceptions. Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
 
 - main project (root and published packages)
 - docs and website

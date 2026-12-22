@@ -3,7 +3,7 @@
 The policy file of the target repo holds the choices that the next run needs.
 
 - Use an existing `deps-update.md` in any docs folder.
-- If there is none, propose one in the existing agent or contributor docs folder, for example `contributing/` or `docs/agent/`. Show its content in the plan, and add the file in the first PR.
+- If there is none, propose one in the existing agent or contributor docs folder, for example `contributing/` or `docs/agent/`. Show its content in the plan, and add the file once in the first approved change. Coordinate edits across stacks to avoid conflicting copies.
 - If there is no contributor or agent docs folder, propose `contributing/deps-update.md`. Never put the file in a folder that is published as a docs site, because it is for maintainers.
 - If the repo already documents a part (for example, `contributing/example-apps.md`), link to that page and do not copy it.
 - Change the file in the PR that changes the fact, for example a removed cap.
@@ -20,6 +20,15 @@ Leave out a section that has no entries.
 | Group        | Packages                                   | Risk | Notes                  |
 | ------------ | ------------------------------------------ | ---- | ---------------------- |
 | React Native | `react`, `react-native`, `@react-native/*` | high | Read the upgrade notes |
+
+## Maintenance
+
+Default delivery is draft PRs.
+
+| Group        | Minimum update | Additional checks       |
+| ------------ | -------------- | ----------------------- |
+| React Native | patch          | Run the native test app |
+| Jest         | minor          | Run the benchmark suite |
 
 ## Caps
 
@@ -40,5 +49,7 @@ Leave out a section that has no entries.
 | example apps | `examples/*` | yes               |
 ```
 
+- Set delivery to draft PRs, local commits or working tree. Repo restrictions take precedence.
+- A minimum update triggers the group when any member reaches that size or larger. Use patch, minor or major by version component. Default to patch. Apply version risk separately. Include required companion updates. Report groups below threshold separately from blocked groups.
 - Each cap has a reason and an end condition. Without an end condition, no later run can remove the cap.
 - **Risk** orders migrations with no dependency on each other.
