@@ -250,7 +250,10 @@ test('reports YAML syntax that it does not support as unparsed', () => {
       '  react: *version',
       'overrides: {a: 1}',
       'minimumReleaseAge: 10',
+      "minimumReleaseAgeExclude: [don't, react]",
     ].join('\n'),
+    '.npmrc': '\uFEFFmin-release-age=2 # days\n',
+    '.yarnrc.yml': '\uFEFFnpmMinimalAgeGate: 5\n',
     'nested/pnpm-workspace.yaml': 'a: [\n]\n',
   });
   addPackage(root, 'react', { latest: '19.0.0' });
@@ -263,9 +266,17 @@ test('reports YAML syntax that it does not support as unparsed', () => {
       ['nested/pnpm-workspace.yaml', '*'],
       ['pnpm-workspace.yaml', 'catalog'],
       ['pnpm-workspace.yaml', 'overrides'],
+      ['pnpm-workspace.yaml', 'minimumReleaseAgeExclude'],
     ],
   );
-  assert.equal(result.releaseAge[0].value, '10');
+  assert.deepEqual(
+    result.releaseAge.map(({ file, value, exclude }) => [file, value, exclude]),
+    [
+      ['.npmrc', '2', []],
+      ['.yarnrc.yml', '5', []],
+      ['pnpm-workspace.yaml', '10', []],
+    ],
+  );
   assert.equal(dependency(result, 'react').declarations[0].current, null);
   assert.match(result.warnings.join('\n'), /Unresolved catalog:/);
 });

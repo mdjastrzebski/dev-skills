@@ -138,7 +138,7 @@ function readManifests(root, tracked) {
 }
 
 function readJson(root, path) {
-  const text = readText(root, path).replace(/^\uFEFF/, '');
+  const text = readText(root, path);
   let data;
   try {
     data = JSON.parse(text);
@@ -153,7 +153,7 @@ function readJson(root, path) {
 
 function readText(root, path) {
   try {
-    return readFileSync(join(root, path), 'utf8');
+    return readFileSync(join(root, path), 'utf8').replace(/^\uFEFF/, '');
   } catch (error) {
     throw new Error(`Cannot read ${path}: ${error.code ?? error.message}`, { cause: error });
   }
@@ -221,7 +221,8 @@ function readNpmrc(path, text, context) {
   for (const line of text.split(/\r?\n/)) {
     const match = /^\s*([^#;=\s][^=]*?)\s*=\s*(.*?)\s*$/.exec(line);
     if (match) {
-      entries.push([match[1], match[2].replace(/^(["'])(.*)\1$/, '$2')]);
+      const value = match[2].replace(/\s+[#;].*$/, '').replace(/^(["'])(.*)\1$/, '$2');
+      entries.push([match[1], value]);
     }
   }
   const valuesOf = (...keys) =>
@@ -453,8 +454,20 @@ function parseYamlInline(value) {
   if (inner === '') {
     return [];
   }
-  const items = inner.match(/(?:'(?:[^']|'')*'|"(?:\\.|[^"\\])*"|[^,'"])+/g) ?? [];
-  return items.filter((item) => item.trim()).map((item) => parseYamlScalar(item.trim()));
+  return splitYamlList(inner).map((item) => parseYamlScalar(item));
+}
+
+function splitYamlList(inner) {
+  const pattern = /\s*('(?:[^']|'')*'|"(?:\\.|[^"\\])*"|[^,'"[\]{}]+)\s*(?:,|$)/y;
+  const items = [];
+  while (pattern.lastIndex < inner.length) {
+    const match = pattern.exec(inner);
+    if (!match) {
+      throw new Error(`unsupported list: [${inner}]`);
+    }
+    items.push(match[1].trim());
+  }
+  return items;
 }
 
 function parseYamlScalar(value) {
