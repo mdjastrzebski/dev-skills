@@ -65,6 +65,12 @@ When an update breaks a check:
 - The fix is small and mechanical: make the fix.
 - Else: put the dep back to its old version, record why, and keep it for the end question.
 
+## Migration PRs
+
+Give each group that needs substantial code, configuration or native changes, or independent review, a separate PR. Move updates that require the migration into the same PR, for example matching versions of Jest and babel-jest.
+
+Start from the passing maintenance PR, or the stack base if there is none. Order migrations by prerequisites first, then by increasing risk. Build each on the previous passing PR. Explain each split in the plan.
+
 ## Docs site
 
 The engine, theme, and plugins are one coupled group. Move the engine only to a version that the theme and plugins support. If they lag, add a cap with an end condition.

@@ -41,4 +41,4 @@ Leave out a section that has no entries.
 ```
 
 - Each cap has a reason and an end condition. Without an end condition, no later run can remove the cap.
-- **Risk** sets the order of the structural PRs.
+- **Risk** orders migrations with no dependency on each other.

@@ -1,12 +1,12 @@
 # Validation
 
-| Affected area      | CI-like checks, run locally                                      | In practice                                                                                      |
-| ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Library or tooling | All CI jobs that can run locally                                 | Smoke test: build the package and use it from an example or a small consumer                     |
-| Docs site          | Site build, link checks                                          | Open the main pages in a browser                                                                 |
-| Structural         | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
-| Example apps       | Install, `expo install --check` for Expo, lint, typecheck, tests | `verify-in-practice`: start the app and use its main screens on web, a simulator, or an emulator |
-| Held-back fix      | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+| Affected area              | CI-like checks, run locally                                      | In practice                                                                                      |
+| -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Library or tooling         | All CI jobs that can run locally                                 | Smoke test: build the package and use it from an example or a small consumer                     |
+| Docs site                  | Site build, link checks                                          | Open the main pages in a browser                                                                 |
+| Structural                 | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
+| Example apps               | Install, `expo install --check` for Expo, lint, typecheck, tests | `verify-in-practice`: start the app and use its main screens on web, a simulator, or an emulator |
+| Migration or held-back fix | All CI jobs that can run locally                                 | `verify-in-practice` on the affected behavior                                                    |
 
 ## Checks
 
