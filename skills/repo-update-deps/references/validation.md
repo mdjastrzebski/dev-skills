@@ -12,7 +12,7 @@
 
 Include group checks from repo policy. Apply every matching row, including structural checks in a maintenance PR. Run shared checks once on the combined change.
 
-- Check each coupled group against the repo's supported version matrix. Include older supported pairs, for example React and React Native. Confirm installed versions and investigate new peer warnings. Record each combination tested and any gaps.
+- Check each coupled group against the version pairs that the repo says it supports, for example React and React Native. Use the repo's CI matrix first, and do not run a pair again that CI covers. For minimum versions, follow the [published package rules](update-rules.md#published-packages). Confirm installed versions and investigate new peer warnings. Record each combination tested and any gaps.
 - Take the checks from the CI workflow files, not only from the package scripts.
 - When a check fails, find the cause, fix it within the [update rules](update-rules.md), and run the check again.
 - When a check also fails on the base branch, report the failure as already there.

@@ -17,7 +17,8 @@
 ## Published packages
 
 - Update development and test versions separately from the minimum versions users need. Keep supported `dependencies` and `peerDependencies` ranges when the library still works at the minimum. Refresh compatible lockfile resolutions.
-- Test the current minimum and the target in separate installs. Check public types and runtime behavior. If the minimum cannot be tested, report the gap and keep the floor pending a decision.
+- Test the minimum supported version for structural deps, for peer deps, and for each dep whose published range changes. Do not test the minimum of other deps: the cost is high and the value is low.
+- Use the repo's CI matrix first. Add a separate install with the minimum only for a version that CI does not cover. Check public types and runtime behavior. If the minimum cannot be tested, report the gap and keep the floor pending a decision.
 - Propose a higher floor only with a reason, such as a required API or a dropped support target. Show the old and new ranges and affected users. Get explicit approval for higher floors and all peer or engine changes before applying them.
 - Mark major runtime updates in the plan and PR. Check whether a new range or override excludes supported versions.
 
@@ -25,18 +26,35 @@
 
 - Compare the resolved version with the proposed target. Flag major changes, minor changes within `0.x` and patch changes within `0.0.x` as potentially breaking. Use the declared minimum if no resolution exists and say so.
 - Review release notes and migration guides for flagged updates before placement. Check affected APIs, configuration, tooling and peer support. Show the risk and evidence in the plan. Flag published runtime changes in the PR as well.
-- Use maintenance when the evidence and checks support it. Default to separate review for React Native minor upgrades because they can change native tooling and templates. Explain any exception.
 
-## Stack boundaries
+## Separate PR or maintenance PR
 
-1. Map each manifest to its effective lockfile. Resolve collector warnings about nested or multiple lockfiles against workspace settings and CI installs.
-2. Plan one stack per lockfile. Keep standalone manifests without a lockfile with their owning area. Leave independent areas on the original base.
-3. Identify shared files, local packages and version requirements across stacks. Order dependent work after its prerequisite. Combine changes that must land together in one PR and validate every affected install.
-4. If the user omits a required area, defer the dependent group and explain why.
+A PR is the unit that the maintainer reviews and reverts. A squash merge removes the commits in it, so a separate commit is not enough.
+
+- **Structural patch:** the maintenance PR, if it is compatible.
+- **Structural minor or major:** its own migration PR, also when the code needs no change. Use the version component: React Native 0.88 to 0.89 is a minor.
+- **Regular dep:** the maintenance PR, unless it needs a migration or an independent review.
+- The [policy file](policy.md) can change the level for a group. For example, TypeScript minors can go in the maintenance PR.
+- An update that needs substantial work always gets a migration PR, at any level.
+
+## PR boundaries
+
+The lockfile decides which changes need an order. The risk decides which changes need a separate PR.
+
+1. Map each manifest to its effective lockfile. Resolve collector warnings about nested or multiple lockfiles against workspace settings and CI installs. Keep a manifest without a lockfile with its owning area.
+2. Put the maintenance updates of all selected areas in one PR, also when the areas have different lockfiles.
+3. Choose the base of each migration PR. Fewer PRs below it mean fewer restacks:
+   - It changes no file of the maintenance PR and does not need its versions: the original base.
+   - It changes a lockfile or manifest that the maintenance PR changes: the maintenance PR.
+   - It also needs another migration, or changes the same lockfile as another migration: that migration.
+4. Find local packages and version requirements across lockfiles. Order dependent work after its prerequisite. Combine changes that must land together in one PR and validate every affected install.
+5. If the user omits a required area, defer the dependent group and explain why.
+
+A **stack** is a chain of PRs that build on each other. Two migrations that start from the maintenance PR are in different stacks.
 
 ## The plan
 
-Apply [policy thresholds](policy.md) after selecting compatible targets. Show deferred groups and any requested exceptions. Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
+Make one plan for each area that exists. Give the paths and the number of outdated deps of each area:
 
 - main project (root and published packages)
 - docs and website
@@ -56,9 +74,9 @@ Each plan shows:
 
 Also show:
 
-- each stack, its lockfile, shared groups and prerequisites
+- the PRs as a tree with the base of each one, the lockfiles that each PR changes, and the reason for each PR that stacks on another migration
 - the proposed policy file, if there is none
-- the base of each PR and [CI coverage](stack.md#ci) for that base
+- the [CI coverage](stack.md#ci) of each PR for its base
 - delivery mode, branch and commit permissions, and any human steps
 
 **Check each cap on each run.** Propose to remove a cap when its end condition is met. Typical causes of a cap:
@@ -69,20 +87,21 @@ Also show:
 
 `esmOnlyHint` comes from package metadata. Check the package before you add a cap because of it.
 
-### Maintenance PR
+## Maintenance PR
 
-Combine compatible updates from all selected areas of the stack in one PR. Include structural groups, docs and examples when they need at most small mechanical fixes. For example, Jest and React Native patches can ship together. Skip an empty PR.
+Combine the updates that [belong in maintenance](#separate-pr-or-maintenance-pr). Include docs and examples when they need at most small mechanical fixes. Skip an empty PR.
 
 1. Apply one coupled group at a time. Install and run focused checks before adding another group.
 2. Fix small mechanical issues in place. If a group needs substantial work, remove only that group's edits, regenerate the lockfile with its owner and recheck the remaining changes.
 3. Move the group and its dependents to a migration PR if the approved plan covers the work. Otherwise hold them for step 4. Record the failure and revised placement.
 4. Validate the combined PR before stacking. If a later check reveals an interaction, isolate the responsible groups and repeat the decision.
+5. If one area cannot pass, remove only the updates of that area and hold them for step 4. One area must not block the others.
 
 ## Migration PRs
 
-Give each group that needs substantial code, configuration or native changes, or independent review, a separate PR. Move updates that require the migration into the same PR, for example matching versions of Jest and babel-jest.
+Make one PR for each group. Move updates that require the migration into the same PR, for example matching versions of Jest and babel-jest.
 
-Start from the passing maintenance PR, or the stack base if there is none. Order migrations by prerequisites first, then by increasing risk. Build each on the previous passing PR. Explain each split in the plan.
+Take the base from [PR boundaries](#pr-boundaries). If the planned base is empty or skipped, use the PR below it, else the original base. Order migrations by prerequisites first, then by increasing risk.
 
 ## Docs site
 

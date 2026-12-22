@@ -25,10 +25,10 @@ Leave out a section that has no entries.
 
 Default delivery is draft PRs.
 
-| Group        | Minimum update | Additional checks       |
-| ------------ | -------------- | ----------------------- |
-| React Native | patch          | Run the native test app |
-| Jest         | minor          | Run the benchmark suite |
+| Group        | Separate PR from | Additional checks       |
+| ------------ | ---------------- | ----------------------- |
+| React Native | minor            | Run the native test app |
+| TypeScript   | major            | Check the public types  |
 
 ## Caps
 
@@ -50,6 +50,6 @@ Default delivery is draft PRs.
 ```
 
 - Set delivery to draft PRs, local commits or working tree. Repo restrictions take precedence.
-- A minimum update triggers the group when any member reaches that size or larger. Use patch, minor or major by version component. Default to patch. Apply version risk separately. Include required companion updates. Report groups below threshold separately from blocked groups.
+- **Separate PR from** is the smallest update that gets its own PR: `patch`, `minor`, `major`, or `never`. The largest update in the group decides. The default is `minor` for structural groups and `never` for regular deps. The value changes only the placement, not the target version: use a cap to hold a version back.
 - Each cap has a reason and an end condition. Without an end condition, no later run can remove the cap.
 - **Risk** orders migrations with no dependency on each other.
