@@ -14,6 +14,12 @@
 - **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
 - Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
 
+## Version risk
+
+- Compare the resolved version with the proposed target. Flag major changes, minor changes within `0.x` and patch changes within `0.0.x` as potentially breaking. Use the declared minimum if no resolution exists and say so.
+- Review release notes and migration guides for flagged updates before placement. Check affected APIs, configuration, tooling and peer support. Show the risk and evidence in the plan. Flag published runtime changes in the PR as well.
+- Use maintenance when the evidence and checks support it. Default to separate review for React Native minor upgrades because they can change native tooling and templates. Explain any exception.
+
 ## Stack boundaries
 
 1. Map each manifest to its effective lockfile. Resolve collector warnings about nested or multiple lockfiles against workspace settings and CI installs.
