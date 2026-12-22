@@ -20,6 +20,6 @@ Include group checks from repo policy. Apply every matching row, including struc
 
 ## verify-in-practice
 
-- Run it after the draft PR exists, and give it that PR. The base of the PR is the branch below, so it sees only the change of the PR. For a repo that forbids agent commits, see [stack rules](stack.md#repos-that-forbid-agent-commits).
+- Run it after the draft PR exists, and give it that PR. The base of the PR is the branch below, so it sees only the change of the PR. For [local delivery](stack.md#delivery), give it the current uncommitted diff and the last passing base instead.
 - `verify-in-practice` normally asks which checks to run. Tell it that the user is away, and that its recommended checks on the cheapest local target are the picks.
 - Put the checks that need the user, a physical device, or a missing SDK in **Not proven**. They do not stop the run.

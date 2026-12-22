@@ -35,15 +35,12 @@ A PR of any type is blocked when a check or the practice check still fails becau
 - If no PR passed, make a branch from the branch that the stack started from, and open a draft PR for the cap.
 - In a repo that forbids agent commits, change the file and give the user the commands.
 
-## Repos that forbid agent commits
+## Delivery
 
-Do one group at a time. The repo rules also decide if you may create the branch.
+Use the requested mode or the repo preference. Default to draft PRs when allowed. If commits are forbidden, use working tree mode. If only publication is forbidden, propose local commits.
 
-1. Update and fix in the working tree.
-2. Run the local CI-like checks.
-3. Run the practice check before the user commits. `verify-in-practice` compares with the default branch when the branch has no PR. Tell it that only the uncommitted change is under test, and to leave out the changes of the lower PRs.
-4. Give the user the commands to commit, push, and open the draft PR with the branch below as its base, and give the PR body.
-5. Wait until the user has committed, pushed, and opened the PR.
-6. Read CI. If the change causes a failure, fix it, give the commands again, and wait.
+- **Draft PRs** follow step 3. If the user wants to publish manually, give the commands and PR body at each handoff. Wait for the PR and check CI before building on it.
+- **Local commits** use one approved branch per stack. Make one commit per passing maintenance change or migration, unless repo rules split groups further.
+- **Working tree** leaves changes unstaged. Respect branch restrictions. Give the user the commands to save each change. Wait for a clean committed base before starting another change in that tree.
 
-Start the next group only when no check fails because of the change. For a blocked PR, give the commands to push and open it.
+For both local modes, apply the same update rules and stack order. Run local and practice checks on each change before handoff or commit. Keep blocked work separate and follow steps 2–4 of [blocked PRs](#blocked-prs). Apply the same mode to caps and fixes. Never push or open PRs in local modes. Report remote checks as unverified.

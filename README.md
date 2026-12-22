@@ -52,9 +52,9 @@ node scripts/link-skills.mjs
 
 ### Maintain
 
-| Skill                                       | Status  | What it does                                                            |
-| ------------------------------------------- | ------- | ----------------------------------------------------------------------- |
-| [repo-update-deps](skills/repo-update-deps) | 🧪 Beta | Updates the npm dependencies of a repo in stacked, validated draft PRs. |
+| Skill                                       | Status  | What it does                                                    |
+| ------------------------------------------- | ------- | --------------------------------------------------------------- |
+| [repo-update-deps](skills/repo-update-deps) | 🧪 Beta | Updates and validates npm dependencies locally or in draft PRs. |
 
 ### Tooling
 
