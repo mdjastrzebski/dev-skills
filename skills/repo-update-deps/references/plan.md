@@ -23,7 +23,7 @@ Aim for 25 lines or less for one or two PRs. Add a few lines for each further PR
 
 **Also**
 
-- Adds `docs/agents/deps-update.md` with the two caps, and with React minors in their own PR
+- Adds `docs/agents/deps-update.md`, linked from `CLAUDE.md`, with the two caps, and with React minors in their own PR
 - Makes the branch `chore/react-19.3.1` obsolete. I leave it alone
 - Not proven: a real release with the new `release-it`
 
@@ -44,7 +44,7 @@ Approval covers installs, commits, pushes, and the draft PR.
 - a major update of a runtime dep of a published package
 - a `resolutions` or `overrides` entry to change or remove, a cap to remove, or a release age exception
 - an example app to regenerate, with the template and the files to restore
-- a new policy file: its path and its choices in one line, not its content
+- a new policy file: its path, the index that links to it, and its choices in one line, not its content
 - existing work to resume, or that this run makes obsolete
 - a package that you could not check, and required CI or practice checks that will not run
 - a delivery mode that is not draft PRs, and each step that the user must do
