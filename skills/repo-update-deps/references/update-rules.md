@@ -13,6 +13,7 @@
 - Apply the [published package rules](#published-packages) to every public workspace.
 - **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
 - Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
+- **After each update, check the diff of the range and the lockfile.** A package manager command can change more or less than planned. With Bun, `bun update <package>` also raises the range, and `bun add <package>@<range>` can leave the old version in the lockfile. Correct the result before you continue.
 
 ## Published packages
 
