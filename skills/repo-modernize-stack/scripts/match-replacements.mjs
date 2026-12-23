@@ -10,7 +10,8 @@ Prints as JSON the dependencies of a git repo that the e18e module-replacements 
 lists. Read-only: no install, no edit, no judgment. Needs git, npm, and tar. With no
 argument, uses the git root of the current folder.
 
-Reads every tracked package.json. Skips submodules, node_modules, and local references.
+Reads every tracked package.json. Skips submodules, node_modules, local
+references, and npm: aliases.
 Downloads module-replacements@3 with "npm pack" into a temp folder, and removes it.`;
 
 const DATA_PACKAGE = 'module-replacements';
@@ -23,7 +24,7 @@ const DEPENDENCY_SECTIONS = [
   'peerDependencies',
   'optionalDependencies',
 ];
-const LOCAL_RANGE_PATTERN = /^(workspace|file|link|portal):/;
+const SKIPPED_RANGE_PATTERN = /^(workspace|file|link|portal|npm):/;
 const URL_PREFIXES = {
   mdn: 'https://developer.mozilla.org/en-US/docs/',
   node: 'https://nodejs.org/',
@@ -129,7 +130,7 @@ function toDeclaration(manifest, section, key, range) {
   if (typeof range !== 'string') {
     throw new Error(`Invalid manifest in ${manifest}: the range of "${key}" is not a string`);
   }
-  if (LOCAL_RANGE_PATTERN.test(range)) {
+  if (SKIPPED_RANGE_PATTERN.test(range)) {
     return null;
   }
   return { package: key, manifest, section, range };
@@ -247,7 +248,13 @@ function validateDataManifest({ mappings, replacements }, file) {
 }
 
 function isKnownMapping(mapping) {
-  return isObject(mapping) && Array.isArray(mapping.replacements) && isKnownUrl(mapping.url);
+  return (
+    isObject(mapping) &&
+    mapping.type === 'module' &&
+    Array.isArray(mapping.replacements) &&
+    mapping.replacements.every((id) => typeof id === 'string') &&
+    isKnownUrl(mapping.url)
+  );
 }
 
 function isKnownReplacement(replacement) {
@@ -305,8 +312,11 @@ function run(command, args, cwd, failure) {
     if (error.code === 'ETIMEDOUT') {
       throw new Error(`${failure}: ${command} timed out`, { cause: error });
     }
-    const reason = String(error.stderr || error.message).trim();
-    throw new Error(`${failure}: ${reason.split('\n').slice(0, 5).join('\n')}`, { cause: error });
+    const lines = String(error.stderr || error.message)
+      .trim()
+      .split('\n')
+      .filter((line) => !/^npm warn/i.test(line));
+    throw new Error(`${failure}: ${lines.slice(0, 5).join('\n')}`, { cause: error });
   }
 }
 

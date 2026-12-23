@@ -27,6 +27,7 @@ The user reads the plan to approve or change it, not to check your research. Sho
 Approval covers the marked losses, installs, commits, pushes, and draft PRs.
 ```
 
+- **Gain:** give a time only if you measured it.
 - **Losses:** each loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap.
 - **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result.
 - **Package manager:** show `pnpm` and `bun` with trade-offs for this repo, and your recommendation. The user picks one or neither.

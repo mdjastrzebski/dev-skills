@@ -35,7 +35,7 @@ test('matches the dependencies of all tracked workspaces', () => {
     },
     'packages/cli/package.json': {
       name: 'cli',
-      dependencies: { chalk: '^5.0.0' },
+      dependencies: { chalk: '^5.0.0', tsup: 'npm:tsdown@^0.23.0' },
       peerDependencies: { 'left-pad': '^1.0.0', tsup: 'file:../tsup' },
       optionalDependencies: { 'object.assign': '^4.0.0' },
     },
@@ -149,6 +149,8 @@ test('fails on an unknown data format', () => {
     [(data) => (data.preferred = '['), /Invalid JSON in module-replacements manifests\/preferred/],
     [(data) => (data.preferred = {}), /"mappings" and "replacements" must be objects/],
     [(data) => (data.preferred.mappings.chalk.replacements = 'pc'), /unsupported mapping "chalk"/],
+    [(data) => (data.preferred.mappings.chalk.type = 'file'), /unsupported mapping "chalk"/],
+    [(data) => (data.preferred.mappings.chalk.replacements = [{}]), /unsupported mapping "chalk"/],
     [(data) => (data.preferred.mappings.chalk.url = { type: 'x', id: 'a' }), /unsupported mapping/],
     [(data) => (data.preferred.replacements.picocolors.type = 'new'), /unsupported replacement/],
   ];
@@ -245,7 +247,7 @@ function setup(files) {
     [
       '#!/bin/sh',
       'echo "$*" >> "$FAKE_NPM_LOG"',
-      '[ -f "$FAKE_ARCHIVE" ] || { echo "npm error code ENOTFOUND" >&2; exit 1; }',
+      '[ -f "$FAKE_ARCHIVE" ] || { printf "npm warn config\\n%.0s" 1 2 3 4 5 6 >&2; echo "npm error code ENOTFOUND" >&2; exit 1; }',
       'cp "$FAKE_ARCHIVE" ./module-replacements-3.5.0.tgz',
       '',
     ].join('\n'),

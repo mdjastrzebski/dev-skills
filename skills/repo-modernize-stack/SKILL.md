@@ -46,7 +46,7 @@ Show the [plan](references/plan.md) in your response. For an assessment only, st
 
 ## 5. Build
 
-Build the approved swaps with the [build rules](references/build.md). Hold a swap with a new loss, and block a PR that cannot pass. Continue with the PRs that do not need it.
+Build the approved swaps with the [build rules](references/build.md). [Block](references/build.md#blocked-prs) a PR that cannot pass or that has a new loss, and continue with the PRs that do not need it.
 
 ## 6. Resolve and report
 
