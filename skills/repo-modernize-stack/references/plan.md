@@ -1,0 +1,53 @@
+# The plan
+
+The user reads the plan to approve or change it, not to check your research. Show only what has an effect or needs a decision. Aim for about 25 lines for one swap, and 40 lines at most for a usual run.
+
+```markdown
+**2 PRs, 1 loss to approve.** I recommend PR 1. PR 2 is your preference.
+
+**PR 1: cleanup** → `main`
+
+- Remove unused `<package>`, and replace `<package>` (dev only) with `<package>`
+
+**PR 2: `eslint` → `oxlint`** → PR 1. Trial: pass
+
+- Reason: <the problem in this repo, or "your preference">. If you keep `eslint`: <what stays good or bad>
+- Out `eslint` and <n> plugins, in `oxlint`. <n> files change
+- `eslint-rules/<rule>.js`: runs as a JS plugin (alpha). Detects the test defect
+- **Loss to approve:** <custom rule> is not supported. <effect>
+- Lost with no effect here: <items>
+
+**Not now**
+
+- `<tool>` → `<tool>`: trial passed, but wait: <reason>
+- `jest` → `vitest`: the tests run React Native code
+- Also rejected: <names>
+
+**Not proven:** <what no trial or check covers>
+
+Approval covers the marked losses, installs, commits, pushes, and draft PRs.
+```
+
+- **Gain:** give a time only if speed is a reason for the swap and you measured it.
+- **Losses:** each loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
+- **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result.
+- **Package manager:** show `pnpm` and `bun` with trade-offs for this repo, and your recommendation. The user picks one or neither.
+- **CI triggers:** if the workflows run only for PRs into the default branch, CI cannot prove a stacked PR. Then propose one PR at a time: the next PR starts after the merge.
+- **Breaking change:** if a PR can break package users, for example with a higher minimum Node version, say so. Give the version that the release tool would propose, if a dry run in the temporary copy can show it.
+- **Not now:** give each swap that you tried, and up to three other popular swaps, one line each with repo evidence. Put the rest in one line.
+
+End with the line for the mode:
+
+- **Draft PRs:** as in the example. If the user asks for ready PRs, name them here.
+- **Local commits:** say why, and give the branch names. Approval covers installs and local commits, and the user pushes.
+- **Working tree:** say why, and that you create no branch and no commit. Approval covers installs and file edits, and the user saves each change before the next one.
+- **Assessment only:** offer to build, and do not ask for approval.
+
+Always show, if it applies:
+
+- a change to runtime dependencies, peer dependencies, or `engines` of a published package
+- a newer Node version that the new tool needs
+- a tool before 1.0, or an alpha or beta feature, that the repo would depend on
+- work for contributors, for example a new package manager to install
+- a swap that is not on the list, with its evidence
+- a package or check that you could not check or run, such as an operating system that only CI has

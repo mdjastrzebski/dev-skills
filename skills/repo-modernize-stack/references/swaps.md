@@ -1,0 +1,95 @@
+# Candidates
+
+## Runtime of the users
+
+The users of a package decide its runtime, not the tools that the repo uses for development.
+
+- **Published package:** look at `engines`, the first line of each `bin` file, runtime APIs such as `Bun.*`, peer dependencies, and the docs. With no evidence, use Node. Bun as package manager or test runner is not evidence.
+- **Private app:** use the runtime of production.
+- **Mixed repo:** decide for each package. A CLI can run on Bun while the app code runs in Hermes.
+
+Compare the result with the runtime and versions that run the tests in CI. Look at the package manager, script runner, and test runner separately: `bun run test` can start a runner on Node. Tests that never run on a supported runtime are a named problem.
+
+## Swap list
+
+These tools change monthly. Before you propose a swap, read its current guide for gaps, and check the maturity of each feature that the repo would depend on. The notes below give only what is easy to miss.
+
+Do not replace a tool that is already a modern choice, for example Biome, unless it causes a problem in this repo.
+
+### `eslint` → `oxlint`
+
+- **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md).
+- Do not trust the migrated config: the tool can drop rules, options, and overrides with no message. Compare the active rules with `--print-config`, and the linted files, before and after.
+- The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
+- For a custom rule, also test each form of its disable comment.
+- [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package.
+- Check custom plugins, React Native plugins, and shared configs one by one.
+- ESLint can stay for the gap. Show the cost: two linters.
+
+### `prettier` → `oxfmt`
+
+- **Do not use when:** the repo needs a Prettier plugin that oxfmt does not have built in.
+- **Migration:** `oxfmt --migrate=prettier`. [Guide](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.md).
+- `eslint-plugin-prettier` ties the formatter to the linter.
+
+### `tsup` → `tsdown`
+
+- **Do not use when:** the build needs an esbuild plugin with no replacement, or a build environment has an older Node version than `tsdown` needs.
+- **Migration:** `npx tsdown-migrate --yes --no-install`, then install. [Guide](https://tsdown.dev/guide/migrate-from-tsup.md).
+- The tool installs an old `tsdown` that warns about `tsup` options. Newer versions ignore these options with no message. Fix every warning first, and only then update `tsdown`.
+- Output file names can change (`fixedExtension: false` keeps `.js`), and so can the syntax level (`target`). The checks of the repo can miss both, so do the [package check](trial.md#package-check).
+
+### `jest` → `vitest` or `bun test`
+
+- **Never for tests that run React Native code. Jest stays the preferred runner there.** In a monorepo, decide for each package.
+- **Not `bun test` when:** the package must run its tests on Node.
+- **Migration:** the guide of [Vitest](https://vitest.dev/guide/migration/jest.md) or [Bun](https://bun.com/docs/guides/test/migrate-from-jest.md).
+
+### `bun test` → `vitest`
+
+- **Use when:** the package supports Node, but its tests run only on Bun.
+- **Do not use when:** the users run the package only on Bun, or the tests run React Native or Nitro UI code.
+- If the package supports Node and Bun, run the same test files with Vitest on Node and with `bun test` on Bun. Prove it in the trial.
+- If the package supports more than one test runner for its users, keep the tests for each one.
+
+### `yarn` or `npm` → `pnpm` or `bun`
+
+- **Do not use when:** a release or native build step cannot work with the new manager.
+- **Migration:** [`pnpm import`](https://pnpm.io/cli/import), or [`bun pm migrate`](https://bun.com/docs/pm/cli/pm.md). A plain install can change versions. Compare the resolved versions before and after.
+- **Trade-offs:** `pnpm` keeps scripts and tests on Node, and its strict `node_modules` shows undeclared dependencies. `bun` is one tool for install and scripts, but contributors and CI need one more runtime.
+- **Check:** nested projects with their own lockfile; patches, `resolutions`, and `overrides`; CI caches; release scripts; React Native autolinking and Metro; blocked install scripts of dependencies.
+- Carry over the minimum release age, because it is a security setting. The units differ.
+
+### `npm run` → `node --run`
+
+- **Use when:** scripts call other scripts so often that you can measure the startup time, or the repo wants scripts that do not depend on the package manager.
+- **Do not use when:** contributors or CI use Node older than 22.3, the repo uses Yarn Plug'n'Play (`node --run` finds tools only in `node_modules/.bin`), or the repo uses `bun run` with no named problem.
+- **Keep the package manager for:**
+  - test, build, and release calls in CI, and calls before `&&`. `node --run` can return 0 when a signal kills the script, for example when a test runs out of memory, so a crash looks like a pass.
+  - install scripts of a published package, such as `postinstall`, unless its `engines` starts at Node 22.3 or later. They run on the Node version of the user.
+- **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, ignores shell settings such as `script-shell`, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
+- It runs one script, so it does not replace `npm-run-all` or `concurrently`.
+- With a measured gain, give the swap its own PR. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
+
+## `isolatedDeclarations`
+
+This TypeScript option makes each export have a written type. The reason is an explicit public API: an edit inside a function cannot change a published type without a visible diff. Give speed as a reason only if you measured it.
+
+- **Use when:** the package is published, and its build tool supports the option, for example `tsdown`.
+- **Do not use when:** the public types come from inference that is hard to write by hand, for example from a schema library.
+- **Cost:** count the errors of `tsc --noEmit --declaration --isolatedDeclarations` in published source, and give the number in the plan.
+- Use its own PR, after a bundler swap. Compare the public types before and after.
+
+## Package replacements
+
+A script match is a candidate. A match that is also in the swap list, such as `tsup`, is a tool swap. Read its `guide` page and each use in the code. `npx @e18e/cli migrate <package>` has codemods for some packages.
+
+- **Native API:** compare the minimum engines in the script output with the `engines` range that the package supports, not with the local Node version. With no `engines`, use the oldest version in the CI matrix, or else in `.nvmrc`. If the repo runs the code with Bun, check Bun too.
+- **React Native code:** the data has no entry for Hermes. Reject a native API for code that runs in an app, also an example or test app, unless a source or a test proves Hermes support. Node-only code in the same repo, such as a CLI, needs only the Node check.
+- **Still in the tree:** a direct dependency that another package also installs gives little gain. Check with the package manager (`why`), and say so.
+- **Docs sites and example apps:** include one only in a swap that covers the whole repo, and name each match that you leave out.
+
+## Unused and abandoned packages
+
+- **Unused:** run `knip` in the temporary copy, without adding it to the repo (for example `npx knip`). It gives false results without configuration, so search the configs, scripts, and CI files for each one. Then remove it in the copy and run the checks: a shared config can need a package that looks unused.
+- **Abandoned:** a package is a candidate if it is deprecated, or has no release for years and a sign of trouble, for example an archived repo or a break with the current stack. Age alone is not a reason, because a small package can be finished.
