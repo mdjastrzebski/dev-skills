@@ -63,10 +63,13 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 ### `npm run` → `node --run`
 
 - **Use when:** scripts call other scripts so often that you can measure the startup time, or the repo wants scripts that do not depend on the package manager.
-- **Do not use when:** contributors or CI use Node older than 22.3, or the repo uses `bun run` with no named problem.
-- **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
+- **Do not use when:** contributors or CI use Node older than 22.3, the repo uses Yarn Plug'n'Play (`node --run` finds tools only in `node_modules/.bin`), or the repo uses `bun run` with no named problem.
+- **Keep the package manager for:**
+  - test, build, and release calls in CI, and calls before `&&`. `node --run` can return 0 when a signal kills the script, for example when a test runs out of memory, so a crash looks like a pass.
+  - install scripts of a published package, such as `postinstall`, unless its `engines` starts at Node 22.3 or later. They run on the Node version of the user.
+- **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, ignores shell settings such as `script-shell`, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
 - It runs one script, so it does not replace `npm-run-all` or `concurrently`.
-- Do not give it its own PR without a measured gain. The package manager still runs lifecycle scripts such as `prepare`.
+- With a measured gain, give the swap its own PR. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
 
 ## `isolatedDeclarations`
 
