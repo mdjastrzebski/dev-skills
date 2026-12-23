@@ -1,6 +1,6 @@
 ---
 name: critique
-description: Use when the user asks to judge the approach of a change, API, spec, skill, or idea, not its code ("critique this API", "step back on this PR", "should this exist", "is there a better way to solve this"). Takes a PR, a branch, a range, a file or folder, or a pasted idea; defaults to the current branch plus uncommitted changes. Gives the problem behind the target, a verdict (keep, adjust, rethink, or drop), what is good and bad, and better options where they exist. Not for a general code review, a bug search, or a summary.
+description: Use when the user asks to judge the approach of a change, API, spec, skill, or idea, not its code ("is this the right approach", "critique this API", "step back on this PR", "should this exist", "is there a better way to solve this"). Takes a PR, a branch, a range, a file or folder, or a pasted idea; defaults to the current branch plus uncommitted changes. Gives the problem behind the target, a verdict (keep, adjust, rethink, or drop), what is good and bad, and better options where they exist. Not for a general code review, a bug search, or a summary.
 ---
 
 # Critique
@@ -18,7 +18,7 @@ Do the critique yourself, in this session. Start a subagent only if the user ask
 2. **Find the problem.** Start with the request and the code before the change, not with the solution. Separate the request (what the author asks for) from the smallest problem that explains it. Look for evidence that the problem is real and that other users share it, for example in issues, docs, and callers.
    - No source states the problem: mark it as inferred in the report, and continue.
    - Two readings can lead to different verdicts, and no source decides between them: ask the user and wait. If the user is away, take the more probable reading and record it as an assumption.
-3. **Judge the direction.** Look for a clearly different way to solve the problem. If you do not know the proposal yet, sketch that way before you read the proposal in detail. If you already know it, for example because you wrote it, assume that it was rejected, and find what you would do instead. Report the other way only if it is better. Then compare both costs:
+3. **Judge the direction.** Look for a clearly different way to solve the problem. If you do not know the proposal yet, sketch that way before you read the proposal in detail. If you already know it, for example because you wrote it, assume that it was rejected, and find what you would do instead. Then compare both costs:
    - Leave it unsolved: what must each caller do now, how often, and how easily does it go wrong? Is there an adequate workaround?
    - Add it: do existing primitives solve the problem? Does a more general capability fit better? Can it live in user code or an extension? What must other users understand, and what does long-term support cost?
    - Between options that solve the problem equally well, prefer the one that keeps the whole small and coherent.
@@ -29,7 +29,7 @@ Do the critique yourself, in this session. Start a subagent only if the user ask
    - For a deprecation or migration, compare the user's code before and after.
    - Look for parts that the problem does not need.
    - Look at similar libraries or tools, if that can change the verdict or give a better option.
-5. **Challenge your verdict.** Find the strongest argument against it, and check the evidence for that argument. If the argument wins, change the verdict. If this session wrote or designed the target, look first for reasons to change or drop it, because you can be biased in its favor.
+5. **Challenge your verdict.** Find the strongest argument against it, and check the evidence for that argument. If an alternative comes close, or the author is weighing one, use it as the argument: the reason that it loses is often the most useful finding. If the argument wins, change the verdict. If this session wrote or designed the target, look first for reasons to change or drop it, because you can be biased in its favor.
 6. **Report** in chat, short enough to read in two minutes. Then discuss the report with the user. Always give the parts of the template. Add other parts only if they help the user decide, for example: what must stay, the cost comparison, a better alternative with a sketch in the form that fits the target, a workaround for a dropped target, open questions that can change the verdict, or what you did not check. If this session wrote or designed the target, say so.
 
 ```text
@@ -40,7 +40,7 @@ Do the critique yourself, in this session. Start a subagent only if the user ask
 
 <The arguments for the verdict, most important first. For each problem: its effect on users, `file:line` or link, and a direction.>
 
-**Strongest argument against this verdict:** <the argument, and why it does not win>
+**Strongest argument against this verdict:** <one short argument, with the closest alternative if there is one, and the constraint that decides against it>
 ```
 
 - `keep`: continue as it is. Small remarks are possible.

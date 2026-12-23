@@ -1,6 +1,6 @@
 ---
 name: summarize-changes
-description: Use when the user asks to summarize, explain, or get an overview of a PR, branch, git range, or their current changes ("what does this PR do", "summarize my branch", "is this the right approach"). Takes a PR number or URL, a branch, or `A..B`; defaults to the current branch plus uncommitted changes, against the PR base when one exists. Gives a short summary for a human reviewer: what changes and why, then the decisions and assumptions behind the code, each with the place to review. Not for line-level code review.
+description: Use when the user asks to summarize, explain, or get an overview of a PR, branch, git range, or their current changes ("what does this PR do", "summarize my branch"). Takes a PR number or URL, a branch, or `A..B`; defaults to the current branch plus uncommitted changes, against the PR base when one exists. Gives a short summary for a human reviewer: what changes and why, then the decisions and assumptions behind the code, each with the place to review. Not for line-level code review, or for a verdict on the approach.
 ---
 
 # Summarize Changes
