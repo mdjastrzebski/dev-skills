@@ -14,6 +14,7 @@ Include group checks from repo policy. Apply every matching row, including struc
 
 - Check each coupled group against the version pairs that the repo says it supports, for example React and React Native. Use the repo's CI matrix first, and do not run a pair again that CI covers. For minimum versions, follow the [published package rules](update-rules.md#published-packages). Confirm installed versions and investigate new peer warnings. Record each combination tested and any gaps.
 - Take the checks from the CI workflow files, not only from the package scripts.
+- **Release tool:** after an update, do a dry run on the PR branch. Turn off git commit, tag, and push, the publish, the GitHub release, and custom hooks explicitly, because a dry run does not always skip all of them. Read the flags in the docs of the tool. If one of them cannot be turned off, do not run the tool, and report the release as not proven.
 - When a check fails, find the cause, fix it within the [update rules](update-rules.md), and run the check again.
 - When a check also fails on the base branch, report the failure as already there.
 - Never skip or weaken a check to get a pass: no deleted tests, blind snapshot updates, or new ignores. If a check cannot pass without that, treat the update as broken.
