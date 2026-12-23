@@ -9,7 +9,9 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 ### `eslint` → `oxlint`
 
 - **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md).
-- The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature.
+- Do not trust the migrated config: the tool can drop rules, options, and overrides with no message. Compare the active rules with `--print-config`, and the linted files, before and after.
+- The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
+- For a custom rule, also test each form of its disable comment.
 - [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package.
 - Check custom plugins, React Native plugins, and shared configs one by one.
 - ESLint can stay for the gap. Show the cost: two linters.
@@ -24,7 +26,8 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 
 - **Do not use when:** the build needs an esbuild plugin with no replacement, or a build environment has an older Node version than `tsdown` needs.
 - **Migration:** `npx tsdown-migrate --yes --no-install`, then install. [Guide](https://tsdown.dev/guide/migrate-from-tsup.md).
-- Output file names and types can change. Compare the packed files.
+- The tool installs an old `tsdown` that warns about `tsup` options. Newer versions ignore these options with no message. Fix every warning first, and only then update `tsdown`.
+- Output file names can change (`fixedExtension: false` keeps `.js`), and so can the syntax level (`target`). The checks of the repo can miss both, so do the [package check](trial.md#package-check).
 
 ### `jest` → `vitest` or `bun test`
 
@@ -35,21 +38,30 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 ### `yarn` or `npm` → `pnpm` or `bun`
 
 - **Do not use when:** a release or native build step cannot work with the new manager.
-- **Migration:** [`pnpm import`](https://pnpm.io/cli/import), or [`bun install`](https://bun.com/docs/pm/cli/install.md), which converts the old lockfile. Compare the resolved versions before and after.
+- **Migration:** [`pnpm import`](https://pnpm.io/cli/import), or [`bun pm migrate`](https://bun.com/docs/pm/cli/pm.md). A plain install can change versions. Compare the resolved versions before and after.
 - **Trade-offs:** `pnpm` keeps scripts and tests on Node, and its strict `node_modules` shows undeclared dependencies. `bun` is one tool for install and scripts, but contributors and CI need one more runtime.
 - **Check:** nested projects with their own lockfile; patches, `resolutions`, and `overrides`; CI caches; release scripts; React Native autolinking and Metro; blocked install scripts of dependencies.
 - Carry over the minimum release age, because it is a security setting. The units differ.
 
+## `isolatedDeclarations`
+
+This TypeScript option makes each export have a written type. The reason is an explicit public API: an edit inside a function cannot change a published type without a visible diff. Give speed as a reason only if you measured it.
+
+- **Use when:** the package is published, and its build tool supports the option, for example `tsdown`.
+- **Do not use when:** the public types come from inference that is hard to write by hand, for example from a schema library.
+- **Cost:** count the errors of `tsc --noEmit --declaration --isolatedDeclarations` in published source, and give the number in the plan.
+- Use its own PR, after a bundler swap. Compare the public types before and after.
+
 ## Package replacements
 
-A script match is a candidate. Read its `guide` page and each use in the code. `npx @e18e/cli migrate <package>` has codemods for some packages.
+A script match is a candidate. A match that is also in the swap list, such as `tsup`, is a tool swap. Read its `guide` page and each use in the code. `npx @e18e/cli migrate <package>` has codemods for some packages.
 
-- **Native API:** compare the minimum engines in the script output with the `engines` range that the package supports, not with the local Node version. With no `engines`, use the oldest version in the CI matrix.
+- **Native API:** compare the minimum engines in the script output with the `engines` range that the package supports, not with the local Node version. With no `engines`, use the oldest version in the CI matrix, or else in `.nvmrc`. If the repo runs the code with Bun, check Bun too.
 - **React Native code:** the data has no entry for Hermes. Reject a native API for code that runs in an app, also an example or test app, unless a source or a test proves Hermes support. Node-only code in the same repo, such as a CLI, needs only the Node check.
 - **Still in the tree:** a direct dependency that another package also installs gives little gain. Check with the package manager (`why`), and say so.
 - **Docs sites and example apps:** include one only in a swap that covers the whole repo, and name each match that you leave out.
 
 ## Unused and abandoned packages
 
-- **Unused:** run `knip` in the temporary copy, without adding it to the repo (for example `npx knip`). It gives false results without configuration, so confirm each one with a search of configs, scripts, and CI files.
+- **Unused:** run `knip` in the temporary copy, without adding it to the repo (for example `npx knip`). It gives false results without configuration, so search the configs, scripts, and CI files for each one. Then remove it in the copy and run the checks: a shared config can need a package that looks unused.
 - **Abandoned:** a package is a candidate if it is deprecated, or has no release for years and a sign of trouble, for example an archived repo or a break with the current stack. Age alone is not a reason, because a small package can be finished.

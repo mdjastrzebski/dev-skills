@@ -5,32 +5,40 @@
 A PR is the unit that the maintainer reviews and reverts:
 
 - one PR for each tool swap
-- one cleanup PR for all removals of unused packages and all [package replacements](swaps.md#package-replacements) that only development uses
-- one PR for each replacement in the runtime dependencies of a published package, because package users can see it
+- one PR for each [package replacement](swaps.md#package-replacements) in the runtime dependencies of a published package, because package users can see it
+- one cleanup PR for all removals of unused packages and all other package replacements
 
-Stack the PRs: cleanup, then the swaps that the maintainer will most likely accept, then the package manager. The package manager goes last because it rewrites the lockfile and is the hardest to agree on. Change the order when a swap needs another one. The first PR starts from the default branch.
-
-## For each PR
-
-For [local delivery](#delivery), do not push, open a PR, or wait for CI. Put the content of the PR body in the report.
-
-1. Create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
-2. Migrate as in the trial, and install with the package manager of the repo.
-3. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
-4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately.
-5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
-   - Bundler swap of a published package: compare the packed files (`npm pack --dry-run`) and the types, before and after.
-   - Test runner swap: the same tests run by name, with no new skipped tests.
-6. Commit, push, and open a draft PR. In the body, give the problem that the swap solves, the trial evidence, the accepted losses, the check results, and what is not proven.
-7. Run the `verify-in-practice` skill on the PR, or on the local change. Tell it to run its recommended checks without a question. Add the evidence to the body. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
-8. Wait for CI and read it. Fix failures that the change causes in new commits. Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
+Stack the PRs: cleanup, then the swaps that the maintainer will most likely accept, then the package manager. The package manager goes last because it rewrites the lockfile and is the hardest to agree on. Change the order when a swap needs another one. The first PR starts from the base of the trial.
 
 ## Delivery
 
 Use the mode that the user or the repo asks for. The default is draft PRs.
 
-- **Local commits**, when publication is not permitted: one branch for each planned PR, with the same bases. Never push.
-- **Working tree**, when the repo forbids agent commits: leave the changes uncommitted, one swap at a time. Create no branch and no commit. Give the commands to save them, and wait for a clean base before the next swap.
+- **Draft PRs:** do all steps below.
+- **Local commits**, when publication is not permitted: do steps 1–7, with one branch for each planned PR. Never push.
+- **Working tree**, when the repo forbids agent commits: do steps 2–5 and 7, one swap at a time. Create no branch and no commit. Give the commands to save the changes, and wait for a clean base before the next swap.
+
+In both local modes, put the content of the PR body in the report.
+
+## For each PR
+
+1. Fetch, and create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
+2. Migrate as in the trial, and install with the package manager of the repo.
+3. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
+4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately.
+5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
+   - Bundler swap of a published package: repeat the [package check](trial.md#package-check).
+   - Test runner swap: the same tests run by name, with no new skipped tests.
+6. Commit.
+7. Run the `verify-in-practice` skill on the change. Tell it that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
+8. Push, and open a draft PR. In the body, give the reason for the swap, the trial and practice evidence, the accepted losses, the check results, what is not proven, and the PR below it, if there is one.
+9. Wait for CI and read it. Fix failures that the change causes in new commits. Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
+
+After the last PR, switch back to the branch that the user had.
+
+## Ready PRs
+
+PRs stay drafts by default, because most of them must wait for the PR below, and a ready PR can notify reviewers. If the user asks for ready PRs, mark the lowest open PR of the stack ready after CI and the practice check pass. Do not mark a blocked PR, or a PR with CI that is not proven.
 
 ## Blocked PRs
 
@@ -42,14 +50,16 @@ A PR is blocked when a check still fails because of the change, or when the swap
 
 ## Restack commands
 
-A squash or rebase merge rewrites the commits of the lower PR. For each PR that builds on another PR, record the commit of `git merge-base <lower-branch> <upper-branch>`. Give these commands with the real values in the PR body and the report. The maintainer runs them for one PR at a time, after the PR directly below merges.
+A squash or rebase merge rewrites the commits of the merged PR, so the PRs above it must move. Give these commands once in the report, with the real branch names. The maintainer runs them after each merge.
 
 ```sh
 git fetch origin
-git switch <upper-branch>
-git rebase --onto origin/<default-branch> <recorded-commit>
-git push --force-with-lease
-gh pr edit <upper-pr> --base <default-branch>
+git switch <top-branch>
+git rebase --update-refs --onto origin/<base-branch> <old-tip>
+git push --force-with-lease origin <each-remaining-branch>
+gh pr edit <next-pr> --base <base-branch>
 ```
 
-If the lockfile has a conflict, regenerate it with the package manager of that branch. Run the checks again before the push.
+- `<old-tip>` is the last commit of the merged PR: `gh pr view <merged-pr> --json headRefOid --jq .headRefOid`.
+- `--update-refs` moves all branches of the stack at once. It needs Git 2.38 or later, and a local branch for each PR.
+- If the lockfile has a conflict, regenerate it with the package manager of that branch. Run the checks again before the push.
