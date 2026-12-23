@@ -60,6 +60,14 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 - **Check:** nested projects with their own lockfile; patches, `resolutions`, and `overrides`; CI caches; release scripts; React Native autolinking and Metro; blocked install scripts of dependencies.
 - Carry over the minimum release age, because it is a security setting. The units differ.
 
+### `npm run` → `node --run`
+
+- **Use when:** scripts call other scripts so often that you can measure the startup time, or the repo wants scripts that do not depend on the package manager.
+- **Do not use when:** contributors or CI use Node older than 22.3, or the repo uses `bun run` with no named problem.
+- **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
+- It runs one script, so it does not replace `npm-run-all` or `concurrently`.
+- Do not give it its own PR without a measured gain. The package manager still runs lifecycle scripts such as `prepare`.
+
 ## `isolatedDeclarations`
 
 This TypeScript option makes each export have a written type. The reason is an explicit public API: an edit inside a function cannot change a published type without a visible diff. Give speed as a reason only if you measured it.
