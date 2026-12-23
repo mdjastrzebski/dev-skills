@@ -40,6 +40,18 @@ After the last PR, switch back to the branch that the user had.
 
 PRs stay drafts by default, because most of them must wait for the PR below, and a ready PR can notify reviewers. If the user asks for ready PRs, mark the lowest open PR of the stack ready after CI and the practice check pass. Do not mark a blocked PR, or a PR with CI that is not proven.
 
+## New commit on a lower PR
+
+Add the change as a new commit, and do not rewrite the lower branch. The PRs above still have the old state, so move them at once:
+
+```sh
+git switch <top-branch>
+git rebase --update-refs <changed-branch>
+git push --force-with-lease origin <each-branch-above>
+```
+
+Then run the checks again for each moved PR. The plan approval covers this force push only for branches that this run made. If a branch has commits of another person, ask first.
+
 ## Blocked PRs
 
 A PR is blocked when a check still fails because of the change, or when the swap has a loss that the user did not approve. Nothing builds on it: continue from the last passing branch.
