@@ -18,7 +18,7 @@ Do the critique yourself, in this session. Start a subagent only if the user ask
 2. **Find the problem.** Start with the request and the code before the change, not with the solution. Separate the request (what the author asks for) from the smallest problem that explains it. Look for evidence that the problem is real and that other users share it, for example in issues, docs, and callers.
    - No source states the problem: mark it as inferred in the report, and continue.
    - Two readings can lead to different verdicts, and no source decides between them: ask the user and wait. If the user is away, take the more probable reading and record it as an assumption.
-3. **Judge the direction.** Look for a clearly different way to solve the problem. If you do not know the proposal yet, sketch that way before you read the proposal in detail. If you already know it, for example because you wrote it, assume that it was rejected, and find what you would do instead. Then compare both costs:
+3. **Judge the direction.** Look for a clearly different way to solve the problem. If you do not know the proposal yet, sketch that way before you read the proposal in detail. If you already know it, for example because you wrote it, assume that it was rejected, and find what you would do instead. Report an alternative if it wins, or if the choice depends on a trade-off that the user should understand. Then compare both costs:
    - Leave it unsolved: what must each caller do now, how often, and how easily does it go wrong? Is there an adequate workaround?
    - Add it: do existing primitives solve the problem? Does a more general capability fit better? Can it live in user code or an extension? What must other users understand, and what does long-term support cost?
    - Between options that solve the problem equally well, prefer the one that keeps the whole small and coherent.
@@ -30,7 +30,7 @@ Do the critique yourself, in this session. Start a subagent only if the user ask
    - Look for parts that the problem does not need.
    - Look at similar libraries or tools, if that can change the verdict or give a better option.
 5. **Challenge your verdict.** Find the strongest argument against it, and check the evidence for that argument. If an alternative comes close, or the author is weighing one, use it as the argument: the reason that it loses is often the most useful finding. If the argument wins, change the verdict. If this session wrote or designed the target, look first for reasons to change or drop it, because you can be biased in its favor.
-6. **Report** in chat, short enough to read in two minutes. Then discuss the report with the user. Always give the parts of the template. Add other parts only if they help the user decide, for example: what must stay, the cost comparison, a better alternative with a sketch in the form that fits the target, a workaround for a dropped target, open questions that can change the verdict, or what you did not check. If this session wrote or designed the target, say so.
+6. **Report** in chat, short enough to read in two minutes. Then discuss the report with the user. Always give the parts of the template. Add other parts only if they help the user decide, for example: what must stay, the cost comparison, an alternative with a sketch in the form that fits the target, a workaround for a dropped target, open questions that can change the verdict, or what you did not check. If this session wrote or designed the target, say so.
 
 ```text
 ## Critique: <target>
