@@ -35,7 +35,7 @@ test('matches the dependencies of all tracked workspaces', () => {
     },
     'packages/cli/package.json': {
       name: 'cli',
-      dependencies: { chalk: '^5.0.0', colors: 'npm:chalk@^4', ranged: 'npm:^1.0.0' },
+      dependencies: { chalk: '^5.0.0' },
       peerDependencies: { 'left-pad': '^1.0.0', tsup: 'file:../tsup' },
       optionalDependencies: { 'object.assign': '^4.0.0' },
     },
@@ -55,13 +55,12 @@ test('matches the dependencies of all tracked workspaces', () => {
     { path: 'packages/cli/package.json', name: 'cli', private: false, engines: null },
   ]);
   assert.deepEqual(
-    result.matches.map((match) => [match.manifest, match.section, match.package, match.alias]),
+    result.matches.map((match) => [match.manifest, match.section, match.package]),
     [
-      ['package.json', 'devDependencies', 'tsup', undefined],
-      ['packages/cli/package.json', 'dependencies', 'chalk', undefined],
-      ['packages/cli/package.json', 'dependencies', 'chalk', 'colors'],
-      ['packages/cli/package.json', 'peerDependencies', 'left-pad', undefined],
-      ['packages/cli/package.json', 'optionalDependencies', 'object.assign', undefined],
+      ['package.json', 'devDependencies', 'tsup'],
+      ['packages/cli/package.json', 'dependencies', 'chalk'],
+      ['packages/cli/package.json', 'peerDependencies', 'left-pad'],
+      ['packages/cli/package.json', 'optionalDependencies', 'object.assign'],
     ],
   );
   assert.deepEqual(result.matches[1], {
@@ -81,12 +80,12 @@ test('matches the dependencies of all tracked workspaces', () => {
     ],
     guide: 'https://e18e.dev/docs/replacements/chalk',
   });
-  assert.equal(result.matches[3].guide, null);
+  assert.equal(result.matches[2].guide, null);
   assert.equal(
-    result.matches[3].replacements[0].url,
+    result.matches[2].replacements[0].url,
     'https://developer.mozilla.org/en-US/docs/pad',
   );
-  assert.equal(result.matches[4].replacements[0].url, 'https://example.com/assign');
+  assert.equal(result.matches[3].replacements[0].url, 'https://example.com/assign');
   assert.deepEqual(result.warnings, []);
   assert.match(readFileSync(join(root, 'npm.log'), 'utf8'), /^pack module-replacements@3 /);
 });
@@ -149,12 +148,12 @@ test('fails on an unknown data format', () => {
     [(data) => delete data.native, /native\.json: the file is missing/],
     [(data) => (data.preferred = '['), /Invalid JSON in module-replacements manifests\/preferred/],
     [(data) => (data.preferred = {}), /"mappings" and "replacements" must be objects/],
-    [(data) => (data.preferred.mappings.chalk.type = 'file'), /unsupported mapping "chalk"/],
+    [(data) => (data.preferred.mappings.chalk.replacements = 'pc'), /unsupported mapping "chalk"/],
     [(data) => (data.preferred.mappings.chalk.url = { type: 'x', id: 'a' }), /unsupported mapping/],
-    [(data) => (data.native.replacements['left'] = { type: 'new' }), /unsupported replacement/],
+    [(data) => (data.preferred.replacements.picocolors.type = 'new'), /unsupported replacement/],
   ];
   for (const [change, message] of cases) {
-    const root = setup({ 'package.json': { dependencies: { react: '1' } } });
+    const root = setup({ 'package.json': { dependencies: { chalk: '5' } } });
     const data = baseData();
     change(data);
     writeData(root, data);
@@ -162,6 +161,16 @@ test('fails on an unknown data format', () => {
     assertFailure(root, message);
     assert.deepEqual(readdirSync(join(root, 'tmp')), []);
   }
+});
+
+test('ignores an unknown format in entries that the repo does not use', () => {
+  const root = setup({ 'package.json': { dependencies: { chalk: '5' } } });
+  const data = baseData();
+  data.preferred.mappings.other = { type: 'new' };
+  data.native.replacements.other = { type: 'new' };
+  writeData(root, data);
+
+  assert.equal(runJson(root).matches.length, 1);
 });
 
 test('fails outside a git repo, without a package.json, and on wrong arguments', () => {

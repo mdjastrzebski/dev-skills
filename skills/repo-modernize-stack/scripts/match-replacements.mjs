@@ -132,19 +132,7 @@ function toDeclaration(manifest, section, key, range) {
   if (LOCAL_RANGE_PATTERN.test(range)) {
     return null;
   }
-  const target = range.startsWith('npm:') ? aliasTarget(range.slice(4)) : null;
-  if (target && target !== key) {
-    return { package: target, alias: key, manifest, section, range };
-  }
   return { package: key, manifest, section, range };
-}
-
-function aliasTarget(spec) {
-  const at = spec.lastIndexOf('@');
-  if (at > 0) {
-    return spec.slice(0, at);
-  }
-  return /^([\^~<>=*]|v?\d)/.test(spec) ? null : spec;
 }
 
 function matchDeclaration(declaration, data, warnings) {
@@ -152,6 +140,12 @@ function matchDeclaration(declaration, data, warnings) {
     .filter(({ mappings }) => Object.hasOwn(mappings, declaration.package))
     .map(({ source, mappings }) => {
       const mapping = mappings[declaration.package];
+      if (!isKnownMapping(mapping)) {
+        throw unknownFormat(
+          `manifests/${source}.json`,
+          `unsupported mapping "${declaration.package}"`,
+        );
+      }
       return {
         ...declaration,
         source,
@@ -175,7 +169,11 @@ function toReplacement(id, source, declaration, data, warnings) {
     }
     return { id, type: 'unresolved', engines: null, url: null };
   }
-  const { type, engines, url, replacementModule, description, example } = owner.replacements[id];
+  const replacement = owner.replacements[id];
+  if (!isKnownReplacement(replacement)) {
+    throw unknownFormat(`manifests/${owner.source}.json`, `unsupported replacement "${id}"`);
+  }
+  const { type, engines, url, replacementModule, description, example } = replacement;
   return {
     id,
     type,
@@ -246,33 +244,17 @@ function validateDataManifest({ mappings, replacements }, file) {
   if (!isObject(mappings) || !isObject(replacements)) {
     throw unknownFormat(file, '"mappings" and "replacements" must be objects');
   }
-  for (const [name, mapping] of Object.entries(mappings)) {
-    const isValid =
-      isObject(mapping) &&
-      mapping.type === 'module' &&
-      Array.isArray(mapping.replacements) &&
-      mapping.replacements.every((id) => typeof id === 'string') &&
-      isKnownUrl(mapping.url);
-    if (!isValid) {
-      throw unknownFormat(file, `unsupported mapping "${name}"`);
-    }
-  }
-  for (const [id, replacement] of Object.entries(replacements)) {
-    const isValid =
-      isObject(replacement) &&
-      REPLACEMENT_TYPES.includes(replacement.type) &&
-      areKnownEngines(replacement.engines) &&
-      isKnownUrl(replacement.url);
-    if (!isValid) {
-      throw unknownFormat(file, `unsupported replacement "${id}"`);
-    }
-  }
 }
 
-function areKnownEngines(engines) {
+function isKnownMapping(mapping) {
+  return isObject(mapping) && Array.isArray(mapping.replacements) && isKnownUrl(mapping.url);
+}
+
+function isKnownReplacement(replacement) {
   return (
-    engines === undefined ||
-    (Array.isArray(engines) && engines.every((item) => typeof item?.engine === 'string'))
+    isObject(replacement) &&
+    REPLACEMENT_TYPES.includes(replacement.type) &&
+    isKnownUrl(replacement.url)
   );
 }
 
