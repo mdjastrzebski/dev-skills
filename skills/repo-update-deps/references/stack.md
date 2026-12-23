@@ -13,7 +13,7 @@
 - the checks with their results
 - the practice evidence
 - what is not proven
-- the PR that must merge first, and the [restack command](#restack-after-a-merge), if the PR builds on another PR
+- the PR that must merge first, if the PR builds on another PR
 
 Leave out items with nothing to say. Write the body when you open the PR. Add the practice evidence and the CI result when you have them.
 
@@ -30,19 +30,32 @@ Leave out items with nothing to say. Write the body when you open the PR. Add th
 
 A squash or rebase merge rewrites the commits of the lower PR. The PR above it still has the old commits, so it can show merged changes again or have conflicts. A merge commit needs no restack. If you do not know how the repo merges, give the commands.
 
-When the PRs are complete, and before you delete or change a branch, record for each PR that builds on another PR the commit from `git merge-base <lower-branch> <upper-branch>`. Give the maintainer these commands with the real values:
+Give the maintainer these commands once, in the report, with the real branch names. The maintainer runs them after each merge:
 
 ```sh
 git fetch origin
-git switch <upper-branch>
-git rebase --onto origin/<original-base> <recorded-commit>
-git push --force-with-lease
-gh pr edit <upper-pr> --base <original-base>
+git switch <top-branch>
+git rebase --update-refs --onto origin/<original-base> <old-tip>
+git push --force-with-lease origin <each-remaining-branch>
+gh pr edit <next-pr> --base <original-base>
 ```
 
-- Restack a PR only after the PR directly below it merges. Then go up one PR at a time.
-- After the rebase and before the push, regenerate each conflicted lockfile with its package manager, install, and run the local checks again.
-- Do not restack in the run that builds the PRs. When the user asks for a restack later, follow this section. The request approves the force push to these branches only.
+- `<old-tip>` is the last commit of the merged PR: `gh pr view <merged-pr> --json headRefOid --jq .headRefOid`. Do not write commit hashes in a PR body, because a later commit makes them wrong.
+- `--update-refs` moves all branches of the stack at once. It needs Git 2.38 or later, and a local branch for each PR.
+- If the lockfile has a conflict, regenerate it with its package manager and install. Run the local checks again before the push.
+- Do not restack after a merge in the run that builds the PRs. When the user asks for a restack later, follow this section. The request approves the force push to these branches only.
+
+## New commit on a lower PR
+
+Add the change as a new commit, and do not rewrite the lower branch. The PRs above still have the old state, so move them at once:
+
+```sh
+git switch <top-branch>
+git rebase --update-refs <changed-branch>
+git push --force-with-lease origin <each-branch-above>
+```
+
+Then run the checks again for each moved PR. The plan approval covers this force push only for branches that this run made. If a branch has commits of another person, ask first.
 
 ## Blocked PRs
 
@@ -55,7 +68,7 @@ A PR of any type is blocked when a check or the practice check still fails becau
 
 ## Caps for dropped deps
 
-Record approved caps together in the policy file before new fixes. Use a passing PR that no other PR builds on, and that contains the policy file. Else make a separate policy change from the original base. A new commit on a lower PR makes the PRs above it out of date. Follow the selected delivery mode. Validate the edit and update the PR body if applicable.
+Record approved caps together in the policy file before new fixes. Use a passing PR that no other PR builds on, and that contains the policy file. Else make a separate policy change from the original base. If other PRs build on the changed PR, [move them](#new-commit-on-a-lower-pr). Follow the selected delivery mode. Validate the edit and update the PR body if applicable.
 
 ## Delivery
 
