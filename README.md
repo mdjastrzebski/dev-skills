@@ -34,12 +34,13 @@ node scripts/link-skills.mjs
 
 ### Build
 
-| Skill                                   | Status   | What it does                                                                                        |
-| --------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| [implement-spec](skills/implement-spec) | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.                                 |
-| [factory](skills/factory)               | 🧪 Beta  | Builds a spec, or takes a finished branch, then verifies, reviews, and fixes it while you are away. |
-| [fix-issues](skills/fix-issues)         | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix.                             |
-| [write-docs](skills/write-docs)         | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                                     |
+| Skill                                               | Status   | What it does                                                                                        |
+| --------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| [implement-spec](skills/implement-spec)             | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.                                 |
+| [factory](skills/factory)                           | 🧪 Beta  | Builds a spec, or takes a finished branch, then verifies, reviews, and fixes it while you are away. |
+| [fix-issues](skills/fix-issues)                     | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix.                             |
+| [write-docs](skills/write-docs)                     | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                                     |
+| [repo-modernize-stack](skills/repo-modernize-stack) | 🧪 Beta  | Replaces outdated tools and packages after you approve a ranked plan.                               |
 
 ### Verify
 
