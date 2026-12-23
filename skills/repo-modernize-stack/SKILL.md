@@ -11,7 +11,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 ## Hard rules
 
-- Change nothing in the repo before the user approves the plan. Run trials and tools in a [temporary copy](references/trial.md#temporary-copy).
+- Change nothing in the repo before the user approves the plan, and do not fetch in it. Run trials and tools in a [temporary copy](references/trial.md#temporary-copy).
 - Accept no loss that the user did not approve.
 - Never merge a PR. Mark a PR ready only when the user asks for [ready PRs](references/build.md#ready-prs).
 - Repo rules win, also over approval of the plan. Choose a permitted [delivery mode](references/build.md#delivery).
@@ -26,6 +26,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 3. Make the [temporary copy](references/trial.md#temporary-copy). Read, match, and try there, because it has the commit that the PRs start from. If the checkout of the user is on another commit, say so in the plan.
 4. Read the repo rules, CI workflows, tool configs, and docs. Obey a recorded tool decision. A text that only describes the current tools is not a decision.
 5. Search the open PRs and remote branches for the names of the tools. Do not propose a swap that one of them already does.
+6. Find the [runtime of the users](references/swaps.md#runtime-of-the-users) for each package. If the minimum Node version is past its end of life, ask before the trials whether to raise it, because the answer decides which tool versions are possible. For an assessment only, do not ask: keep the current minimum, and say what a higher one would permit.
 
 ## 2. Find candidates
 
@@ -38,12 +39,12 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 1. Name the problem in this repo that each candidate solves, compared with keeping the current tool. "Newer" is not a problem. Call a user preference a preference. If the user asks for a swap that you do not recommend, say so once, and plan it as a preference.
 2. Rank by value for this repo against migration cost, lost capabilities, and maintenance risk, such as a tool before 1.0 or alpha features. Do not use the benchmark claims of a tool as evidence.
-3. [Try](references/trial.md) the top tool swaps, 3 at most. `pnpm` and `bun` count as one. Skip a swap with no named problem, unless the user asks for it. For smaller replacements, read their use in the code instead. Do not recommend a swap with a failed trial, unless the fix is known.
+3. [Try](references/trial.md) the top tool swaps, 3 at most. `pnpm` and `bun` count as one. Skip a swap with no named problem, unless the user asks for it. For smaller replacements, read their use in the code instead. Do not recommend a swap with a failed trial, unless the fix is known. Do not call a swap impossible without a source or a short trial.
 4. If nothing is worth a change, give each rejected candidate in one line and stop.
 
 ## 4. Get approval
 
-Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise wait for one answer that covers the swaps and each loss.
+Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise wait for an answer on the swaps and each loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
 
 ## 5. Build
 

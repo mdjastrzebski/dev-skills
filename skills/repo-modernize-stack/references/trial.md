@@ -21,7 +21,7 @@ Do not add a git worktree or fetch in the repo of the user, because both change 
 3. Remove the packages and config of the old tool, install, and run the checks again. Find what still installs the old tool (`why`), and give it in the plan.
 4. Record each lost rule, plugin, or option with its effect in this repo, and the number of changed files.
 5. **Linter or test runner:** put the same few defects in the code for both tools, and confirm that both detect them. Use one defect for each kind of test or each important rule.
-6. **Test runner:** compare the test names and the skipped tests. Equal counts do not prove equal coverage.
+6. **Test runner:** compare the test names and the skipped tests. Equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
 7. **Bundler of a published package:** do the [package check](#package-check).
 8. **Only when speed is a reason for the swap:** measure the time before and after, as the median of three runs under the same cache conditions.
 

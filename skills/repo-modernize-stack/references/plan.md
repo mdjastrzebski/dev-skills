@@ -32,6 +32,8 @@ Approval covers the marked losses, installs, commits, pushes, and draft PRs.
 - **Losses:** each loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
 - **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result.
 - **Package manager:** show `pnpm` and `bun` with trade-offs for this repo, and your recommendation. The user picks one or neither.
+- **CI triggers:** if the workflows run only for PRs into the default branch, CI cannot prove a stacked PR. Then propose one PR at a time: the next PR starts after the merge.
+- **Breaking change:** if a PR can break package users, for example with a higher minimum Node version, say so. Give the version that the release tool would propose, if a dry run in the temporary copy can show it.
 - **Not now:** give each swap that you tried, and up to three other popular swaps, one line each with repo evidence. Put the rest in one line.
 
 End with the line for the mode:
@@ -48,4 +50,4 @@ Always show, if it applies:
 - a tool before 1.0, or an alpha or beta feature, that the repo would depend on
 - work for contributors, for example a new package manager to install
 - a swap that is not on the list, with its evidence
-- a package or check that you could not check or run
+- a package or check that you could not check or run, such as an operating system that only CI has

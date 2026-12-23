@@ -1,5 +1,15 @@
 # Candidates
 
+## Runtime of the users
+
+The users of a package decide its runtime, not the tools that the repo uses for development.
+
+- **Published package:** look at `engines`, the first line of each `bin` file, runtime APIs such as `Bun.*`, peer dependencies, and the docs. With no evidence, use Node. Bun as package manager or test runner is not evidence.
+- **Private app:** use the runtime of production.
+- **Mixed repo:** decide for each package. A CLI can run on Bun while the app code runs in Hermes.
+
+Compare the result with the runtime and versions that run the tests in CI. Look at the package manager, script runner, and test runner separately: `bun run test` can start a runner on Node. Tests that never run on a supported runtime are a named problem.
+
 ## Swap list
 
 These tools change monthly. Before you propose a swap, read its current guide for gaps, and check the maturity of each feature that the repo would depend on. The notes below give only what is easy to miss.
@@ -34,6 +44,13 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 - **Never for tests that run React Native code. Jest stays the preferred runner there.** In a monorepo, decide for each package.
 - **Not `bun test` when:** the package must run its tests on Node.
 - **Migration:** the guide of [Vitest](https://vitest.dev/guide/migration/jest.md) or [Bun](https://bun.com/docs/guides/test/migrate-from-jest.md).
+
+### `bun test` → `vitest`
+
+- **Use when:** the package supports Node, but its tests run only on Bun.
+- **Do not use when:** the users run the package only on Bun, or the tests run React Native or Nitro UI code.
+- If the package supports Node and Bun, run the same test files with Vitest on Node and with `bun test` on Bun. Prove it in the trial.
+- If the package supports more than one test runner for its users, keep the tests for each one.
 
 ### `yarn` or `npm` → `pnpm` or `bun`
 

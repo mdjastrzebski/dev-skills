@@ -8,7 +8,7 @@ A PR is the unit that the maintainer reviews and reverts:
 - one PR for each [package replacement](swaps.md#package-replacements) in the runtime dependencies of a published package, because package users can see it
 - one cleanup PR for all removals of unused packages and all other package replacements
 
-Stack the PRs: cleanup, then the swaps that the maintainer will most likely accept, then the package manager. The package manager goes last because it rewrites the lockfile and is the hardest to agree on. Change the order when a swap needs another one. The first PR starts from the base of the trial.
+Stack the PRs: cleanup, then the swaps that the maintainer will most likely accept, then the package manager. The package manager goes last because it rewrites the lockfile and is the hardest to agree on. Change the order when a swap needs another one. If the plan has one PR at a time, build only the next PR, and report the rest as open. The first PR starts from the base of the trial.
 
 ## Delivery
 
