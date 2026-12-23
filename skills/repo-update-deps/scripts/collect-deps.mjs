@@ -10,7 +10,17 @@ no judgment. Needs git and npm. With no argument, uses the git root of the curre
 
 Reads every tracked package.json, its lockfile owner, and the release age settings in
 .npmrc, .yarnrc.yml, bunfig.toml, and pnpm-workspace.yaml. Asks the registry with
-"npm view". A package that fails gets an "error" field.`;
+"npm view". A package that fails gets an "error" field.
+
+Output fields:
+  manifests     each package.json, with its lockfile and package manager
+  dependencies  each registry package: name, latest, declarations (manifest, section,
+                range, current, update), and target or error
+  skipped       references that are not registry ranges, for example workspace and git
+  releaseAge    minimum release age settings, with their unit and exceptions
+  ciFiles       tracked GitHub workflow and local action files
+  policyFiles   tracked deps-update.md files
+  warnings, unparsed  problems to check by hand`;
 
 const NPM_TIMEOUT_MS = 60_000;
 const NPM_CONCURRENCY = 8;
@@ -43,6 +53,7 @@ const LOCKFILES = {
   'bun.lockb': 'bun',
 };
 const CONFIG_FILES = ['.npmrc', '.yarnrc.yml', 'bunfig.toml', 'pnpm-workspace.yaml'];
+const CI_FILE_PATTERN = /^\.github\/(workflows\/[^/]+\.ya?ml|actions\/(.+\/)?action\.ya?ml)$/;
 const PACKAGE_NAME_PATTERN = /^(?:@[\w.~-]+\/)?[A-Za-z0-9~_][\w.~-]*$/;
 const CJS_PATH_PATTERN = /(^|\/)(cjs|commonjs)\/|\.cjs(\.js)?$/;
 const VERSION_PATTERN =
@@ -120,6 +131,8 @@ async function collect(root) {
     warnings: context.warnings,
     unparsed: context.unparsed,
     releaseAge: context.releaseAge,
+    ciFiles: tracked.filter((file) => CI_FILE_PATTERN.test(file)),
+    policyFiles: tracked.filter((file) => posix.basename(file) === 'deps-update.md'),
     manifests: manifests.map((manifest) => toManifestReport(manifest, configs)),
     dependencies,
     skipped,

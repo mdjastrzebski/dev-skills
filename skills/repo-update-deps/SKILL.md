@@ -16,10 +16,10 @@ Plan one maintenance PR for the safe updates, and separate PRs for risky ones. G
 ## 1. Collect
 
 1. Check `git status`. If the working tree has changes, say so and stop.
-2. Run `node <skill-dir>/scripts/collect-deps.mjs [<repo-path>] > <temp-file>`. The JSON can be large. On an error, show the message and stop.
+2. Run `node <skill-dir>/scripts/collect-deps.mjs [<repo-path>] > <temp-file>`. The JSON can be large: `--help` gives its fields. On an error, show the message and stop.
 3. The script exits 0 when it cannot reach the registry, with an `error` on each package. If a sandbox or the network blocks the run, or most packages have a network error, run it once more with network access. If it still fails, show the errors and stop. Never read errors as "nothing to update".
 4. Check `warnings`, `unparsed`, `skipped`, and each package `error`. Read the named files yourself. In the plan, list the packages that you could not check, and each registry range on a package in this repo.
-5. Read the repo rules, the CI workflows, and the [policy file](references/policy.md) `deps-update.md`.
+5. Read the repo rules, the CI workflows (`ciFiles`), and the [policy file](references/policy.md) `deps-update.md` (`policyFiles`).
 6. [Check existing work](references/stack.md#existing-work) before proposing new branches or PRs.
 7. If no eligible work remains, report existing coverage, skipped groups and packages you could not check. Stop without creating branches.
 

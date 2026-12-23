@@ -510,6 +510,28 @@ test('fails with a message when npm is missing', () => {
   assert.match(result.stderr, /npm is not installed/);
 });
 
+test('lists the tracked CI files and policy files', () => {
+  const root = setup({
+    'package.json': { name: 'lib' },
+    '.github/workflows/main.yml': '',
+    '.github/workflows/release.yaml': '',
+    '.github/workflows/README.md': '',
+    '.github/actions/setup/action.yml': '',
+    '.github/dependabot.yml': '',
+    'docs/agents/deps-update.md': '',
+  });
+  writeFileSync(join(root, 'repo', '.github/workflows/untracked.yml'), '');
+
+  const result = runJson(root);
+
+  assert.deepEqual(result.ciFiles, [
+    '.github/actions/setup/action.yml',
+    '.github/workflows/main.yml',
+    '.github/workflows/release.yaml',
+  ]);
+  assert.deepEqual(result.policyFiles, ['docs/agents/deps-update.md']);
+});
+
 test('prints help', () => {
   const root = setup({});
 
@@ -517,6 +539,7 @@ test('prints help', () => {
 
   assert.equal(result.status, 0);
   assert.match(result.stdout, /Usage: node collect-deps\.mjs/);
+  assert.match(result.stdout, /Output fields:/);
 });
 
 function setup(files) {
