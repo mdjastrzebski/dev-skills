@@ -27,10 +27,11 @@ node scripts/link-skills.mjs
 
 ### Define
 
-| Skill                                   | Status   | What it does                                                           |
-| --------------------------------------- | -------- | ---------------------------------------------------------------------- |
-| [prepare-spec](skills/prepare-spec)     | ✅ Ready | Turns a rough idea into an approved `SPEC.md` that an agent can build. |
-| [prototype-idea](skills/prototype-idea) | 🧪 Beta  | Builds a quick spike to see an idea work or explore solutions.         |
+| Skill                                   | Status   | What it does                                                                |
+| --------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| [prepare-spec](skills/prepare-spec)     | ✅ Ready | Turns a rough idea into an approved `SPEC.md` that an agent can build.      |
+| [prototype-idea](skills/prototype-idea) | 🧪 Beta  | Builds a quick spike to see an idea work or explore solutions.              |
+| [critique](skills/critique)             | 🧪 Beta  | Judges if a change, API, or spec solves the right problem in the right way. |
 
 ### Build
 
