@@ -12,7 +12,9 @@ The user reads the plan to approve or change it, not to check your research. Sho
 **PR 2: `eslint` → `oxlint`** → PR 1. Trial: pass
 
 - Reason: <the problem in this repo, or "your preference">. If you keep `eslint`: <what stays good or bad>
-- Out `eslint` and <n> plugins, in `oxlint`. <n> files change
+- Out `eslint` and <n> plugins, in `oxlint` with `@callstack/oxlint-preset/<preset>`. <n> files change
+- <n> new reports after automatic fixes: record them in a baseline, and repair them later
+- **Decision:** keep the rule against comments (<n> reports)? I recommend yes: <reason>
 - `eslint-rules/<rule>.js`: runs as a JS plugin (alpha). Detects the test defect
 - **Loss to approve:** <custom rule> is not supported. <effect>
 - Lost with no effect here: <items>
@@ -30,7 +32,7 @@ Approval covers the marked losses, installs, commits, pushes, and draft PRs.
 
 - **Gain:** give a time only if speed is a reason for the swap and you measured it.
 - **Losses:** each loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
-- **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result.
+- **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result. Name the config: the [preset](swaps.md#callstackoxlint-preset), or the migrated rules with the reason. With the preset, give the number of new reports and what happens to them, and ask about the comment rule.
 - **Package manager:** show `pnpm` and `bun` with trade-offs for this repo, and your recommendation. The user picks one or neither.
 - **CI triggers:** if the workflows run only for PRs into the default branch, CI cannot prove a stacked PR. Then propose one PR at a time: the next PR starts after the merge.
 - **Breaking change:** if a PR can break package users, for example with a higher minimum Node version, say so. Give the version that the release tool would propose, if a dry run in the temporary copy can show it.

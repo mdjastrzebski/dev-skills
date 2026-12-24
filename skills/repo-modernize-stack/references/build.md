@@ -25,8 +25,8 @@ In both local modes, put the content of the PR body in the report.
 1. Fetch, and create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
 2. Migrate as in the trial, and install with the package manager of the repo.
 3. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
-4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately.
-5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
+4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately. For a linter swap, commit the config, the automatic fixes, and the baseline separately.
+5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass. A lint baseline that the user approved in the plan is permitted.
    - Bundler swap of a published package: repeat the [package check](trial.md#package-check).
    - Test runner swap: the same tests run by name, with no new skipped tests.
 6. Commit.
