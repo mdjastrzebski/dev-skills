@@ -18,7 +18,9 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 
 ### `eslint` → `oxlint`
 
-- **Config:** recommend [`@callstack/oxlint-preset`](#callstackoxlint-preset). Use the migrated config instead when the user wants to keep the current rules, or the repo cannot use the preset.
+- **Config:** choose by the reason for the swap, because stricter rules are a separate change from a new tool:
+  - **Stricter checks help this repo:** recommend [`@callstack/oxlint-preset`](#callstackoxlint-preset). Name the evidence, for example a user request, or mistakes in agent-written code that the current rules miss.
+  - **Speed or fewer tools only, or no such evidence:** use the migrated rules. Offer the preset in one line of the plan as a later change.
 - **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md). With the preset, use the migrated config only to find the rules that the repo loses.
 - Do not trust the migrated config: the tool can drop rules, options, and overrides with no message. Compare the active rules with `--print-config`, and the linted files, before and after.
 - The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
@@ -34,9 +36,9 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
 - **Do not use when:** the repo has a recorded decision for another shared config, or its Node or Oxlint version cannot meet the requirements of the preset.
 - **Choose by what the code renders:** use `node` for a React library that renders no HTML. In a monorepo, decide for each package.
 - **Rules that the repo loses:** compare the active rules of ESLint and the preset. Keep project-specific rules, such as `no-restricted-imports`. Show each other lost rule that has an effect as a loss in the plan.
-- **New reports:** the preset is stricter than most ESLint configs. In the trial, run `oxlint --fix` and the checks, and then count the reports that remain. Recommend one way in the plan:
-  - **Few reports:** repair them in the PR.
-  - **Many reports:** record them in a baseline with `oxlint --suppress-all`. Lint then fails only when a file gets more reports of a rule. The command is not documented as stable, so say so in the plan. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
+- **New reports:** the preset is stricter than most ESLint configs. In the trial, run `oxlint --fix` and the checks, and then count the reports that remain. If there are only a few, repair them in the PR. If there are many, the user decides in the plan between:
+  - **Preset with a baseline:** `oxlint --suppress-all` records the reports, and lint then fails only when a file gets more reports of a rule. The team accepts the work to repair the old reports later. The command is not documented as stable, so say so in the plan. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
+  - **Migrated rules:** no baseline and no later repairs, but also no stricter checks.
 - **Comment rule:** `no-excuses/no-comments` reports most comments, and some maintainers do not want it. Give its number of reports, and ask in the plan whether to keep it. Recommend it, because agents use comments to excuse unclear code. If the user does not want it, set it to `off`.
 - With npm, `eslint` stays in the tree as a peer dependency of plugins in the preset. The preset does not run it.
 
