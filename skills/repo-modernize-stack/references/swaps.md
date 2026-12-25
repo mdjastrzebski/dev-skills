@@ -32,6 +32,18 @@ The user decides on each one, so give short pros and cons and your recommendatio
 
 Recommend to keep the current tool if a "do not use when" rule applies, the trial fails, or the cons are larger for this repo. A user limit or a recorded decision of the repo wins over the priority.
 
+### Decisions
+
+Users run this skill many times and modernize step by step. The user makes one decision for each priority swap:
+
+- **Adopt:** migrate now.
+- **Defer:** not now. Record nothing, so the next run tries the swap and asks again.
+- **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not repeat the trial and the question.
+
+Record a keep decision where the repo already has its tool decisions, or else in its contributor or agent docs. Do not add a separate state file. Write one line with the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does." If the user gives no reason, use the reason from the plan, and show the line before you write it.
+
+In a later run, check only if the recorded reason is still true, for example in the current guide of the new tool. If it is, give the swap one line under **Not now**. If it changed, say what changed, and handle the swap as a normal priority swap. A decision without a reason stays until the user asks for the swap.
+
 ### `eslint` → `oxlint`
 
 - **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md).

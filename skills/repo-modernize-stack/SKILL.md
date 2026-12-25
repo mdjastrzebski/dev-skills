@@ -24,7 +24,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 1. Take the repo path (default: the current repo), limits, and whether the user wants an assessment only. A limit such as "only the linter" skips all other candidates.
 2. If the working tree has changes, say so and stop.
 3. Make the [temporary copy](references/trial.md#temporary-copy). Read, match, and try there, because it has the commit that the PRs start from. If the checkout of the user is on another commit, say so in the plan.
-4. Read the repo rules, CI workflows, tool configs, and docs. Obey a recorded tool decision. A text that only describes the current tools is not a decision.
+4. Read the repo rules, CI workflows, tool configs, and docs. Obey a [recorded tool decision](references/swaps.md#decisions): do not try the swap or ask about it again, unless its reason changed or the user asks for the swap. A text that only describes the current tools is not a decision.
 5. Search the open PRs and remote branches for the names of the tools. Do not propose a swap that one of them already does.
 6. Find the [runtime of the users](references/swaps.md#runtime-of-the-users) for each package. If the minimum Node version is past its end of life, ask before the trials whether to raise it, because the answer decides which tool versions are possible. For an assessment only, do not ask: keep the current minimum, and say what a higher one would permit.
 
@@ -44,7 +44,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 ## 4. Get approval
 
-Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise ask the user to choose for each priority swap, also when you recommend to keep the current tool, and wait for an answer on the swaps and each loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
+Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise ask the user to [adopt, defer, or keep](references/swaps.md#decisions) for each priority swap, also when you recommend to keep the current tool, and wait for an answer on the swaps and each loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
 
 ## 5. Build
 
@@ -53,4 +53,4 @@ Build the approved swaps with the [build rules](references/build.md). [Block](re
 ## 6. Resolve and report
 
 1. If decisions remain, ask once about all of them, with a recommendation for each. Apply the answers with step 5.
-2. Report in your response, without empty items: the PRs or local changes in merge order with base, checks, and practice verdict; measured gains; accepted losses; blocked and rejected swaps; restack commands; what is not proven; temporary files left behind.
+2. Report in your response, without empty items: the PRs or local changes in merge order with base, checks, and practice verdict; measured gains; accepted losses; blocked, deferred, and kept swaps; restack commands; what is not proven; temporary files left behind.
