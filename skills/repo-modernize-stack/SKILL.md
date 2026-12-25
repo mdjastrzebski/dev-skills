@@ -55,5 +55,5 @@ Build each approved swap with the [build rules](references/build.md), and [evalu
 
 ## 6. Resolve and report
 
-1. For each PR, recommend to merge it or to close it, with the evidence. If decisions remain, such as a new loss, ask once about all of them. Apply the answers with step 5. If the user closes a PR, ask whether to [defer or keep](references/swaps.md#decisions).
+1. For each PR, recommend to merge it or to close it, with the evidence. If decisions remain, such as a new loss or an open [linter decision](references/evaluate.md#linter-decisions) (baseline or migrated rules, and the comment rule), ask once about all of them. A count in the report is not a question. Apply the answers with step 5. If the user closes a PR, ask whether to [defer or keep](references/swaps.md#decisions).
 2. Report in your response, without empty items: the PRs or local changes in merge order with base, checks, and recommendation; measured gains; accepted losses; blocked, deferred, and kept swaps; restack commands; what is not proven; temporary files left behind.
