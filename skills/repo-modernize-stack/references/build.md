@@ -29,9 +29,9 @@ In both local modes, put the content of the PR body in the report.
 5. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately. For a linter swap, commit the config, the automatic fixes, and the baseline separately.
 6. [Evaluate](evaluate.md#after-the-migration) the swap. Its checks are the CI checks of the repo, run locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass. A lint baseline that the user approved in the plan is permitted.
 7. Commit.
-8. **Practice check:** only if the change can alter what users of the package or app get, such as a bundler swap or a new runtime dependency: run the `verify-in-practice` skill on the change. For a formatter, linter, test runner, or package manager swap, the evaluation is sufficient. Tell the skill that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
+8. **Practice check:** decide by the effect of the change, not by the type of tool. Run the `verify-in-practice` skill if the diff changes shipped code in more than layout, the build output, or the resolved versions of runtime dependencies. Examples: a bundler swap, automatic lint fixes in shipped code, or a package manager swap that moves a runtime dependency to another version. If nothing of this changes, the evaluation is sufficient: say so in the PR. Tell the skill that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
 9. Push, and open a draft PR. In the body, give the reason for the swap, the evaluation results, the answers to the open questions of the plan, the accepted and the new losses, the [linter decisions](evaluate.md#linter-decisions) with their counts, your recommendation to merge or close, the check results, what is not proven, and the PR below it, if there is one.
-10. Do not wait for CI: start the next PR. After the last push, read the CI of all PRs, from the lowest PR up. Fix failures that the change causes in [new commits](#new-commit-on-a-lower-pr). If there is no cheap fix, [take the PR out of the stack](#late-failure-of-a-lower-pr). Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
+10. Wait for CI and read it before you start the next PR. Fix failures that the change causes in new commits. If there is no cheap fix, [block the PR](#blocked-prs). Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
 
 After the last PR, switch back to the branch that the user had.
 
@@ -50,25 +50,6 @@ git push --force-with-lease origin <each-branch-above>
 ```
 
 Then run the checks again for each moved PR. The plan approval covers this force push only for branches that this run made. If a branch has commits of another person, ask first.
-
-## Late failure of a lower PR
-
-When a PR fails after other PRs were built on it, and there is no cheap fix, [block it](#blocked-prs). Then no PR that can merge may stay above it. Write down the last commit of each branch, and go through the PRs above it from the lowest up:
-
-- **Dependent:** the PR needs the blocked swap, for example its tool or config. Block it too, and name the PR that it needs. Leave its branch where it is.
-- **Independent:** move only its own commits to the last passing branch below it, or to the base branch if there is none:
-
-  ```sh
-  git rebase --onto <last-passing-branch> <old-tip-of-the-pr-below> <branch>
-  git push --force-with-lease origin <branch>
-  gh pr edit <pr> --base <last-passing-branch>
-  ```
-
-  Run the checks again before the push, and read the new CI. If the PR passes, it is the last passing branch for the next PR. If it fails for a reason with no cheap fix, block it.
-
-If the blocked PR is the package manager swap, the PRs above it are independent when only their lockfile, install commands, and CI steps use the new manager. Take the lockfile from the last passing branch, and make these changes again with its package manager.
-
-The limits for a force push are the same as for a [new commit on a lower PR](#new-commit-on-a-lower-pr). Update the PR text and the merge order in the report.
 
 ## Blocked PRs
 
