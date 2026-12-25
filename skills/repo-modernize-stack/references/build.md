@@ -4,7 +4,7 @@
 
 A PR is the unit that the maintainer reviews and reverts:
 
-- one PR for each tool swap, except [`node --run`](swaps.md#npm-run--node---run) without a measured gain
+- one PR for each tool swap, except [`node --run`](swaps.md#npm-run--node---run) when speed is not its reason
 - one PR for each [package replacement](swaps.md#package-replacements) in the runtime dependencies of a published package, because package users can see it
 - one cleanup PR for all removals of unused packages and all other package replacements, and for the records of [keep decisions](swaps.md#decisions). If there is no cleanup, the records get their own docs PR
 

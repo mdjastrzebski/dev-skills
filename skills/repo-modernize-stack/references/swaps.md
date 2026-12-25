@@ -113,7 +113,7 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
   - install scripts of a published package, such as `postinstall`, unless its `engines` starts at Node 22.3 or later. They run on the Node version of the user.
 - **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, ignores shell settings such as `script-shell`, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
 - It runs one script, so it does not replace `npm-run-all` or `concurrently`.
-- With a measured gain, give the swap its own PR. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
+- If speed is the reason, give the swap its own PR, and measure the gain there. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
 
 ## `isolatedDeclarations`
 
