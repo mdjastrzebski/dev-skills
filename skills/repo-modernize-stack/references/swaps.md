@@ -16,6 +16,22 @@ These tools change monthly. Before you propose a swap, read its current guide fo
 
 Do not replace a tool that is already a modern choice, for example Biome, unless it causes a problem in this repo.
 
+### Priority swaps
+
+If the repo uses the old tool, these swaps come first in the plan and in the PR stack, in this order:
+
+1. [`prettier` → `oxfmt`](#prettier--oxfmt)
+2. [`eslint` → `oxlint`](#eslint--oxlint)
+3. [`yarn` or `npm` → `pnpm` or `bun`](#yarn-or-npm--pnpm-or-bun)
+
+The user decides on each one, so give short pros and cons and your recommendation. Start from these points, and keep only those that the trial or the repo confirms:
+
+- **`oxfmt`:** pros: faster, and one toolchain with `oxlint`. Cons: no external Prettier plugins, and one commit that can reformat many files.
+- **`oxlint`:** pros: faster, and fewer packages. Cons: lost rules or plugins, or two linters if `eslint` stays for the gap.
+- **`pnpm` or `bun`:** use the trade-offs in its section. Recommend `pnpm` by default, because scripts and tests stay on Node. Recommend `bun` if the repo already needs Bun.
+
+Recommend to keep the current tool if a "do not use when" rule applies, the trial fails, or the cons are larger for this repo. A user limit or a recorded decision of the repo wins over the priority.
+
 ### `eslint` → `oxlint`
 
 - **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md).
@@ -30,7 +46,7 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 
 - **Do not use when:** the repo needs a Prettier plugin that oxfmt does not have built in.
 - **Migration:** `oxfmt --migrate=prettier`. [Guide](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.md).
-- `eslint-plugin-prettier` ties the formatter to the linter.
+- `eslint-plugin-prettier` ties the formatter to the linter. Remove it in the `oxfmt` PR, because that PR comes before the linter swap.
 
 ### `tsup` → `tsdown`
 

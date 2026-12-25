@@ -32,19 +32,19 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 1. Run `node <skill-dir>/scripts/match-replacements.mjs <temp-folder> > <temp-file>`. If a sandbox blocks the network, retry once with network access. On another error, show the message and stop. Read `warnings`.
 2. Judge each match with the [package rules](references/swaps.md#package-replacements).
-3. Check the repo against the [swap list](references/swaps.md#swap-list). Add other swaps that you find, and mark them "not on the list".
+3. Check the repo against the [swap list](references/swaps.md#swap-list), and start with the [priority swaps](references/swaps.md#priority-swaps). Add other swaps that you find, and mark them "not on the list".
 4. Find [unused and abandoned packages](references/swaps.md#unused-and-abandoned-packages).
 
 ## 3. Rank and try
 
 1. Name the problem in this repo that each candidate solves, compared with keeping the current tool. "Newer" is not a problem. Call a user preference a preference. If the user asks for a swap that you do not recommend, say so once, and plan it as a preference.
-2. Rank by value for this repo against migration cost, lost capabilities, and maintenance risk, such as a tool before 1.0 or alpha features. Do not use the benchmark claims of a tool as evidence.
-3. [Try](references/trial.md) the top tool swaps, 3 at most. `pnpm` and `bun` count as one. Skip a swap with no named problem, unless the user asks for it. For smaller replacements, read their use in the code instead. Do not recommend a swap with a failed trial, unless the fix is known. Do not call a swap impossible without a source or a short trial.
-4. If nothing is worth a change, give each rejected candidate in one line and stop.
+2. Put the [priority swaps](references/swaps.md#priority-swaps) that apply first, in their fixed order. Rank the others by value for this repo against migration cost, lost capabilities, and maintenance risk, such as a tool before 1.0 or alpha features. Do not use the benchmark claims of a tool as evidence.
+3. [Try](references/trial.md) the priority swaps, and then the top other tool swaps, 5 at most in total. `pnpm` and `bun` count as one. Skip another swap with no named problem, unless the user asks for it. For smaller replacements, read their use in the code instead. Do not recommend a swap with a failed trial, unless the fix is known. Do not call a swap impossible without a source or a short trial.
+4. If no priority swap applies and nothing else is worth a change, give each rejected candidate in one line and stop.
 
 ## 4. Get approval
 
-Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise wait for an answer on the swaps and each loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
+Show the [plan](references/plan.md) in your response. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise ask the user to choose for each priority swap, also when you recommend to keep the current tool, and wait for an answer on the swaps and each loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
 
 ## 5. Build
 
