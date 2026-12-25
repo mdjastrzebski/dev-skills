@@ -3,19 +3,27 @@
 The user reads the plan to approve or change it, not to check your research. Show only what has an effect or needs a decision. Aim for about 25 lines for one swap, and 40 lines at most for a usual run.
 
 ```markdown
-**2 PRs, 1 loss to approve.** I recommend PR 1. PR 2 is your preference.
+**2 PRs, 2 choices, 1 loss to approve.** I recommend both PRs.
 
-**PR 1: cleanup** → `main`
+**Choose for each priority swap: adopt, defer (ask again in the next run), or keep the current tool (record the reason)**
 
-- Remove unused `<package>`, and replace `<package>` (dev only) with `<package>`
+| Swap                | Pros               | Cons               | I recommend                                    |
+| ------------------- | ------------------ | ------------------ | ---------------------------------------------- |
+| `eslint` → `oxlint` | <short, 2 at most> | <short, 2 at most> | adopt: <reason>                                |
+| `npm` → `pnpm`      | <short, 2 at most> | <short, 2 at most> | keep `npm`: <reason, and what would change it> |
+| `npm` → `bun`       | <short, 2 at most> | <short, 2 at most> | no: <reason>                                   |
 
-**PR 2: `eslint` → `oxlint`** → PR 1. Trial: pass
+**PR 1: `eslint` → `oxlint`** → `main`. Trial: pass
 
 - Reason: <the problem in this repo, or "your preference">. If you keep `eslint`: <what stays good or bad>
 - Out `eslint` and <n> plugins, in `oxlint`. <n> files change
 - `eslint-rules/<rule>.js`: runs as a JS plugin (alpha). Detects the test defect
 - **Loss to approve:** <custom rule> is not supported. <effect>
 - Lost with no effect here: <items>
+
+**PR 2: cleanup** → PR 1
+
+- Remove unused `<package>`, and replace `<package>` (dev only) with `<package>`
 
 **Not now**
 
@@ -25,9 +33,10 @@ The user reads the plan to approve or change it, not to check your research. Sho
 
 **Not proven:** <what no trial or check covers>
 
-Approval covers the marked losses, installs, commits, pushes, and draft PRs.
+Approval covers the marked losses, the records of keep decisions, installs, commits, pushes, and draft PRs.
 ```
 
+- **Priority swaps:** give one row for each [priority swap](swaps.md#priority-swaps) that applies, in the fixed order, with pros and cons for this repo. Ask the user to [adopt, defer, or keep](swaps.md#decisions), and do not count silence as a decision. If you recommend to keep, say where you would record it. Leave out a swap with a recorded decision that is still valid, and name it under **Not now** with the place of the record. Give a PR section only to a swap that you recommend or that the user asks for. If the user chooses another one, show its PR section and losses for approval before the build. For an assessment only, keep the table and do not ask.
 - **Gain:** give a time only if speed is a reason for the swap and you measured it.
 - **Losses:** each loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
 - **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with the trial result.

@@ -6,9 +6,9 @@ A PR is the unit that the maintainer reviews and reverts:
 
 - one PR for each tool swap, except [`node --run`](swaps.md#npm-run--node---run) without a measured gain
 - one PR for each [package replacement](swaps.md#package-replacements) in the runtime dependencies of a published package, because package users can see it
-- one cleanup PR for all removals of unused packages and all other package replacements
+- one cleanup PR for all removals of unused packages and all other package replacements, and for the records of [keep decisions](swaps.md#decisions). If there is no cleanup, the records get their own docs PR
 
-Stack the PRs: cleanup, then the swaps that the maintainer will most likely accept, then the package manager. The package manager goes last because it rewrites the lockfile and is the hardest to agree on. Change the order when a swap needs another one. If the plan has one PR at a time, build only the next PR, and report the rest as open. The first PR starts from the base of the trial.
+Stack the PRs: the approved [priority swaps](swaps.md#priority-swaps) in their order, then cleanup, then the other swaps, with those that the maintainer will most likely accept first. After the package manager PR, use the new package manager in each PR above it. Change the order when a swap needs another one. If the plan has one PR at a time, build only the next PR, and report the rest as open. The first PR starts from the base of the trial.
 
 ## Delivery
 
@@ -23,7 +23,7 @@ In both local modes, put the content of the PR body in the report.
 ## For each PR
 
 1. Fetch, and create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
-2. Migrate as in the trial, and install with the package manager of the repo.
+2. Migrate as in the trial, and install with the package manager of the branch.
 3. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
 4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately.
 5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
