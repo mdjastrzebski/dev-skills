@@ -18,13 +18,13 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 
 ### Priority swaps
 
-If the repo uses the old tool, these swaps come first in the plan and in the PR stack, in this order:
+If the repo uses the old tool, these swaps come first in the plan and in the PR stack:
 
 1. [`prettier` → `oxfmt`](#prettier--oxfmt)
 2. [`eslint` → `oxlint`](#eslint--oxlint)
 3. [`yarn` or `npm` → `pnpm` or `bun`](#yarn-or-npm--pnpm-or-bun)
 
-The user decides on each one, so give short pros and cons and your recommendation. Start from these points, and keep only those that apply to this repo:
+Give short pros and cons and your recommendation for each one. Use only the points that apply to this repo:
 
 - **`oxfmt`:** pros: faster, and one toolchain with `oxlint`. Cons: no external Prettier plugins, and one commit that can reformat many files.
 - **`oxlint`:** pros: faster, and fewer packages. Cons: lost rules or plugins, or two linters if `eslint` stays for the gap.
@@ -34,15 +34,15 @@ Recommend to keep the current tool if a "do not use when" rule applies, or the c
 
 ### Decisions
 
-Users run this skill many times and modernize step by step. The user makes one decision for each priority swap:
+Users modernize step by step, over many runs. They make one decision for each priority swap:
 
 - **Adopt:** migrate now in a draft PR. The user makes the final decision with the merge.
 - **Defer:** not now. Record nothing, so the next run asks again.
-- **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not repeat the evaluation and the question.
+- **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not ask again.
 
-Record a keep decision where the repo already has its tool decisions, or else in its contributor or agent docs. Do not add a separate state file. Write one line with the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does." If the user gives no reason, use the reason from the plan, and show the line before you write it.
+Record a keep decision in one line where the repo has its tool decisions, or else in its contributor or agent docs, not in a separate state file. Give the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does." If the user gives no reason, use the reason from the plan, and show the line before you write it.
 
-In a later run, check only if the recorded reason is still true, for example in the current guide of the new tool. If it is, give the swap one line under **Not now**. If it changed, say what changed, and handle the swap as a normal priority swap. A decision without a reason stays until the user asks for the swap.
+In a later run, check only if the reason is still true. If it is, give the swap one line under **Not now**. If it changed, say so, and handle the swap as a normal priority swap. A decision without a reason stays until the user asks for the swap.
 
 ### `eslint` → `oxlint`
 
@@ -50,7 +50,7 @@ In a later run, check only if the recorded reason is still true, for example in 
   - **Stricter checks help this repo:** recommend [`@callstack/oxlint-preset`](#callstackoxlint-preset). Name the evidence, for example a user request, or mistakes in agent-written code that the current rules miss.
   - **Speed or fewer tools only, or no such evidence:** use the migrated rules. Offer the preset in one line of the plan as a later change.
 - **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md). With the preset, use the migrated config to find the rules that the repo loses, and as the [other option](#callstackoxlint-preset) if there are many new reports.
-- Do not trust the migrated config: the tool can drop rules, options, and overrides with no message. Compare the active rules with `--print-config`, and the linted files, before and after.
+- Do not trust the migrated config: the tool can drop rules, options, and overrides with no message.
 - The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
 - For a custom rule, also test each form of its disable comment.
 - [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package. The preset names the one that it uses.
@@ -66,15 +66,15 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
 - **Rules that the repo loses:** compare the active rules of ESLint and the preset. Keep project-specific rules, such as `no-restricted-imports`. Show each other lost rule that has an effect as a loss: in the plan if the configs show it, or else in the PR.
 - **New reports:** the preset is stricter than most ESLint configs. Before the automatic fixes, compare the rules with the [runtime of the users](#runtime-of-the-users): `prefer-object-has-own` and `unicorn/prefer-string-replace-all` add `Object.hasOwn` and `replaceAll`, which can fail in an older runtime although CI passes. Turn off each rule that needs a newer runtime, and name it in the PR. Then run `oxlint --fix` and the checks, look for new runtime APIs in the diff, and count the reports that remain. If there are only a few, repair them in the PR. If there are many, the user [decides in the PR](evaluate.md#linter-decisions) between:
   - **Preset with a baseline:** `oxlint --suppress-all` records the reports, and lint then fails when a file gets more reports of a rule. Lint also fails after a repair, until `oxlint --prune-suppressions` updates the baseline. Show that command as work for contributors in the plan and in the PR, and add it to the contributor docs in the PR. The team accepts the work to repair the old reports later. The command is not documented as stable, so say so in the PR. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
-  - **Migrated rules:** no baseline and no later repairs, but also no stricter checks. [Evaluate](evaluate.md#linter-decisions) the migrated config separately before you offer this option, because the evaluation of the preset does not prove it. Give its own failures and losses in the PR. If the evaluation fails and the fix is not known, do not offer this option.
-- **Comment rule:** `no-excuses/no-comments` reports most comments, and some maintainers do not want it. Give its number of reports, and ask in the PR whether to keep it. Recommend it, because agents use comments to excuse unclear code. If the user does not want it, set it to `off`.
+  - **Migrated rules:** no baseline and no later repairs, but also no stricter checks. Offer this option only if its own [evaluation](evaluate.md#linter-decisions) passes.
+- **Comment rule:** `no-excuses/no-comments` reports most comments, and some maintainers do not want it. Recommend it, because agents use comments to excuse unclear code, and ask in the PR. If the user does not want it, set it to `off`.
 - With npm, `eslint` stays in the tree as a peer dependency of plugins in the preset. The preset does not run it.
 
 ### `prettier` → `oxfmt`
 
 - **Do not use when:** the repo needs a Prettier plugin that oxfmt does not have built in.
 - **Migration:** `oxfmt --migrate=prettier`. [Guide](https://oxc.rs/docs/guide/usage/formatter/migrate-from-prettier.md).
-- `eslint-plugin-prettier` ties the formatter to the linter. Remove it in the `oxfmt` PR, because that PR comes before the linter swap.
+- `eslint-plugin-prettier` ties the formatter to the linter. Remove it in the `oxfmt` PR.
 
 ### `tsup` → `tsdown`
 
@@ -99,7 +99,7 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
 ### `yarn` or `npm` → `pnpm` or `bun`
 
 - **Do not use when:** a release or native build step cannot work with the new manager.
-- **Migration:** [`pnpm import`](https://pnpm.io/cli/import), or [`bun pm migrate`](https://bun.com/docs/pm/cli/pm.md). A plain install can change versions. Compare the resolved versions before and after.
+- **Migration:** [`pnpm import`](https://pnpm.io/cli/import), or [`bun pm migrate`](https://bun.com/docs/pm/cli/pm.md). A plain install can change versions.
 - **Trade-offs:** `pnpm` keeps scripts and tests on Node, and its strict `node_modules` shows undeclared dependencies. `bun` is one tool for install and scripts, but contributors and CI need one more runtime.
 - **Check:** nested projects with their own lockfile; patches, `resolutions`, and `overrides`; CI caches; release scripts; React Native autolinking and Metro; blocked install scripts of dependencies.
 - Carry over the minimum release age, because it is a security setting. The units differ.

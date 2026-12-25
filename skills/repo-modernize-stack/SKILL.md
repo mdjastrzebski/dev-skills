@@ -7,7 +7,7 @@ description: Use when the user wants to replace or remove tools and packages in 
 
 **Guiding rule:** Recommend a replacement only when its benefit to this repo justifies the migration cost, lost capabilities, and future maintenance risk. Keeping the current tool is always an option. An explanation of why a popular swap is wrong for this repo is a useful result.
 
-**Be fast:** make a short plan from reading only, and then evaluate each approved swap in its own draft PR. The evaluation work is then also the migration work. A closed draft PR is a normal result.
+**Be fast:** plan from reading only, and then evaluate each approved swap in its own draft PR, so that no migration is done twice. A closed draft PR is a normal result.
 
 Newer versions of packages that stay (unless a swap requires one), source syntax changes (except for [`isolatedDeclarations`](references/swaps.md#isolateddeclarations)), and tools outside npm are out of scope.
 
@@ -25,7 +25,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 1. Take the repo path (default: the current repo), limits, and whether the user wants an assessment only. A limit such as "only the linter" skips all other candidates.
 2. If the working tree has changes, say so and stop.
-3. The PRs start from the current remote default branch, unless the user names another base. With no remote, use the local default branch. Compare its commit (`git ls-remote`) with the checkout. If they are different, say so in the plan, and check after the fetch in step 5 that the plan is still correct. If the base changes a swap or a loss, show the change and ask again before you build that swap. In working tree mode, the base is the checkout.
+3. The PRs start from the current remote default branch, unless the user names another base. With no remote, use the local default branch. If the checkout is on another commit (`git ls-remote`), say so in the plan, and check the plan again after the fetch in step 5. If a swap or a loss changed, ask again before you build it. In working tree mode, the base is the checkout.
 4. Read the repo rules, CI workflows, tool configs, and docs. Obey a [recorded tool decision](references/swaps.md#decisions): do not evaluate the swap or ask about it again, unless its reason changed or the user asks for the swap. A text that only describes the current tools is not a decision.
 5. Search the open PRs and remote branches for the names of the tools. Do not propose a swap that one of them already does.
 6. Find the [runtime of the users](references/swaps.md#runtime-of-the-users) for each package. If the minimum Node version is past its end of life, ask with the plan whether to raise it, because the answer decides which tool versions are possible. For an assessment only, do not ask: keep the current minimum, and say what a higher one would permit.
@@ -47,7 +47,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 ## 4. Get approval
 
-Show the [plan](references/plan.md) in your response. Say that no swap has been run yet. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise ask the user to [adopt, defer, or keep](references/swaps.md#decisions) for each priority swap, also when you recommend to keep the current tool, and wait for an answer on the swaps and each known loss. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
+Show the [plan](references/plan.md) in your response. Say that no swap has been run yet. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise wait for an answer on each known loss and each swap. For a priority swap, the answer is [adopt, defer, or keep](references/swaps.md#decisions), also when you recommend to keep the current tool. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
 
 ## 5. Build and evaluate
 

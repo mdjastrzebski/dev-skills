@@ -1,12 +1,12 @@
 # Evaluate a swap
 
-The branch of the PR is the experiment. Do the real migration there, so that the work is ready to merge if the result is good. Do not do a separate trial first.
+Do the real migration on the branch of the PR, with no separate trial first.
 
 ## Before the migration
 
 Collect all evidence from the old tool while it is still installed. Keep it in a temporary folder outside the repo.
 
-1. **Install:** install with the current package manager and its lockfile, without a change to the lockfile (for example `npm ci`), because a fresh checkout has no dependencies and an old `node_modules` can be out of date. Do this on each new branch. If the install fails, stop and ask: without it, there is no baseline.
+1. **Install:** on each new branch, install from the lockfile without a change to it (for example `npm ci`), because `node_modules` can be missing or out of date. If the install fails, stop and ask: there is no baseline without it.
 2. **Checks:** run the current checks on the base of the first PR, once for each run of the skill. Report their failures apart from the failures that a swap causes. For a stacked PR, the local result of the PR below is the baseline.
 3. **Old tool:** save only what the type of swap needs:
    - **Linter:** the active rules (`--print-config`) for each type of file, the list of linted files, and the custom rules that detect their test defect. Get the list from the `filePath` values of `eslint . --format json`, with the paths and options of the lint script. Do not remove ESLint until the saved list has files in it.
@@ -33,16 +33,16 @@ Remove the test defects before you migrate.
 
 Remove the test defects before you commit. If you changed anything after the checks in step 1, run the affected checks again on the final state.
 
-Stop early when you find a problem that has no cheap fix. Do not finish the other checks: [block the PR](build.md#blocked-prs) and continue with the next one.
+If a problem has no cheap fix, skip the other checks: [block the PR](build.md#blocked-prs) and continue with the next one.
 
 ## Linter decisions
 
-With [`@callstack/oxlint-preset`](swaps.md#callstackoxlint-preset), two decisions need counts that only a run can give. Build the PR with the recommended choice, and ask in the PR and in the report:
+With [`@callstack/oxlint-preset`](swaps.md#callstackoxlint-preset), two decisions need counts from a run. Build the PR with the choice below, and ask in the PR and in the report:
 
-- **Baseline or migrated rules:** only if many new reports remain after the automatic fixes. Build the PR with the baseline. Then evaluate the migrated config in a temporary clone outside the repo, on the same base, because some delivery modes permit no extra branch. Give the number of reports, and the failures and losses of the migrated config.
+- **Baseline or migrated rules:** only if many new reports remain after the automatic fixes. Build the PR with the baseline. Then evaluate the migrated config in a temporary clone of the same base. Give the number of reports, and the failures and losses of the migrated config.
 - **Comment rule:** build the PR with the rule on, and give its number of reports.
 
-If the user already gave an answer, build that choice and do not ask. An open linter decision does not block the PRs above. If the user picks the other choice, make it a [new commit](build.md#new-commit-on-a-lower-pr). For the migrated rules, also revert the automatic fixes of the preset, and remove the baseline file, its docs, and the preset package. Then do the steps after the migration again on this PR, because the earlier evidence is for a different state.
+If the user already gave an answer, build that choice and do not ask. An open linter decision does not block the PRs above. If the user picks the other choice, make it a [new commit](build.md#new-commit-on-a-lower-pr). For the migrated rules, also revert the automatic fixes of the preset, and remove the baseline file, its docs, and the preset package. Then do the steps after the migration again.
 
 ## Package check
 
