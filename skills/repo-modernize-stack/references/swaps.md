@@ -46,13 +46,29 @@ In a later run, check only if the recorded reason is still true, for example in 
 
 ### `eslint` → `oxlint`
 
-- **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md).
+- **Config:** choose by the reason for the swap, because stricter rules are a separate change from a new tool:
+  - **Stricter checks help this repo:** recommend [`@callstack/oxlint-preset`](#callstackoxlint-preset). Name the evidence, for example a user request, or mistakes in agent-written code that the current rules miss.
+  - **Speed or fewer tools only, or no such evidence:** use the migrated rules. Offer the preset in one line of the plan as a later change.
+- **Migration:** `npx @oxlint/migrate`, with `--type-aware` for type-aware rules. [Guide](https://oxc.rs/docs/guide/usage/linter/migrate-from-eslint.md). With the preset, use the migrated config to find the rules that the repo loses, and as the [other option](#callstackoxlint-preset) if there are many new reports.
 - Do not trust the migrated config: the tool can drop rules, options, and overrides with no message. Compare the active rules with `--print-config`, and the linted files, before and after.
 - The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
 - For a custom rule, also test each form of its disable comment.
-- [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package.
+- [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package. The preset names the one that it uses.
 - Check custom plugins, React Native plugins, and shared configs one by one.
 - ESLint can stay for the gap. Show the cost: two linters.
+
+#### `@callstack/oxlint-preset`
+
+Strict presets for code that agents write: `node`, `react`, `react-native`, and `nitro-ui`. Read the [README](https://github.com/callstack/oxlint-preset#readme) for the setup, the requirements, and the known limits.
+
+- **Do not use when:** the repo has a recorded decision for another shared config, or its Node or Oxlint version cannot meet the requirements of the preset.
+- **Choose by what the code renders:** use `react`, `react-native`, or `nitro-ui` for each package that uses React, also a library with only hooks, because `node` has no React hook rules. If the HTML rules of `react` give false reports, turn those rules off. In a monorepo, decide for each package.
+- **Rules that the repo loses:** compare the active rules of ESLint and the preset. Keep project-specific rules, such as `no-restricted-imports`. Show each other lost rule that has an effect as a loss: in the plan if the configs show it, or else in the PR.
+- **New reports:** the preset is stricter than most ESLint configs. Before the automatic fixes, compare the rules with the [runtime of the users](#runtime-of-the-users): `prefer-object-has-own` and `unicorn/prefer-string-replace-all` add `Object.hasOwn` and `replaceAll`, which can fail in an older runtime although CI passes. Turn off each rule that needs a newer runtime, and name it in the PR. Then run `oxlint --fix` and the checks, look for new runtime APIs in the diff, and count the reports that remain. If there are only a few, repair them in the PR. If there are many, the user [decides in the PR](evaluate.md#linter-decisions) between:
+  - **Preset with a baseline:** `oxlint --suppress-all` records the reports, and lint then fails when a file gets more reports of a rule. Lint also fails after a repair, until `oxlint --prune-suppressions` updates the baseline. Show that command as work for contributors in the plan and in the PR, and add it to the contributor docs in the PR. The team accepts the work to repair the old reports later. The command is not documented as stable, so say so in the PR. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
+  - **Migrated rules:** no baseline and no later repairs, but also no stricter checks. [Evaluate](evaluate.md#linter-decisions) the migrated config separately before you offer this option, because the evaluation of the preset does not prove it. Give its own failures and losses in the PR. If the evaluation fails and the fix is not known, do not offer this option.
+- **Comment rule:** `no-excuses/no-comments` reports most comments, and some maintainers do not want it. Give its number of reports, and ask in the PR whether to keep it. Recommend it, because agents use comments to excuse unclear code. If the user does not want it, set it to `off`.
+- With npm, `eslint` stays in the tree as a peer dependency of plugins in the preset. The preset does not run it.
 
 ### `prettier` → `oxfmt`
 

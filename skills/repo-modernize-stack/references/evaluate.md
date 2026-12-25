@@ -22,7 +22,7 @@ Remove the test defects before you migrate.
 1. Run the checks one time, after the old tool, its packages, and its config are removed. Find what still installs the old tool (`why`).
 2. Do only the checks for the type of swap, and compare with the saved evidence:
    - **Formatter:** count the changed files, and look for changes that are not only layout.
-   - **Linter:** compare the active rules and the linted files. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before.
+   - **Linter:** compare the active rules and the linted files. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before. With the preset, also prepare the [linter decisions](#linter-decisions).
    - **Package manager:** compare the resolved versions.
    - **Test runner:** put the same defects in the code, one for each kind of test, and confirm that the tests fail. Compare the test names and the skipped tests, because equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
    - **Bundler of a published package:** do the [package check](#package-check) on the new build.
@@ -33,6 +33,15 @@ Remove the test defects before you migrate.
 Remove the test defects before you commit.
 
 Stop early when you find a problem that has no cheap fix. Do not finish the other checks: [block the PR](build.md#blocked-prs) and continue with the next one.
+
+## Linter decisions
+
+With [`@callstack/oxlint-preset`](swaps.md#callstackoxlint-preset), two decisions need counts that only a run can give. Build the PR with the recommended choice, and ask in the PR and in the report:
+
+- **Baseline or migrated rules:** only if many new reports remain after the automatic fixes. Build the PR with the baseline. Then evaluate the migrated config on a local branch from the same base, and do not push that branch. Give the number of reports, and the failures and losses of the migrated config.
+- **Comment rule:** build the PR with the rule on, and give its number of reports.
+
+If the user already gave an answer, build that choice and do not ask. An open linter decision does not block the PRs above. If the user picks the other choice, make it a [new commit](build.md#new-commit-on-a-lower-pr).
 
 ## Package check
 
