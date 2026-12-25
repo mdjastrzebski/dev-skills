@@ -49,7 +49,7 @@ git rebase --update-refs <changed-branch>
 git push --force-with-lease origin <each-branch-above>
 ```
 
-Then run the checks again for each moved PR. The plan approval covers this force push only for branches that this run made. If a branch has commits of another person, ask first.
+These commands do not move a blocked branch, because nothing builds on it. Leave it, and move it only if the user [approves it later](#blocked-prs). Then run the checks again for each moved PR. The plan approval covers this force push only for branches that this run made. If a branch has commits of another person, ask first.
 
 ## Blocked PRs
 
