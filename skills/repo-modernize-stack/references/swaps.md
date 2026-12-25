@@ -24,21 +24,21 @@ If the repo uses the old tool, these swaps come first in the plan and in the PR 
 2. [`eslint` → `oxlint`](#eslint--oxlint)
 3. [`yarn` or `npm` → `pnpm` or `bun`](#yarn-or-npm--pnpm-or-bun)
 
-The user decides on each one, so give short pros and cons and your recommendation. Start from these points, and keep only those that the trial or the repo confirms:
+The user decides on each one, so give short pros and cons and your recommendation. Start from these points, and keep only those that apply to this repo:
 
 - **`oxfmt`:** pros: faster, and one toolchain with `oxlint`. Cons: no external Prettier plugins, and one commit that can reformat many files.
 - **`oxlint`:** pros: faster, and fewer packages. Cons: lost rules or plugins, or two linters if `eslint` stays for the gap.
 - **`pnpm` or `bun`:** use the trade-offs in its section. Recommend `pnpm` by default, because scripts and tests stay on Node. Recommend `bun` if the repo already needs Bun.
 
-Recommend to keep the current tool if a "do not use when" rule applies, the trial fails, or the cons are larger for this repo. A user limit or a recorded decision of the repo wins over the priority.
+Recommend to keep the current tool if a "do not use when" rule applies, or the cons are larger for this repo. A user limit or a recorded decision of the repo wins over the priority.
 
 ### Decisions
 
 Users run this skill many times and modernize step by step. The user makes one decision for each priority swap:
 
-- **Adopt:** migrate now.
-- **Defer:** not now. Record nothing, so the next run tries the swap and asks again.
-- **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not repeat the trial and the question.
+- **Adopt:** migrate now in a draft PR. The user makes the final decision with the merge.
+- **Defer:** not now. Record nothing, so the next run asks again.
+- **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not repeat the evaluation and the question.
 
 Record a keep decision where the repo already has its tool decisions, or else in its contributor or agent docs. Do not add a separate state file. Write one line with the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does." If the user gives no reason, use the reason from the plan, and show the line before you write it.
 
@@ -65,7 +65,7 @@ In a later run, check only if the recorded reason is still true, for example in 
 - **Do not use when:** the build needs an esbuild plugin with no replacement, or a build environment has an older Node version than `tsdown` needs.
 - **Migration:** `npx tsdown-migrate --yes --no-install`, then install. [Guide](https://tsdown.dev/guide/migrate-from-tsup.md).
 - The tool installs an old `tsdown` that warns about `tsup` options. Newer versions ignore these options with no message. Fix every warning first, and only then update `tsdown`.
-- Output file names can change (`fixedExtension: false` keeps `.js`), and so can the syntax level (`target`). The checks of the repo can miss both, so do the [package check](trial.md#package-check).
+- Output file names can change (`fixedExtension: false` keeps `.js`), and so can the syntax level (`target`). The checks of the repo can miss both, so do the [package check](evaluate.md#package-check).
 
 ### `jest` → `vitest` or `bun test`
 
@@ -77,7 +77,7 @@ In a later run, check only if the recorded reason is still true, for example in 
 
 - **Use when:** the package supports Node, but its tests run only on Bun.
 - **Do not use when:** the users run the package only on Bun, or the tests run React Native or Nitro UI code.
-- If the package supports Node and Bun, run the same test files with Vitest on Node and with `bun test` on Bun. Prove it in the trial.
+- If the package supports Node and Bun, run the same test files with Vitest on Node and with `bun test` on Bun. Prove it in the PR.
 - If the package supports more than one test runner for its users, keep the tests for each one.
 
 ### `yarn` or `npm` → `pnpm` or `bun`
@@ -105,7 +105,7 @@ This TypeScript option makes each export have a written type. The reason is an e
 
 - **Use when:** the package is published, and its build tool supports the option, for example `tsdown`.
 - **Do not use when:** the public types come from inference that is hard to write by hand, for example from a schema library.
-- **Cost:** count the errors of `tsc --noEmit --declaration --isolatedDeclarations` in published source, and give the number in the plan.
+- **Cost:** count the errors of `tsc --noEmit --declaration --isolatedDeclarations` in published source as the first step of the PR, and stop if the number is too high to repair. Give the number in the PR.
 - Use its own PR, after a bundler swap. Compare the public types before and after.
 
 ## Package replacements
@@ -119,5 +119,5 @@ A script match is a candidate. A match that is also in the swap list, such as `t
 
 ## Unused and abandoned packages
 
-- **Unused:** run `knip` in the temporary copy, without adding it to the repo (for example `npx knip`). It gives false results without configuration, so search the configs, scripts, and CI files for each one. Then remove it in the copy and run the checks: a shared config can need a package that looks unused.
+- **Unused:** run `knip` without adding it to the repo (for example `npx knip`). If the repo has no `node_modules`, search the code instead, because the plan permits no install. `knip` gives false results without configuration, so search the configs, scripts, and CI files for each one. The cleanup PR gives the proof.
 - **Abandoned:** a package is a candidate if it is deprecated, or has no release for years and a sign of trouble, for example an archived repo or a break with the current stack. Age alone is not a reason, because a small package can be finished.

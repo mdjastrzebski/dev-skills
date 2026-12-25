@@ -8,7 +8,7 @@ A PR is the unit that the maintainer reviews and reverts:
 - one PR for each [package replacement](swaps.md#package-replacements) in the runtime dependencies of a published package, because package users can see it
 - one cleanup PR for all removals of unused packages and all other package replacements, and for the records of [keep decisions](swaps.md#decisions). If there is no cleanup, the records get their own docs PR
 
-Stack the PRs: the approved [priority swaps](swaps.md#priority-swaps) in their order, then cleanup, then the other swaps, with those that the maintainer will most likely accept first. After the package manager PR, use the new package manager in each PR above it. Change the order when a swap needs another one. If the plan has one PR at a time, build only the next PR, and report the rest as open. The first PR starts from the base of the trial.
+Stack the PRs: the approved [priority swaps](swaps.md#priority-swaps) in their order, then cleanup, then the other swaps, with those that the maintainer will most likely accept first. After the package manager PR, use the new package manager in each PR above it. Change the order when a swap needs another one. If the plan has one PR at a time, build only the next PR, and report the rest as open. The first PR starts from the base in the plan.
 
 ## Delivery
 
@@ -23,16 +23,14 @@ In both local modes, put the content of the PR body in the report.
 ## For each PR
 
 1. Fetch, and create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
-2. Migrate as in the trial, and install with the package manager of the branch.
+2. Migrate with the official tool, if one exists, and install with the package manager of the branch.
 3. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
 4. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately.
-5. Run the CI checks of the repo locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
-   - Bundler swap of a published package: repeat the [package check](trial.md#package-check).
-   - Test runner swap: the same tests run by name, with no new skipped tests.
+5. [Evaluate](evaluate.md) the swap. Its checks are the CI checks of the repo, run locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass.
 6. Commit.
-7. Run the `verify-in-practice` skill on the change. Tell it that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
-8. Push, and open a draft PR. In the body, give the reason for the swap, the trial and practice evidence, the accepted losses, the check results, what is not proven, and the PR below it, if there is one.
-9. Wait for CI and read it. Fix failures that the change causes in new commits. Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
+7. Only if the change can alter what users of the package or app get, such as a bundler swap or a new runtime dependency: run the `verify-in-practice` skill on the change. For a formatter, linter, test runner, or package manager swap, the evaluation is sufficient. Tell the skill that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
+8. Push, and open a draft PR. In the body, give the reason for the swap, the evaluation results, the answers to the open questions of the plan, the accepted and the new losses, your recommendation to merge or close, the check results, what is not proven, and the PR below it, if there is one.
+9. Do not wait for CI: start the next PR. After the last push, read the CI of all PRs. Fix failures that the change causes in new commits. Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
 
 After the last PR, switch back to the branch that the user had.
 
