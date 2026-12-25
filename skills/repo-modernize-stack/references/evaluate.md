@@ -6,14 +6,15 @@ The branch of the PR is the experiment. Do the real migration there, so that the
 
 Collect all evidence from the old tool while it is still installed. Keep it in a temporary folder outside the repo.
 
-1. **Checks:** run the current checks on the base of the first PR, once for each run of the skill. Report their failures apart from the failures that a swap causes. For a stacked PR, the local result of the PR below is the baseline.
-2. **Old tool:** save only what the type of swap needs:
+1. **Install:** install with the current package manager and its lockfile, without a change to the lockfile (for example `npm ci`), because a fresh checkout has no dependencies and an old `node_modules` can be out of date. Do this on each new branch. If the install fails, stop and ask: without it, there is no baseline.
+2. **Checks:** run the current checks on the base of the first PR, once for each run of the skill. Report their failures apart from the failures that a swap causes. For a stacked PR, the local result of the PR below is the baseline.
+3. **Old tool:** save only what the type of swap needs:
    - **Linter:** the active rules (`--print-config`) for each type of file, the list of linted files, and the custom rules that detect their test defect.
    - **Package manager:** the resolved versions.
    - **Test runner:** the test names, the skipped tests, the coverage numbers, and the result with the test defects.
    - **Bundler of a published package:** the [package check](#package-check) on the old build, with the packed file.
    - **Formatter or unused package:** nothing more.
-3. **Only when speed is a reason for the swap:** the time of the old tool, as the median of three runs. Write down the cache conditions.
+4. **Only when speed is a reason for the swap:** the time of the old tool, as the median of three runs. Write down the cache conditions.
 
 Remove the test defects before you migrate.
 

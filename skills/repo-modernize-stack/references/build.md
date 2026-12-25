@@ -23,7 +23,7 @@ In both local modes, put the content of the PR body in the report.
 ## For each PR
 
 1. Fetch, and create a branch from the planned base. Follow the repo conventions for names, commits, and changesets.
-2. Collect the [evidence from the old tool](evaluate.md#before-the-migration). After the removal, it is not available on the branch.
+2. Install from the lockfile, and collect the [evidence from the old tool](evaluate.md#before-the-migration). After the removal, it is not available on the branch.
 3. Migrate with the official tool, if one exists, and install with the package manager of the branch.
 4. Remove everything that only the old tool needed: packages, configs, ignore files, scripts, CI steps, editor settings, disable comments, and docs that name the tool.
 5. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately. For a linter swap, commit the config, the automatic fixes, and the baseline separately.
