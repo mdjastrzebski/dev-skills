@@ -2,19 +2,33 @@
 
 The branch of the PR is the experiment. Do the real migration there, so that the work is ready to merge if the result is good. Do not do a separate trial first.
 
-## Steps
+## Before the migration
 
-1. **Baseline:** run the current checks once for each run of the skill, on the base of the first PR. Report their failures apart from the failures that a swap causes. For a stacked PR, the result of the PR below is the baseline.
-2. Migrate, and remove the old tool, its packages, and its config. Then run the checks one time. Find what still installs the old tool (`why`).
-3. Do only the checks for the type of swap:
+Collect all evidence from the old tool while it is still installed. Keep it in a temporary folder outside the repo.
+
+1. **Checks:** run the current checks on the base of the first PR, once for each run of the skill. Report their failures apart from the failures that a swap causes. For a stacked PR, the local result of the PR below is the baseline.
+2. **Old tool:** save only what the type of swap needs:
+   - **Linter:** the active rules (`--print-config`) for each type of file, the list of linted files, and the custom rules that detect their test defect.
+   - **Package manager:** the resolved versions.
+   - **Test runner:** the test names, the skipped tests, the coverage numbers, and the result with the test defects.
+   - **Bundler of a published package:** the [package check](#package-check) on the old build, with the packed file.
+   - **Formatter or unused package:** nothing more.
+3. **Only when speed is a reason for the swap:** the time of the old tool, as the median of three runs. Write down the cache conditions.
+
+Remove the test defects before you migrate.
+
+## After the migration
+
+1. Run the checks one time, after the old tool, its packages, and its config are removed. Find what still installs the old tool (`why`).
+2. Do only the checks for the type of swap, and compare with the saved evidence:
    - **Formatter:** count the changed files, and look for changes that are not only layout.
-   - **Linter:** compare the active rules and the linted files before and after. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it.
-   - **Package manager:** compare the resolved versions before and after.
-   - **Test runner:** put one defect for each kind of test in the code, and confirm that the tests fail. Compare the test names and the skipped tests, because equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
-   - **Bundler of a published package:** do the [package check](#package-check).
+   - **Linter:** compare the active rules and the linted files. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before.
+   - **Package manager:** compare the resolved versions.
+   - **Test runner:** put the same defects in the code, one for each kind of test, and confirm that the tests fail. Compare the test names and the skipped tests, because equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
+   - **Bundler of a published package:** do the [package check](#package-check) on the new build.
    - **Unused package:** the checks pass without it. A shared config can need a package that looks unused.
-4. Record each lost rule, plugin, or option with its effect in this repo.
-5. **Only when speed is a reason for the swap:** measure the time before and after, as the median of three runs under the same cache conditions.
+3. Record each lost rule, plugin, or option with its effect in this repo.
+4. **Only when speed is a reason for the swap:** measure the time of the new tool in the same way and under the same cache conditions.
 
 Remove the test defects before you commit.
 
@@ -22,7 +36,7 @@ Stop early when you find a problem that has no cheap fix. Do not finish the othe
 
 ## Package check
 
-Build, type check, and tests can all pass with a broken package, because tests often import from `src/`. Do this check on the old build first, and then on the new build. Use a temporary folder outside the repo for the packed files:
+Build, type check, and tests can all pass with a broken package, because tests often import from `src/`. Do this check on the old build before the migration, and on the new build after it. Use a temporary folder outside the repo for the packed files:
 
 1. Pack the package. Check that each path in `main`, `module`, `types`, `exports`, and `bin` is in the packed file.
 2. Install the packed file in an empty folder. Load each entry point in each format that the package gives (ESM, CJS), run each `bin`, and compare the exported names.
