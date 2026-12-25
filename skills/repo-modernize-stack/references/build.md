@@ -59,6 +59,8 @@ A PR is blocked when a check still fails because of the change, when the swap ha
 - **Local commits:** keep the work on its branch, and report it.
 - **Working tree:** stop, and ask the user to keep or discard the changes.
 
+If the user approves a blocked PR later, move only its own commits to the top of the stack: `git rebase --onto <top-branch> <old-base> <branch>`. `<old-base>` is the last commit of the branch that the PR was built on. Regenerate the lockfile, evaluate the PR again, and change its base.
+
 ## Restack commands
 
 A squash or rebase merge rewrites the commits of the merged PR, so the PRs above it must move. Give these commands once in the report, with the real branch names. The maintainer runs them after each merge.
