@@ -50,7 +50,7 @@ Build, type check, and tests can all pass with a broken package, because tests o
 
 1. Pack the package. Check that each path in `main`, `module`, `types`, `exports`, and `bin` is in the packed file.
 2. Install the packed file in an empty folder. Load each entry point in each format that the package gives (ESM, CJS), run each `bin`, and compare the exported names.
-3. Run the public API tests against the built package. If they import from `src/`, change the import, and do not commit that change.
+3. Run the public API tests against the built package. If they import from `src/`, change the import, and restore the files immediately after the test run.
 4. Compare the type declarations. Look for unexpected differences in the JS, such as a new syntax level or bundled dependencies.
 5. Run `publint`.
 
