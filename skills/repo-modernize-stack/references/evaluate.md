@@ -31,7 +31,7 @@ Remove the test defects before you migrate.
 3. Record each lost rule, plugin, or option with its effect in this repo.
 4. **Only when speed is a reason for the swap:** measure the time of the new tool in the same way and under the same cache conditions.
 
-Remove the test defects before you commit.
+Remove the test defects before you commit. If you changed anything after the checks in step 1, run the affected checks again on the final state.
 
 Stop early when you find a problem that has no cheap fix. Do not finish the other checks: [block the PR](build.md#blocked-prs) and continue with the next one.
 
