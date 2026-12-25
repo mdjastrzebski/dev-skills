@@ -53,7 +53,7 @@ Then run the checks again for each moved PR. The plan approval covers this force
 
 ## Blocked PRs
 
-A PR is blocked when a check still fails because of the change, or when the swap has a loss that the user did not approve. Nothing builds on it: continue from the last passing branch.
+A PR is blocked when a check still fails because of the change, when the swap has a loss that the user did not approve, or when you recommend to close the PR. Nothing builds on it: continue from the last passing branch.
 
 - **Draft PRs:** keep the work as a draft PR, mark it blocked in the title, and say in the body what fails and what you tried.
 - **Local commits:** keep the work on its branch, and report it.
@@ -72,5 +72,6 @@ gh pr edit <next-pr> --base <base-branch>
 ```
 
 - `<old-tip>` is the last commit of the merged PR: `gh pr view <merged-pr> --json headRefOid --jq .headRefOid`.
+- If the user closes a PR that other PRs build on, use the same commands to take its commits out of them. `<old-tip>` is the last commit of the closed PR. If the closed PR was not the lowest one, use the branch of the PR below it in place of `origin/<base-branch>` and `<base-branch>`.
 - `--update-refs` moves all branches of the stack at once. It needs Git 2.38 or later, and a local branch for each PR.
 - If the lockfile has a conflict, regenerate it with the package manager of that branch. Run the checks again before the push.
