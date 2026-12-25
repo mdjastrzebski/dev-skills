@@ -34,7 +34,7 @@ Do not replace a tool that is already a modern choice, for example Biome, unless
 Strict presets for code that agents write: `node`, `react`, `react-native`, and `nitro-ui`. Read the [README](https://github.com/callstack/oxlint-preset#readme) for the setup, the requirements, and the known limits.
 
 - **Do not use when:** the repo has a recorded decision for another shared config, or its Node or Oxlint version cannot meet the requirements of the preset.
-- **Choose by what the code renders:** use `node` for a React library that renders no HTML. In a monorepo, decide for each package.
+- **Choose by what the code renders:** use `react` or `react-native` for each package that uses React, also a library with only hooks, because `node` has no React hook rules. If the HTML rules of `react` give false reports, turn those rules off. In a monorepo, decide for each package.
 - **Rules that the repo loses:** compare the active rules of ESLint and the preset. Keep project-specific rules, such as `no-restricted-imports`. Show each other lost rule that has an effect as a loss in the plan.
 - **New reports:** the preset is stricter than most ESLint configs. In the trial, run `oxlint --fix` and the checks, and then count the reports that remain. If there are only a few, repair them in the PR. If there are many, the user decides in the plan between:
   - **Preset with a baseline:** `oxlint --suppress-all` records the reports, and lint then fails only when a file gets more reports of a rule. The team accepts the work to repair the old reports later. The command is not documented as stable, so say so in the plan. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
