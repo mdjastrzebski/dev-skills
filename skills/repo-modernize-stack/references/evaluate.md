@@ -39,7 +39,7 @@ Stop early when you find a problem that has no cheap fix. Do not finish the othe
 
 With [`@callstack/oxlint-preset`](swaps.md#callstackoxlint-preset), two decisions need counts that only a run can give. Build the PR with the recommended choice, and ask in the PR and in the report:
 
-- **Baseline or migrated rules:** only if many new reports remain after the automatic fixes. Build the PR with the baseline. Then evaluate the migrated config on a local branch from the same base, and do not push that branch. Give the number of reports, and the failures and losses of the migrated config.
+- **Baseline or migrated rules:** only if many new reports remain after the automatic fixes. Build the PR with the baseline. Then evaluate the migrated config in a temporary clone outside the repo, on the same base, because some delivery modes permit no extra branch. Give the number of reports, and the failures and losses of the migrated config.
 - **Comment rule:** build the PR with the rule on, and give its number of reports.
 
 If the user already gave an answer, build that choice and do not ask. An open linter decision does not block the PRs above. If the user picks the other choice, make it a [new commit](build.md#new-commit-on-a-lower-pr).
