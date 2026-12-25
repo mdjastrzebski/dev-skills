@@ -9,7 +9,7 @@ Collect all evidence from the old tool while it is still installed. Keep it in a
 1. **Install:** install with the current package manager and its lockfile, without a change to the lockfile (for example `npm ci`), because a fresh checkout has no dependencies and an old `node_modules` can be out of date. Do this on each new branch. If the install fails, stop and ask: without it, there is no baseline.
 2. **Checks:** run the current checks on the base of the first PR, once for each run of the skill. Report their failures apart from the failures that a swap causes. For a stacked PR, the local result of the PR below is the baseline.
 3. **Old tool:** save only what the type of swap needs:
-   - **Linter:** the active rules (`--print-config`) for each type of file, the list of linted files, and the custom rules that detect their test defect.
+   - **Linter:** the active rules (`--print-config`) for each type of file, the list of linted files, and the custom rules that detect their test defect. Get the list from the `filePath` values of `eslint . --format json`, with the paths and options of the lint script. Do not remove ESLint until the saved list has files in it.
    - **Package manager:** the resolved versions.
    - **Test runner:** the test names, the skipped tests, the coverage numbers, and the result with the test defects.
    - **Bundler of a published package:** the [package check](#package-check) on the old build, with the packed file.
@@ -23,7 +23,7 @@ Remove the test defects before you migrate.
 1. Run the checks one time, after the old tool, its packages, and its config are removed. Find what still installs the old tool (`why`).
 2. Do only the checks for the type of swap, and compare with the saved evidence:
    - **Formatter:** count the changed files, and look for changes that are not only layout.
-   - **Linter:** compare the active rules and the linted files. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before. With the preset, also prepare the [linter decisions](#linter-decisions).
+   - **Linter:** compare the active rules. Compare the saved list of linted files with `oxlint --debug=files`, and give each file that is in only one list in the PR. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before. With the preset, also prepare the [linter decisions](#linter-decisions).
    - **Package manager:** compare the resolved versions.
    - **Test runner:** put the same defects in the code, one for each kind of test, and confirm that the tests fail. Compare the test names and the skipped tests, because equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
    - **Bundler of a published package:** do the [package check](#package-check) on the new build.
