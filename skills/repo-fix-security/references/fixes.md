@@ -11,7 +11,7 @@ For each row that fixes a likely exploitable code flaw in a public repo, ask the
 
 ## Code and dependency fixes
 
-Choose the [delivery mode](#delivery) of each row before you start it.
+Use the [delivery mode](#delivery) that the user approved for each row.
 
 1. If there is no checkout, clone the repo into a temporary folder. If the checkout has changes, do not touch them: use a separate worktree.
 2. Create one branch for each row from the current remote default branch, except in working tree mode. Put rows that change the same lockfile on one branch, because separate branches would conflict. Never put a private row on a branch with a row that you push.
@@ -24,7 +24,7 @@ Choose the [delivery mode](#delivery) of each row before you start it.
 
 ### Delivery
 
-The private choice for a row wins over all other modes. For the other rows, use the mode that the user or the repo asks for. The default is draft PRs.
+The private choice for a row wins over all other modes. For the other rows, plan the mode that the user or the repo asks for. The default is draft PRs.
 
 - **Private:** commit locally, or use working tree mode if the repo forbids agent commits. Do not push the branch or open a PR, also not as a draft. Report the branch, the local check results, and that CI did not run.
 - **Draft PR:**
@@ -42,22 +42,23 @@ The private choice for a row wins over all other modes. For the other rows, use 
 
 ## Settings
 
-Before each change, read the setting again. If the value is not the one in the plan, skip the change and tell the user. After the change, read the setting again to confirm the new value. On an error, stop the settings changes and report which are done.
+Before each change, read the setting again. If the value is not the one in the plan, skip the change and tell the user. After the change, read the setting again to confirm the new value. If GitHub applies the change later (HTTP 202), the row is pending until the work ends. On an error, stop the settings changes and report which are done.
 
 Use `gh api` with the paths below, under `repos/<owner>/<repo>`. Show the side effect in the plan.
 
-| Setting                          | Request                                                  | Side effect or condition                                                                                      |
-| -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Dependabot alerts                | `PUT /vulnerability-alerts`                              | Also turns on the dependency graph                                                                            |
-| Dependabot security updates      | `PUT /automated-security-fixes`                          | Needs Dependabot alerts. Opens bot PRs                                                                        |
-| Secret scanning, push protection | `PATCH` the repo, `security_and_analysis`                | Can need a paid plan in a private repo. Push protection stops pushes that contain secrets                     |
-| Code scanning                    | `PATCH /code-scanning/default-setup`, `state=configured` | Uses Actions minutes. Can need a paid plan in a private repo. Do not use it if a workflow already runs CodeQL |
-| Private vulnerability reporting  | `PUT /private-vulnerability-reporting`                   | The maintainers get the reports                                                                               |
-| Workflow permissions             | `PUT /actions/permissions/workflow`                      | See below                                                                                                     |
-| Branch rules                     | `POST /rulesets`                                         | See below                                                                                                     |
+| Setting                          | Request                                                  | Side effect or condition                                                                                                 |
+| -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Dependabot alerts                | `PUT /vulnerability-alerts`                              | Also turns on the dependency graph                                                                                       |
+| Dependabot security updates      | `PUT /automated-security-fixes`                          | Needs Dependabot alerts. Opens bot PRs                                                                                   |
+| Secret scanning, push protection | `PATCH` the repo, `security_and_analysis`                | Can need a paid plan in a private repo. Push protection stops pushes that contain secrets                                |
+| Code scanning                    | `PATCH /code-scanning/default-setup`, `state=configured` | Uses Actions minutes. Can need a paid plan in a private repo. Do not use it if a workflow already runs CodeQL. See below |
+| Private vulnerability reporting  | `PUT /private-vulnerability-reporting`                   | The maintainers get the reports                                                                                          |
+| Workflow permissions             | `PUT /actions/permissions/workflow`                      | See below                                                                                                                |
+| Branch rules                     | `POST /rulesets`                                         | See below                                                                                                                |
 
-- **Workflow permissions:** a workflow that relies on the `write` default fails after the change. First check each workflow for a `permissions` block. If one is missing and the workflow writes, add the block in a PR, and change the setting only after the user merges the PR.
+- **Workflow permissions:** a workflow that relies on the `write` default fails after the change. Before you show the plan, find the effective permissions of each job: the `permissions` of the job, else those of the workflow, else the default. A job that calls a reusable workflow passes its permissions on. If a job uses the default and writes, or you are not sure that it only reads, add `permissions` to that job in a separate row. List all scopes that the job needs, because a scope that is not in the list gets no access. Change the setting only after that fix is on the default branch.
 - **Branch rules:** add a new ruleset for the default branch. Do not `PUT` classic branch protection, because the request replaces all its values. Require only status checks that run on every PR, with their exact names. In a repo with one maintainer, do not require a review, because nobody can approve the PRs of the maintainer.
+- **Code scanning:** if the response has a `run_id`, wait for the run with `gh run watch <run_id> --exit-status`. Report success only if the run passes and `GET /code-scanning/default-setup` gives `configured`. If the run fails, report the row as blocked with the run link. If there is no `run_id`, the ID is not a workflow run, or you cannot wait for the end, report "pending" with the `run_url`, not success or failure.
 - If an organization controls the setting, report the row as blocked and name the organization setting.
 
 ## Dismissed alerts

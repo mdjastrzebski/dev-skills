@@ -38,7 +38,7 @@ Show the [plan](references/plan.md) in your response, sorted by severity, then e
 
 ## 4. Get approval
 
-Ask once which rows to do. In the same question, ask for the [disclosure](references/fixes.md#disclosure) choice if a row needs it. Approval of a row covers only the action, target, and side effects that the plan shows.
+Ask once which rows to do. In the same question, ask for the [disclosure](references/fixes.md#disclosure) choice if a row needs it. Approval of a row covers only the action, target, delivery mode, and side effects that the plan shows. To change the delivery mode later, ask again.
 
 ## 5. Fix
 
