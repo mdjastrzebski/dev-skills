@@ -1,0 +1,59 @@
+# Fix rules
+
+## Disclosure
+
+A code scanning alert is private, but a branch, commit, or PR in a public repo is not. A fix can show attackers a flaw that users still have. Dependabot advisories are already public, so dependency updates do not need this choice.
+
+For each row that fixes a likely exploitable code flaw in a public repo, ask the user to choose:
+
+- **Private (recommended):** commit the fix locally and do not push. The user continues in a draft security advisory with a temporary private fork. Offer to create the advisory. CI does not prove the fix there, so run the checks locally.
+- **Public PR:** suitable when the flaw has low impact or the code is not released. Describe the change in the PR in neutral words, without an exploit.
+
+## Code and dependency fixes
+
+Use the delivery mode that the user or the repo asks for. The default is draft PRs. With local commits, use the same branches and do not push. If the repo forbids agent commits, do one row at a time in the working tree, and wait for a clean base before the next row.
+
+1. If there is no checkout, clone the repo into a temporary folder. If the checkout has changes, do not touch them: use a separate worktree.
+2. Create one branch for each row from the current remote default branch. Put rows that change the same lockfile in one PR, because separate PRs would conflict.
+3. Make the smallest change that fixes the alerts:
+   - **Dependency:** take the lowest version that fixes all alerts of the row. Obey the minimum release age of the repo. If only a younger version has the fix, ask. If the fix needs a major version, read its release notes, and block the row if the migration is large: that work is a separate dependency update.
+   - **Code:** fix the cause at the flagged line. Do not hide the alert with a disable comment or a changed scan config. Add a test that fails without the fix, if the repo has tests for that code.
+4. Check that no vulnerable version stays in the lockfile, for example with `pnpm why <package>`.
+5. Run the checks of the repo locally. Report a failure that the base branch also has as "already there".
+6. Commit, push, and open a draft PR. In the body, give the alert IDs, the change, the check results, and what is not proven.
+7. Wait for CI and read it. Fix failures that the change causes in new commits. If there is no cheap fix, mark the PR as blocked in its title, and say why.
+
+## Secrets
+
+1. Tell the user where to revoke and rotate the secret, and what uses it. Do not do this step for the user: a wrong order can stop production.
+2. Wait until the user confirms the rotation before you push a change for the secret. Reason: the commit shows where to find a secret that still works.
+3. Find the places with `gh api repos/<owner>/<repo>/secret-scanning/alerts/<number>/locations`. In the current code, replace the secret with a reference to a secret store or an environment variable. Follow [code fixes](#code-and-dependency-fixes).
+4. Do not rewrite git history. If the user wants it, explain the effects: a force push for all branches, new clones for all contributors, and copies that stay in forks and caches.
+
+## Settings
+
+Before each change, read the setting again. If the value is not the one in the plan, skip the change and tell the user. After the change, read the setting again to confirm the new value. On an error, stop the settings changes and report which are done.
+
+Use `gh api` with the paths below, under `repos/<owner>/<repo>`. Show the side effect in the plan.
+
+| Setting                          | Request                                                  | Side effect or condition                                                                                      |
+| -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Dependabot alerts                | `PUT /vulnerability-alerts`                              | Also turns on the dependency graph                                                                            |
+| Dependabot security updates      | `PUT /automated-security-fixes`                          | Needs Dependabot alerts. Opens bot PRs                                                                        |
+| Secret scanning, push protection | `PATCH` the repo, `security_and_analysis`                | Can need a paid plan in a private repo. Push protection stops pushes that contain secrets                     |
+| Code scanning                    | `PATCH /code-scanning/default-setup`, `state=configured` | Uses Actions minutes. Can need a paid plan in a private repo. Do not use it if a workflow already runs CodeQL |
+| Private vulnerability reporting  | `PUT /private-vulnerability-reporting`                   | The maintainers get the reports                                                                               |
+| Workflow permissions             | `PUT /actions/permissions/workflow`                      | See below                                                                                                     |
+| Branch rules                     | `POST /rulesets`                                         | See below                                                                                                     |
+
+- **Workflow permissions:** a workflow that relies on the `write` default fails after the change. First check each workflow for a `permissions` block. If one is missing and the workflow writes, add the block in a PR, and change the setting only after the user merges the PR.
+- **Branch rules:** add a new ruleset for the default branch. Do not `PUT` classic branch protection, because the request replaces all its values. Require only status checks that run on every PR, with their exact names. In a repo with one maintainer, do not require a review, because nobody can approve the PRs of the maintainer.
+- If an organization controls the setting, report the row as blocked and name the organization setting.
+
+## Dismissed alerts
+
+Dismiss an alert only if the user approved that alert and its reason. A `low` rating is not a reason. Use the API value for the reason, and put the evidence in the comment, without secret values.
+
+- Dependabot: `state=dismissed` with `inaccurate`, `not_used`, or `tolerable_risk`.
+- Code scanning: `state=dismissed` with `false positive`, `used in tests`, or `won't fix`.
+- Secret scanning: `state=resolved` with `revoked`, `false_positive`, `used_in_tests`, or `wont_fix`. Use `revoked` only after the user confirms the rotation.
