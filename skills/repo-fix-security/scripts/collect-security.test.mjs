@@ -26,7 +26,7 @@ test('collects settings, checks, and alerts of a repo', () => {
     enforce_admins: { enabled: false },
     allow_force_pushes: { enabled: false },
   });
-  respond(root, branchRulesEndpoint(1), [
+  respond(root, branchRulesEndpoint(), [
     { type: 'pull_request', parameters: { required_approving_review_count: 2 } },
     { type: 'deletion' },
     { type: 'pull_request' },
@@ -35,12 +35,12 @@ test('collects settings, checks, and alerts of a repo', () => {
     default_workflow_permissions: 'write',
     can_approve_pull_request_reviews: false,
   });
-  respond(root, alertsEndpoint('dependabot/alerts?state=open', 1), [
+  respond(root, alertsEndpoint('dependabot/alerts?state=open'), [
     dependabotAlert(1, 'high'),
     dependabotAlert(2, 'moderate'),
   ]);
-  respond(root, alertsEndpoint('code-scanning/alerts?state=open', 1), [codeScanningAlert()]);
-  respond(root, alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true', 1), [
+  respond(root, alertsEndpoint('code-scanning/alerts?state=open'), [codeScanningAlert()]);
+  respond(root, alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true'), [
     {
       number: 3,
       secret: 'ghp_secretvalue',
@@ -120,17 +120,17 @@ test('reports missing features and access per source without failing', () => {
   respond(root, `repos/${REPO}/private-vulnerability-reporting`, {});
   respondError(
     root,
-    alertsEndpoint('dependabot/alerts?state=open', 1),
+    alertsEndpoint('dependabot/alerts?state=open'),
     'gh: Dependabot alerts are disabled for this repository. (HTTP 403)',
   );
   respondError(
     root,
-    alertsEndpoint('code-scanning/alerts?state=open', 1),
+    alertsEndpoint('code-scanning/alerts?state=open'),
     'gh: Resource not accessible by integration (HTTP 403)',
   );
   respondError(
     root,
-    alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true', 1),
+    alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true'),
     'gh: Service temporarily disabled (HTTP 500)',
   );
 
@@ -155,11 +155,12 @@ test('collects active rules across pages when classic protection is absent', () 
   );
   respond(
     root,
-    branchRulesEndpoint(1),
+    branchRulesEndpoint(),
     Array.from({ length: 100 }, () => ({ type: 'deletion' })),
+    'per_page=100&page=2',
   );
   const review = { type: 'pull_request', parameters: { required_approving_review_count: 1 } };
-  respond(root, branchRulesEndpoint(2), [review, { type: 'non_fast_forward' }]);
+  respond(root, branchRulesEndpoint('per_page=100&page=2'), [review, { type: 'non_fast_forward' }]);
 
   const { checks } = runJson(root, [REPO]);
 
@@ -174,7 +175,7 @@ test('reports a request that a network proxy refused as blocked', () => {
   respondWithBaseRepo(root);
   respondError(
     root,
-    alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true', 1),
+    alertsEndpoint('secret-scanning/alerts?state=open&hide_secret=true'),
     'gh: Access to this GitHub API path is not permitted through this proxy. (HTTP 403)',
   );
   respondError(
@@ -189,14 +190,32 @@ test('reports a request that a network proxy refused as blocked', () => {
   assert.equal(result.checks.workflowPermissions.status, 'blocked');
 });
 
-test('reads all pages and marks the list truncated after the page limit', () => {
+test('follows the cursor of the next page for Dependabot alerts', () => {
   const root = setup();
   respondWithBaseRepo(root);
+  const full = Array.from({ length: 100 }, (_, index) => dependabotAlert(index, 'critical'));
+  respond(root, alertsEndpoint('dependabot/alerts?state=open'), full, cursorQuery('Y3Vy%3D'));
+  respond(root, `repos/${REPO}/dependabot/alerts?${cursorQuery('Y3Vy%3D')}`, [
+    dependabotAlert(500, 'low'),
+  ]);
+
+  const result = runJson(root, [REPO]);
+
+  assert.equal(result.alerts.dependabot.count, 101);
+  assert.equal(result.alerts.dependabot.truncated, false);
+  assert.doesNotMatch(readFileSync(join(root, 'calls.log'), 'utf8'), /dependabot.*[?&]page=/);
+});
+
+test('marks the list truncated after the page limit', () => {
+  const root = setup();
+  respondWithBaseRepo(root);
+  let endpoint = alertsEndpoint('dependabot/alerts?state=open');
   for (let page = 1; page <= 10; page++) {
     const alerts = Array.from({ length: 100 }, (_, index) =>
       dependabotAlert(page * 1000 + index, 'low'),
     );
-    respond(root, alertsEndpoint('dependabot/alerts?state=open', page), alerts);
+    respond(root, endpoint, alerts, cursorQuery(`c${page}`));
+    endpoint = `repos/${REPO}/dependabot/alerts?${cursorQuery(`c${page}`)}`;
   }
 
   const result = runJson(root, [REPO]);
@@ -206,18 +225,27 @@ test('reads all pages and marks the list truncated after the page limit', () => 
   assert.deepEqual(result.alerts.dependabot.bySeverity, { low: 1000 });
 });
 
-test('stops at a short page', () => {
+test('reports the source as failed when a later page fails', () => {
   const root = setup();
   respondWithBaseRepo(root);
-  const full = Array.from({ length: 100 }, (_, index) => dependabotAlert(index, 'critical'));
-  respond(root, alertsEndpoint('dependabot/alerts?state=open', 1), full);
-  respond(root, alertsEndpoint('dependabot/alerts?state=open', 2), [dependabotAlert(500, 'low')]);
+  respond(
+    root,
+    alertsEndpoint('dependabot/alerts?state=open'),
+    [dependabotAlert(1, 'high')],
+    cursorQuery('c1'),
+  );
+  respondError(
+    root,
+    `repos/${REPO}/dependabot/alerts?${cursorQuery('c1')}`,
+    'gh: Server Error (HTTP 502)',
+  );
 
   const result = runJson(root, [REPO]);
 
-  assert.equal(result.alerts.dependabot.count, 101);
-  assert.equal(result.alerts.dependabot.truncated, false);
-  assert.doesNotMatch(readFileSync(join(root, 'calls.log'), 'utf8'), /page=3/);
+  assert.deepEqual(result.alerts.dependabot, {
+    status: 'error',
+    message: 'gh: Server Error (HTTP 502)',
+  });
 });
 
 test('uses the repo of the current folder when no repo is given', () => {
@@ -280,12 +308,16 @@ function respondWithBaseRepo(root) {
   });
 }
 
-function alertsEndpoint(path, page) {
-  return `repos/${REPO}/${path}&per_page=100&page=${page}`;
+function alertsEndpoint(path) {
+  return `repos/${REPO}/${path}&per_page=100`;
 }
 
-function branchRulesEndpoint(page) {
-  return `repos/${REPO}/rules/branches/main?per_page=100&page=${page}`;
+function branchRulesEndpoint(query = 'per_page=100') {
+  return `repos/${REPO}/rules/branches/main?${query}`;
+}
+
+function cursorQuery(cursor) {
+  return `state=open&per_page=100&after=${cursor}`;
 }
 
 function dependabotAlert(number, severity) {
@@ -350,7 +382,11 @@ for last; do :; done
 echo "$last" >> "${join(root, 'calls.log')}"
 key=$(printf '%s' "$last" | tr '/?&=' '____')
 dir="${join(root, 'responses')}"
-if [ -f "$dir/$key.out" ]; then cat "$dir/$key.out"; exit 0; fi
+if [ -f "$dir/$key.out" ]; then
+  case " $* " in *" --include "*) cat "$dir/$key.headers" ;; esac
+  cat "$dir/$key.out"
+  exit 0
+fi
 if [ -f "$dir/$key.err" ]; then cat "$dir/$key.err" >&2; exit 1; fi
 echo "gh: Not Found (HTTP 404)" >&2
 exit 1
@@ -360,9 +396,16 @@ exit 1
   return root;
 }
 
-function respond(root, endpoint, body) {
+function respond(root, endpoint, body, nextQuery) {
   const text = typeof body === 'string' ? body : JSON.stringify(body);
   writeFileSync(join(root, 'responses', `${responseKey(endpoint)}.out`), text);
+  const link = nextQuery
+    ? `Link: <https://api.github.com/repositories/1/items?${nextQuery}>; rel="next"\r\n`
+    : '';
+  writeFileSync(
+    join(root, 'responses', `${responseKey(endpoint)}.headers`),
+    `HTTP/2.0 200 OK\r\n${link}\r\n`,
+  );
 }
 
 function respondError(root, endpoint, message) {
