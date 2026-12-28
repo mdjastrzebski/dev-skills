@@ -6,29 +6,39 @@ A code scanning alert is private, but a branch, commit, or PR in a public repo i
 
 For each row that fixes a likely exploitable code flaw in a public repo, ask the user to choose:
 
-- **Private (recommended):** commit the fix locally and do not push. The user continues in a draft security advisory with a temporary private fork. Offer to create the advisory. CI does not prove the fix there, so run the checks locally.
+- **Private (recommended):** use [private delivery](#delivery). The user continues in a draft security advisory with a temporary private fork. Offer to create the advisory.
 - **Public PR:** suitable when the flaw has low impact or the code is not released. Describe the change in the PR in neutral words, without an exploit.
 
 ## Code and dependency fixes
 
-Use the delivery mode that the user or the repo asks for. The default is draft PRs. With local commits, use the same branches and do not push. If the repo forbids agent commits, do one row at a time in the working tree, and wait for a clean base before the next row.
+Choose the [delivery mode](#delivery) of each row before you start it.
 
 1. If there is no checkout, clone the repo into a temporary folder. If the checkout has changes, do not touch them: use a separate worktree.
-2. Create one branch for each row from the current remote default branch. Put rows that change the same lockfile in one PR, because separate PRs would conflict.
+2. Create one branch for each row from the current remote default branch, except in working tree mode. Put rows that change the same lockfile on one branch, because separate branches would conflict. Never put a private row on a branch with a row that you push.
 3. Make the smallest change that fixes the alerts:
    - **Dependency:** take the lowest version that fixes all alerts of the row. Obey the minimum release age of the repo. If only a younger version has the fix, ask. If the fix needs a major version, read its release notes, and block the row if the migration is large: that work is a separate dependency update.
    - **Code:** fix the cause at the flagged line. Do not hide the alert with a disable comment or a changed scan config. Add a test that fails without the fix, if the repo has tests for that code.
 4. Check that no vulnerable version stays in the lockfile, for example with `pnpm why <package>`.
 5. Run the checks of the repo locally. Report a failure that the base branch also has as "already there".
-6. Commit, push, and open a draft PR. In the body, give the alert IDs, the change, the check results, and what is not proven.
-7. Wait for CI and read it. Fix failures that the change causes in new commits. If there is no cheap fix, mark the PR as blocked in its title, and say why.
+6. Deliver the row with its [delivery mode](#delivery).
+
+### Delivery
+
+The private choice for a row wins over all other modes. For the other rows, use the mode that the user or the repo asks for. The default is draft PRs.
+
+- **Private:** commit locally, or use working tree mode if the repo forbids agent commits. Do not push the branch or open a PR, also not as a draft. Report the branch, the local check results, and that CI did not run.
+- **Draft PR:**
+  1. Commit, push, and open a draft PR. In the body, give the alert IDs, the change, the check results, and what is not proven.
+  2. Wait for CI and read it. Fix failures that the change causes in new commits. If there is no cheap fix, mark the PR as blocked in its title, and say why.
+- **Local commits:** commit and do not push. Report the branch, the local check results, and that CI did not run.
+- **Working tree**, when the repo forbids agent commits: do one row at a time, without a branch or a commit. Wait for a clean base before the next row.
 
 ## Secrets
 
 1. Tell the user where to revoke and rotate the secret, and what uses it. Do not do this step for the user: a wrong order can stop production.
 2. Wait until the user confirms the rotation before you push a change for the secret. Reason: the commit shows where to find a secret that still works.
-3. Find the places with `gh api repos/<owner>/<repo>/secret-scanning/alerts/<number>/locations`. In the current code, replace the secret with a reference to a secret store or an environment variable. Follow [code fixes](#code-and-dependency-fixes).
-4. Do not rewrite git history. If the user wants it, explain the effects: a force push for all branches, new clones for all contributors, and copies that stay in forks and caches.
+3. Find all places with `gh api --paginate "repos/<owner>/<repo>/secret-scanning/alerts/<number>/locations?per_page=100"`. If the request fails, report that the list of places is not complete. For a place outside the code, such as an issue or a comment, give the user the link to clean up. In the current code, replace the secret with a reference to a secret store or an environment variable. Follow [code fixes](#code-and-dependency-fixes).
+4. Do not rewrite git history. The rotation makes the old value useless, so the removal from history is an optional step that the user does. For a public repo, name this option in the report. If the user wants it, explain the effects: a force push for all branches, new clones for all contributors, and copies that stay in forks and caches.
 
 ## Settings
 
@@ -53,6 +63,8 @@ Use `gh api` with the paths below, under `repos/<owner>/<repo>`. Show the side e
 ## Dismissed alerts
 
 Dismiss an alert only if the user approved that alert and its reason. A `low` rating is not a reason. Use the API value for the reason, and put the evidence in the comment, without secret values.
+
+Send each dismissal with `gh api --silent`, because the response for a secret scanning alert can contain the secret. To confirm the new state, read only the state: `gh api "<alert-path>?hide_secret=true" --jq .state` for a secret, and `gh api <alert-path> --jq .state` for the other types.
 
 - Dependabot: `state=dismissed` with `inaccurate`, `not_used`, or `tolerable_risk`.
 - Code scanning: `state=dismissed` with `false positive`, `used in tests`, or `won't fix`.
