@@ -9,24 +9,21 @@
 |---|----------|--------|-----|--------|-------|
 | 1 | critical | S | you, then draft PR | <change, at most 12 words> | S1 |
 
-**Side effects**
-- #<row>: <what can break, cost money, or become public>
+**Side effects and your steps**
+- #<row>: <what can break, cost money, or become public, or the steps for the user>
 
 **Severity changes**
-- D12: high → low: <reason> (`file:line`)
+- D12: high → low: <reason, at most 12 words> (`file:line`)
 
 **No fix available**
 - <ID>: <why, and the mitigation>
 
 **Coverage**
 - <source>: <status>: <what is missing, how to get access>
-- <command for a local run, if any>
 ```
 
-- Write "none" for empty sections.
-- "How" is one of these values, or a sequence of them, such as `you, then draft PR`:
-  - a [delivery mode](fixes.md#delivery) for a change in files: `draft PR`, `private`, `local commit`, or `working tree`
-  - `setting`, `dismiss`, or `you` (the user must do it)
-- For a row that needs the [disclosure choice](fixes.md#disclosure), write `private` and add "or draft PR: your choice" to "Side effects".
-- For a `setting` row, "Change" gives the old and the new value. For a `dismiss` row, it gives the alert and the reason.
+- Sort the changes by severity, then effort (smallest first). Write "none" for empty sections.
+- "How" is `draft PR`, `local`, `setting`, `dismiss`, `you` (the user does it), or a sequence of these.
+- For a row that needs the [disclosure choice](fixes.md#disclosure), write `local` or `draft PR: your choice`.
+- "Change" gives the old and new value of a setting, or the reason for a dismissal.
 - List an alert that keeps the GitHub severity and has a proposed fix only in "Fixes".
