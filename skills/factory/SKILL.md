@@ -32,28 +32,28 @@ Ask only the questions of step 1, then run to the end with no user stops: the us
 - **Say** `Verifying (<model>, <effort>) and reviewing (<level>)`. Check mode: fetch, then the start point is the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff.
 - Review level, unless the user named one. Use `xhigh` or `max` only if the user names it.
   - Build mode: from the builder difficulty (simple → `low`, moderate → `medium`, hard → `high`).
-  - Check mode: from diff size and risk (small or familiar → `low`, usual logic → `medium`, subtle logic, security, data, or concurrency → `high`).
+  - Check mode: from the first case that fits: subtle logic, security, data, or concurrency → `high`, also for a small diff; usual logic → `medium`; small or familiar → `low`.
 - Verify in the background: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). In build mode, give it the spec as a source of claims, but not the build report: the build story can bias the verify.
 - Tell the verify subagent: run `verify-in-practice` on the change since the start point, with all checks in its ranked plan that do not need the user, on the cheapest local target, unless the user named others. Reason: it recommends only new-behavior checks, and the user is not there to add a check of the old path. The user approves the start of that target. It can add automatable local checks that the diff needs, listed apart. It never asks the user: a check that needs the user (physical device, OAuth, manual settings) is not proven. It never writes to shared systems: dry-run only. If it ends with a question and no verdict, its checks go to **Not proven**. Do not retry.
 - At the same time, run `code-review` in the main session on the PR if the local `HEAD` is the PR head and the tree is clean, else on the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. Reason for the main session: `code-review` starts its own subagents, and some agents do not let a subagent start subagents.
 - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
 - Only if critique is on: at the same time, start a fresh critique subagent (strong `opus` / `sol`, high effort). It runs `critique` on the change since the start point, does not ask the user, and returns the report. Reason for the subagent: this session can be the author of the change. Wait for the critique before step 4, because the fixes change the code that it reads.
-- If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Report the verify result and the review findings.
+- If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Wait for the review and the critique (if on), then report all results.
 
 ## 4. Fix
 
 - **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there**, **Not proven**, and the critique: they go to the report. Reason: a change of approach is the decision of the user. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table, because the user is away. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
-- Run the full checks (lint, typecheck, tests) once on the final branch, and keep the results for step 5.
+- Run the full checks (lint, typecheck, tests) once on the final branch, and keep the results for step 5. If the fixes changed code, also start a fresh verify subagent, as in step 3, to repeat only the checks that failed or that the fixes can affect. If you are not sure, repeat the check. Give it the full lines of these checks. The new result replaces the old one. Do not start a second fix round: a check that fails now goes to the report.
 
 ## 5. Push and report
 
 - **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
-- Mark a draft PR ready for review only if all full checks pass, at least one new-behavior check passed in practice, every verify check that ran passed or its problem is fixed, no NEEDS_DECISION item is open, and the critique verdict, if any, is not `rethink` or `drop`. Else leave it a draft and say why. Do not change the state of a PR that is already ready.
+- Mark a draft PR ready for review only if all full checks pass, at least one new-behavior check passed in practice, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and the critique verdict, if any, is not `rethink` or `drop`. Else leave it a draft and say why. Do not change the state of a PR that is already ready.
 - Report in your response:
   - **Mode** (in build mode, with the builder difficulty, model, and effort) and **Review** (level and finding count).
   - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
   - **Fixes:** the `fix-issues` verdict table. **Needs decision:** each item with its options and the recommendation.
   - **Critique** (only if it ran): the verdict, its reason, and the main arguments. If it did not finish, say so.
-  - **Not proven:** user-only checks, checks left out of the plan, checks that did not finish, and the note that the final fixes were not verified in practice.
+  - **Not proven:** user-only checks, checks left out of the plan, checks that did not finish, and fixes that no repeated check covers.
   - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**, **PR** link and state (ready or draft).
