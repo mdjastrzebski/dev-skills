@@ -1,9 +1,5 @@
 # Friction show
 
-Print the friction log.
-
-## 1. Show the log
-
 ```sh
 node <skill-base-dir>/scripts/friction.mjs show [--here | --scope <skill|repo>] [--name <file-name>] [--all]
 ```

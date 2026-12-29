@@ -14,7 +14,7 @@ node <skill-base-dir>/scripts/friction.mjs show [--here | --scope <skill|repo>] 
 
 - Check that the problem still exists: read the file, or run the failing command once. Start with `older version` entries: the skill changed since, so they are often fixed. Mark entries that are already fixed as `stale`.
 - Group entries that have the same cause.
-- Rank by cost: repeated entries (`seen N×`), `seen again` entries (a skill change did not fix them), and blocked work first.
+- Rank by cost. Put repeated entries (`seen N×`), `seen again` entries (a skill change did not fix them), and blocked work first.
 
 ## 3. Propose an action for each entry
 
@@ -26,7 +26,7 @@ Print one table: id, scope and name, summary, action, reason. Ask the user to ap
 
 ## 4. Do the approved actions
 
-- `fix`: make the change. Use the repo's branch and commit rules. Run the repo's checks.
+- `fix`: use the branch and commit rules of the repo that you change, and run its checks.
 - `issue`: create the issue only after the user approves the text.
 - If an action fails, stop and tell the user. Do not mark the entry.
 
