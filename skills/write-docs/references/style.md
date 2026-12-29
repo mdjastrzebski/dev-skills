@@ -1,8 +1,10 @@
 # Style rules
 
-Read this before you draft. These rules come from docs that work (react.dev, Reanimated, React Navigation, e2e.com) and from one docs set that does not work (a "word flood").
+Good examples of these rules: react.dev, Reanimated, React Navigation, e2e.com.
 
-The main readers are humans. Write for them first. If the project has its own style guide, it wins where it conflicts with this file. If the project's voice is already good, keep it. The readers and voice in the approved plan decide the tone: plain means clear, not dry.
+- Write for human readers first.
+- If the project has its own style guide, it wins where it conflicts with this file. If the project's voice is already good, keep it.
+- The readers and voice in the approved plan decide the tone: plain means clear, not dry.
 
 ## Targets
 
@@ -18,10 +20,10 @@ These targets are soft. `scripts/docs-stats.mjs` measures the first four.
 
 ## Page and section rules
 
-- Split docs by reader goal: learn (a path), guides (tasks), reference (lookup). One page serves one goal.
+- Split docs by reader goal: learn (a path), guides (tasks), reference (lookup), and explanation (understanding). One page serves one goal.
 - Open each page with what the thing is and why a reader cares. Do not open with rules, setup, or history.
 - On guides and tutorials, write headings as tasks or questions: "Rerun a test while you fix it", "Why a step was not replayed". In troubleshooting, write headings as symptoms: "I updated the state, but the screen does not change". On landing and reference pages, short labels are fine: "Skills", "Typical Flow".
-- Put advanced details in collapsible blocks, callouts, or "Deep Dive" sections. Do not show them in the main flow.
+- Put advanced details in collapsible blocks, callouts, or "Deep Dive" sections, not in the main flow.
 - End each page with "Next" links. Add a recap only to a long tutorial chapter.
 - Link each term to a glossary or concept page on first use. When no page exists, define the term in the sentence.
 - Mark version-specific features with a version badge or a short note, such as "Added in 2.0".
@@ -43,14 +45,6 @@ These targets are soft. `scripts/docs-stats.mjs` measures the first four.
 - Highlight the changed lines when the docs tooling can do it.
 - Mark do and don't samples in the code, with comments such as `// don't do this`, or with a mark such as a check or a cross.
 - Show tabs for package managers or frameworks when the steps differ.
-
-## Word flood: what to avoid
-
-- No plain statement of what the project is. Fix: add a one-line summary and two plain sentences on the landing page.
-- The same agent-only text at the top of every page. Fix: put it on one page, and link to it.
-- A long agent prompt before any human explanation. Fix: write the human path first. Add the agent path after it, and only when the project has one or the user asks.
-- A very long page (thousands of words) with nothing hidden. Fix: split the page and hide details.
-- Rules before examples. Fix: show the sample, then explain it.
 
 ## Agent aids
 
