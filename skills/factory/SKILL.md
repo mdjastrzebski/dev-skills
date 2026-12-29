@@ -17,7 +17,7 @@ description: Use when the user wants a change taken to a clean branch while they
   - No mode word: a spec (`SPEC.md`, a file, a paste, or a GitHub issue) is build mode. A PR, a branch, or the current change is check mode.
   - No mode word and no input: build mode if `SPEC.md` exists at the repo root, else check mode on the current change. Unclear: ask.
 - Check mode always verifies in practice, reviews, and fixes. `factory review` is not a request for only a code review: do not skip the verify or the fixes, and do not ask which parts to run. Skip a part only if the user says so in plain words, for example "do not fix".
-- Run critique only in check mode, and only if the user asks for it (`/factory checks + critique`). Never offer it. If the user asks for it in build mode, build without it, and recommend `critique` on the spec in the report.
+- Run the `critique` skill only in check mode, and only if the user asks for it (`/factory checks + critique`). Never offer it. If the user asks for it in build mode, build without it, and recommend the `critique` skill on the spec in the report.
 - Check mode: on the default branch with no changes, say "no changes" and stop. If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Ask the questions below that apply, and wait. Do not ask about checks, target, or review level: step 3 picks them. If one question dialog is too small, use more: do not drop or merge questions. Each question must stand alone, because the user may see only the dialog.
   - Build mode: the design gaps in the spec, and what `implement-spec` asks about current changes and a new branch. Do not ask about the PR: the build always opens a draft.
@@ -37,7 +37,7 @@ description: Use when the user wants a change taken to a clean branch while they
 - Start a verify subagent in the background with the [verify brief](references/verify-brief.md).
 - At the same time, run `code-review` in the main session on the PR if the local `HEAD` is the PR head and the tree is clean, else on the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. Reason for the main session: `code-review` starts its own subagents, and some agents do not let a subagent start subagents.
 - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
-- If critique is on, start a fresh critique subagent in the background (strong `opus` / `sol`, high effort). It runs `critique` on the change since the start point and does not ask the user. Wait for it before step 4: the fixes change the code that it reads.
+- If critique is on, start a fresh critique subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill on the change since the start point, and not to ask the user. If the skill is not installed, say so in the report: do not write your own critique. Wait for it before step 4: the fixes change the code that it reads.
 - If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Wait for the review and any critique, then report all results.
 
 ## 4. Fix
