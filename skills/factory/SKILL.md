@@ -14,7 +14,7 @@ Ask only the questions of step 1, then run to the end with no user stops: the us
   - No mode word: a spec (`SPEC.md`, a file, a paste, or a GitHub issue) is build mode. A PR, a branch, or the current change is check mode.
   - No mode word and no input: build mode if `SPEC.md` exists at the repo root, else check mode on the current change. Unclear: ask.
 - Check mode always verifies in practice, reviews, and fixes. `factory review` is not a request for only a code review: do not skip the verify or the fixes, and do not ask which parts to run. Skip a part only if the user says so in plain words, for example "do not fix".
-- Critique is off by default. Turn it on only if the user asks for it in the request, for example `/factory checks + critique`. `critique` is then an extra, not the input or a mode. Never offer it or ask about it.
+- Critique is off by default, and only for check mode. Turn it on only if the user asks for it in the request, for example `/factory checks + critique`. `critique` is then an extra, not the input or a mode. Never offer it or ask about it. If the user asks for it in build mode, build without it, and say in the report that `critique` on the spec before a build is the better time.
 - Check mode: on the default branch with no changes, say "no changes" and stop. If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Do not ask about checks, target, or review level: step 3 picks them, unless the user named them.
 - Ask the questions below that apply in one message, with your question tool if you have one, and wait. If none applies, continue. Make each question stand alone: the user may see only the question dialog.
@@ -34,10 +34,10 @@ Ask only the questions of step 1, then run to the end with no user stops: the us
   - Build mode: from the builder difficulty (simple → `low`, moderate → `medium`, hard → `high`).
   - Check mode: from diff size and risk (small or familiar → `low`, usual logic → `medium`, subtle logic, security, data, or concurrency → `high`).
 - Verify in the background: start a fresh verify subagent (standard `sonnet` / `terra`, high effort). In build mode, give it the spec as a source of claims, but not the build report: the build story can bias the verify.
-- Tell the verify subagent: run `verify-in-practice` on the change since the start point, with the checks it recommends and the cheapest local target, unless the user named others. The user approves the start of that target. It can add automatable local checks that the diff needs, listed apart. It never asks the user: a check that needs the user (physical device, OAuth, manual settings) is not proven. It never writes to shared systems: dry-run only. If it ends with a question and no verdict, its checks go to **Not proven**. Do not retry.
+- Tell the verify subagent: run `verify-in-practice` on the change since the start point, with all checks in its ranked plan that do not need the user, on the cheapest local target, unless the user named others. Reason: it recommends only new-behavior checks, and the user is not there to add a check of the old path. The user approves the start of that target. It can add automatable local checks that the diff needs, listed apart. It never asks the user: a check that needs the user (physical device, OAuth, manual settings) is not proven. It never writes to shared systems: dry-run only. If it ends with a question and no verdict, its checks go to **Not proven**. Do not retry.
 - At the same time, run `code-review` in the main session on the PR if the local `HEAD` is the PR head and the tree is clean, else on the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. Reason for the main session: `code-review` starts its own subagents, and some agents do not let a subagent start subagents.
 - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
-- Only if critique is on: at the same time, start a fresh critique subagent (strong `opus` / `sol`, high effort). It runs `critique` on the change since the start point, does not ask the user, and returns the report. In build mode, give it the spec, but not the build report. Reason for the subagent: this session can be the author of the change. Wait for the critique before step 4, because the fixes change the code that it reads.
+- Only if critique is on: at the same time, start a fresh critique subagent (strong `opus` / `sol`, high effort). It runs `critique` on the change since the start point, does not ask the user, and returns the report. Reason for the subagent: this session can be the author of the change. Wait for the critique before step 4, because the fixes change the code that it reads.
 - If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Report the verify result and the review findings.
 
 ## 4. Fix
@@ -49,11 +49,11 @@ Ask only the questions of step 1, then run to the end with no user stops: the us
 ## 5. Push and report
 
 - **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
-- Mark a draft PR ready for review only if all full checks pass, every verify check passed or its problem is fixed, no NEEDS_DECISION item is open, and the critique verdict, if any, is `keep`. Else leave it a draft and say why. Do not change the state of a PR that is already ready.
+- Mark a draft PR ready for review only if all full checks pass, at least one new-behavior check passed in practice, every verify check that ran passed or its problem is fixed, no NEEDS_DECISION item is open, and the critique verdict, if any, is not `rethink` or `drop`. Else leave it a draft and say why. Do not change the state of a PR that is already ready.
 - Report in your response:
   - **Mode** (in build mode, with the builder difficulty, model, and effort) and **Review** (level and finding count).
   - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
   - **Fixes:** the `fix-issues` verdict table. **Needs decision:** each item with its options and the recommendation.
   - **Critique** (only if it ran): the verdict, its reason, and the main arguments. If it did not finish, say so.
-  - **Not proven:** user-only checks, checks that were not recommended, checks that did not finish, and the note that the final fixes were not verified in practice.
+  - **Not proven:** user-only checks, checks left out of the plan, checks that did not finish, and the note that the final fixes were not verified in practice.
   - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**, **PR** link and state (ready or draft).
