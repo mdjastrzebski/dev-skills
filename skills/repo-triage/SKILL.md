@@ -14,13 +14,15 @@ Help the user maintain the repo step by step: close what can be closed, and focu
 
 ## 1. Collect
 
-1. Choose the scope: which items to look at. The scope does not change what the user is allowed to do.
+1. Choose the scope: which items to look at.
    - `mine`: only items that involve the user. Use it for "my PRs" or "what waits for me".
    - `all`: the whole repo. Use it for "triage the repo" or "overview".
    - If the request does not say, omit `--scope`: the script uses `all` when the user can triage the repo, else `mine`. Name the other scope in the report.
-2. Run `node <skill-dir>/scripts/collect-open-items.mjs [<owner>/<repo>] [--scope <scope>] > <temp-file>`. `--help` gives the fields and the limit. If `truncated` is `true`, find the labels that mean high priority in this repo (`gh label list`), for example `P0`, `regression`, or `security`, and run the script again with a `--label` for each. Else important items can be missing.
-3. On an error, show the message and stop. If GitHub cannot find the repo and `gh auth status` lists another account, ask to use that account. Then set `GH_TOKEN=$(gh auth token --user <login>)` for each `gh` and script command. Do not run `gh auth switch`: it changes the account for other sessions.
-4. Look for a triage policy in the repo: `CONTRIBUTING.md`, label descriptions, and stale-bot settings. Use its rules and time limits.
+2. Run `node <skill-dir>/scripts/collect-open-items.mjs [<owner>/<repo>] [--scope <scope>] > <temp-file>`. `--help` gives the fields and the limit.
+   - If `truncated` is `true`, important items can be missing. Find the labels that mean high priority in this repo (`gh label list`), for example `P0`, `regression`, or `security`, and run the script again with a `--label` for each.
+   - On an error, show the message and stop.
+   - If GitHub cannot find the repo and `gh auth status` lists another account, ask to use that account. Then set `GH_TOKEN=$(gh auth token --user <login>)` for each `gh` and script command. Do not run `gh auth switch`: it changes the account for other sessions.
+3. Look for a triage policy in the repo: `CONTRIBUTING.md`, label descriptions, and stale-bot settings. Use its rules and time limits.
 
 ## 2. Pick what to read
 
@@ -35,7 +37,10 @@ An item with `previous.decision` = `keep` has news. Do not propose to close it a
 
 ## 3. Read and decide
 
-Read each picked item in full: comments, review threads, and the diff of a PR. Screen it again, then give it one [next step](references/next-steps.md) with evidence. If a candidate is not safe to close, leave it open and say so in one line. If a diff is too large to read in full, name what you did not read, and do not recommend `close` or call the PR ready.
+Read each picked item in full: comments, review threads, and the diff of a PR. Screen it again, then give it one [next step](references/next-steps.md) with evidence.
+
+- If a candidate is not safe to close, leave it open and say so in one line.
+- If a diff is too large to read in full, name what you did not read, and do not recommend `close` or call the PR ready.
 
 ## 4. Report
 
@@ -49,4 +54,4 @@ Save each decision of the user with `triage-memory.mjs decide`, also when the us
 
 1. Offer the comments, labels, closes, and locks that the user's permission allows. Show the full text of each comment. Ask which rows to do.
 2. Before each action, read the item again. If a person acted on it after `collectedAt`, skip the action and tell the user.
-3. Do the approved actions with `gh`. Use only labels that the repo has. On an error, stop. Report the actions done, with links, and the actions not done.
+3. Use only labels that the repo has. On an error, stop. Report the actions done, with links, and the actions not done.
