@@ -1,7 +1,5 @@
 # Evaluate a swap
 
-Do the real migration on the branch of the PR, with no separate trial first.
-
 ## Before the migration
 
 Collect all evidence from the old tool while it is still installed. Keep it in a temporary folder outside the repo.
@@ -25,7 +23,11 @@ Remove the test defects before you migrate.
    - **Formatter:** count the changed files, and look for changes that are not only layout.
    - **Linter:** compare the active rules. Compare the saved list of linted files with `oxlint --debug=files`, and give each file that is in only one list in the PR. Put one defect for each important rule and each custom rule in the code, and confirm that the new tool detects it. For a custom rule, use the same defect as before. With the preset, also prepare the [linter decisions](#linter-decisions).
    - **Package manager:** compare the resolved versions.
-   - **Test runner:** put the same defects in the code, one for each kind of test, and confirm that the tests fail. Compare the test names and the skipped tests, because equal counts do not prove equal coverage. Compare the coverage numbers with the limits in CI, because tools count in different ways. Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
+   - **Test runner:**
+     - Put the same defects in the code, one for each kind of test, and confirm that the tests fail.
+     - Compare the test names and the skipped tests, because equal counts do not prove equal coverage.
+     - Compare the coverage numbers with the limits in CI, because tools count in different ways.
+     - Assertions can be stricter, for example `toThrow` with a promise: find the cause before you change a test.
    - **Bundler of a published package:** do the [package check](#package-check) on the new build.
    - **Unused package:** the checks pass without it. A shared config can need a package that looks unused.
 3. Record each lost rule, plugin, or option with its effect in this repo.
@@ -46,7 +48,7 @@ If the user already gave an answer, build that choice and do not ask. An open li
 
 ## Package check
 
-Build, type check, and tests can all pass with a broken package, because tests often import from `src/`. Do this check on the old build before the migration, and on the new build after it. Use a temporary folder outside the repo for the packed files:
+Build, type check, and tests can all pass with a broken package, because tests often import from `src/`. Use a temporary folder outside the repo for the packed files:
 
 1. Pack the package. Check that each path in `main`, `module`, `types`, `exports`, and `bin` is in the packed file.
 2. Install the packed file in an empty folder. Load each entry point in each format that the package gives (ESM, CJS), run each `bin`, and compare the exported names.

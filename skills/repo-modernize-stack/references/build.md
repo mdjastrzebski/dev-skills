@@ -29,8 +29,16 @@ In both local modes, put the content of the PR body in the report.
 5. For a formatter swap, keep the current style settings, so that the diff is small. Commit the config and the reformatted files separately. For a linter swap, commit the config, the automatic fixes, and the baseline separately.
 6. [Evaluate](evaluate.md#after-the-migration) the swap. Its checks are the CI checks of the repo, run locally. A failure that the base branch also has is "already there". Do not delete tests, update snapshots blindly, or add ignores to get a pass. A lint baseline that the user approved in the plan is permitted.
 7. Commit.
-8. **Practice check:** decide by the effect of the change, not by the type of tool. Run the `verify-in-practice` skill if the diff changes shipped code in more than layout, the build output, or the resolved versions of runtime dependencies. Automatic lint fixes can do this too. Otherwise the evaluation is sufficient: say so in the PR. Tell the skill that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question. If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
-9. Push, and open a draft PR. In the body, give the reason for the swap, the evaluation results, the answers to the open questions of the plan, the accepted and the new losses, the [linter decisions](evaluate.md#linter-decisions) with their counts, your recommendation to merge or close, the check results, what is not proven, and the PR below it, if there is one.
+8. **Practice check:** decide by the effect of the change, not by the type of tool. Run the `verify-in-practice` skill if the diff changes shipped code in more than layout, the build output, or the resolved versions of runtime dependencies. Automatic lint fixes can do this too.
+   - Tell the skill that old behavior must stay the same, and to run its recommended checks and its old-path checks without a question.
+   - If the verdict is negative, fix the cause or [block the PR](#blocked-prs).
+   - If the diff does not need the skill, the evaluation is sufficient: say so in the PR.
+9. Push, and open a draft PR. In the body, give:
+   - the reason for the swap, and your recommendation to merge or close
+   - the evaluation and check results, and the answers to the open questions of the plan
+   - the accepted and the new losses
+   - the [linter decisions](evaluate.md#linter-decisions) with their counts
+   - what is not proven, and the PR below it, if there is one
 10. Wait for CI and read it before you start the next PR. Fix failures that the change causes in new commits. If there is no cheap fix, [block the PR](#blocked-prs). Some workflows do not run for a PR that builds on another PR: then say that CI is not proven.
 
 After the last PR, switch back to the branch that the user had.

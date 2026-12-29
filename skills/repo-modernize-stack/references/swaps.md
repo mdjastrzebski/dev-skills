@@ -12,7 +12,7 @@ Compare the result with the runtime and versions that run the tests in CI. Look 
 
 ## Swap list
 
-These tools change monthly. Before you propose a swap, read its current guide for gaps, and check the maturity of each feature that the repo would depend on. The notes below give only what is easy to miss.
+These tools change monthly. Before you propose a swap, read its current guide for gaps, and check the maturity of each feature that the repo would depend on.
 
 Do not replace a tool that is already a modern choice, for example Biome, unless it causes a problem in this repo.
 
@@ -34,15 +34,23 @@ Recommend to keep the current tool if a "do not use when" rule applies, or the c
 
 ### Decisions
 
-Users modernize step by step, over many runs. They make one decision for each priority swap:
+The user makes one decision for each priority swap:
 
 - **Adopt:** migrate now in a draft PR. The user makes the final decision with the merge.
 - **Defer:** not now. Record nothing, so the next run asks again.
 - **Keep:** keep the current tool until the reason changes. Record the decision, so later runs do not ask again.
 
-Record a keep decision in one line where the repo has its tool decisions, or else in its contributor or agent docs, not in a separate state file. Give the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does." If the user gives no reason, use the reason from the plan, and show the line before you write it.
+To record a keep decision:
 
-In a later run, check only if the reason is still true. If it is, give the swap one line under **Not now**. If it changed, say so, and handle the swap as a normal priority swap. A decision without a reason stays until the user asks for the swap.
+- Write one line where the repo has its tool decisions, or else in its contributor or agent docs, not in a separate state file.
+- Give the tool, the reason, and what would change the decision, for example: "Keep ESLint, not Oxlint: `<plugin>` does not run in Oxlint. Reconsider when it does."
+- If the user gives no reason, use the reason from the plan, and show the line before you write it.
+
+In a later run, check only if the reason is still true:
+
+- Still true: give the swap one line under **Not now**.
+- Changed: say so, and handle the swap as a normal priority swap.
+- No reason recorded: the decision stays until the user asks for the swap.
 
 ### `eslint` → `oxlint`
 
@@ -54,8 +62,7 @@ In a later run, check only if the reason is still true. If it is, give the swap 
 - The migration tool does not add local plugins of the repo. Add them to [`jsPlugins`](https://oxc.rs/docs/guide/usage/linter/js-plugins.md), and check the maturity of that feature. JS plugins get no type information, and some keep `eslint` installed.
 - For a custom rule, also test each form of its disable comment.
 - [Type-aware rules](https://oxc.rs/docs/guide/usage/linter/type-aware.md) need a separate backend package. The preset names the one that it uses.
-- Check custom plugins, React Native plugins, and shared configs one by one.
-- ESLint can stay for the gap. Show the cost: two linters.
+- Check custom plugins, React Native plugins, and shared configs one by one. ESLint can stay for the gap.
 
 #### `@callstack/oxlint-preset`
 
@@ -64,9 +71,16 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
 - **Do not use when:** the repo has a recorded decision for another shared config, or its Node or Oxlint version cannot meet the requirements of the preset.
 - **Choose by what the code renders:** use `react`, `react-native`, or `nitro-ui` for each package that uses React, also a library with only hooks, because `node` has no React hook rules. If the HTML rules of `react` give false reports, turn those rules off. In a monorepo, decide for each package.
 - **Rules that the repo loses:** compare the active rules of ESLint and the preset. Keep project-specific rules, such as `no-restricted-imports`. Show each other lost rule that has an effect as a loss: in the plan if the configs show it, or else in the PR.
-- **New reports:** the preset is stricter than most ESLint configs. Before the automatic fixes, compare the rules with the [runtime of the users](#runtime-of-the-users): `prefer-object-has-own` and `unicorn/prefer-string-replace-all` add `Object.hasOwn` and `replaceAll`, which can fail in an older runtime although CI passes. Turn off each rule that needs a newer runtime, and name it in the PR. Then run `oxlint --fix` and the checks, look for new runtime APIs in the diff, and count the reports that remain. If there are only a few, repair them in the PR. If there are many, the user [decides in the PR](evaluate.md#linter-decisions) between:
-  - **Preset with a baseline:** `oxlint --suppress-all` records the reports, and lint then fails when a file gets more reports of a rule. Lint also fails after a repair, until `oxlint --prune-suppressions` updates the baseline. Show that command as work for contributors in the plan and in the PR, and add it to the contributor docs in the PR. The team accepts the work to repair the old reports later. The command is not documented as stable, so say so in the PR. The baseline cannot hold type errors or unused disable comments, so repair them. Exclude `oxlint-suppressions.json` from the formatter.
-  - **Migrated rules:** no baseline and no later repairs, but also no stricter checks. Offer this option only if its own [evaluation](evaluate.md#linter-decisions) passes.
+- **New reports:** the preset is stricter than most ESLint configs.
+  1. Before the automatic fixes, compare the rules with the [runtime of the users](#runtime-of-the-users). For example, `prefer-object-has-own` and `unicorn/prefer-string-replace-all` add `Object.hasOwn` and `replaceAll`, which can fail in an older runtime although CI passes. Turn off each rule that needs a newer runtime, and name it in the PR.
+  2. Run `oxlint --fix` and the checks, look for new runtime APIs in the diff, and count the reports that remain.
+  3. If there are only a few, repair them in the PR. If there are many, the user [decides in the PR](evaluate.md#linter-decisions) between the two options below.
+- **Option: preset with a baseline.** `oxlint --suppress-all` records the reports, and lint then fails when a file gets more reports of a rule. The team accepts the work to repair the old reports later.
+  - Lint also fails after a repair, until `oxlint --prune-suppressions` updates the baseline. Show that command as work for contributors in the plan and in the PR, and add it to the contributor docs in the PR.
+  - The command is not documented as stable, so say so in the PR.
+  - The baseline cannot hold type errors or unused disable comments, so repair them.
+  - Exclude `oxlint-suppressions.json` from the formatter.
+- **Option: migrated rules.** No baseline and no later repairs, but also no stricter checks. Offer this option only if its own [evaluation](evaluate.md#linter-decisions) passes.
 - **Comment rule:** `no-excuses/no-comments` reports most comments, and some maintainers do not want it. Recommend it, because agents use comments to excuse unclear code, and ask in the PR. If the user does not want it, set it to `off`.
 - With npm, `eslint` stays in the tree as a peer dependency of plugins in the preset. The preset does not run it.
 
@@ -113,7 +127,7 @@ Strict presets for code that agents write: `node`, `react`, `react-native`, and 
   - install scripts of a published package, such as `postinstall`, unless its `engines` starts at Node 22.3 or later. They run on the Node version of the user.
 - **Check:** [`node --run`](https://nodejs.org/api/cli.html#--run) does not run `pre*` and `post*` scripts, does not set `npm_*` variables, ignores shell settings such as `script-shell`, has no workspace filters, and needs `--` before arguments. Search the scripts, configs, and CI files for each one.
 - It runs one script, so it does not replace `npm-run-all` or `concurrently`.
-- If speed is the reason, give the swap its own PR, and measure the gain there. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
+- If speed is the reason, give the swap its own PR. Otherwise put it in the package manager PR, or in the cleanup PR if there is none. The package manager still runs lifecycle scripts such as `prepare`.
 
 ## `isolatedDeclarations`
 
@@ -136,4 +150,4 @@ A script match is a candidate. A match that is also in the swap list, such as `t
 ## Unused and abandoned packages
 
 - **Unused:** run `knip` without adding it to the repo (for example `npx knip`). If the repo has no `node_modules`, search the code instead, because the plan permits no install. `knip` gives false results without configuration, so search the configs, scripts, and CI files for each one. The cleanup PR gives the proof.
-- **Abandoned:** a package is a candidate if it is deprecated, or has no release for years and a sign of trouble, for example an archived repo or a break with the current stack. Age alone is not a reason, because a small package can be finished.
+- **Abandoned:** a package is a candidate if it is deprecated, or has no release for years and a sign of trouble, for example an archived repo or a break with the current stack. Age alone is not a reason.
