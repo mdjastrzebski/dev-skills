@@ -4,7 +4,8 @@ Use this brief in steps 3 and 4. Start one fresh subagent: standard (`sonnet` / 
 
 - **Checks**, step 3: "all checks in your ranked plan, not only the recommended ones", or the checks that the user named.
 - **Checks**, step 4: the full line of each check to repeat, not its number. The subagent makes its own plan, with other numbers.
-- **Target:** "the cheapest local one that can run the checks", or the target that the user named.
+- **Target**, step 3: "the cheapest local one that can run the checks", or the target that the user named. Ask for the target of each check in the report.
+- **Target**, step 4: the target from the first run of each check. A pass on a different target does not replace a failure. If a check cannot run on its first target, it did not finish.
 
 ```text
 Run `verify-in-practice` on the change since [start point]. Repo root: [repo root]. Claims: [spec path or text, or "the PR or commit messages"].

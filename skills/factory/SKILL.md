@@ -6,7 +6,7 @@ description: Use when the user wants a change taken to a clean branch while they
 # Factory
 
 - **Questions:** ask only in step 1, then run to the end: the user is away. Tell each skill this, so that it records its choices in its report and does not ask. If a skill or subagent still asks, do not guess: stop and report the question.
-- **State:** use other skills only by name, input, and output, and do not pass a report from one skill to the next. Between steps, keep only the mode, spec path, start point, PR, builder difficulty, critique on or off, and any checks, target, or review level that the user named.
+- **State:** use other skills only by name, input, and output, and do not pass a full report from one skill to the next: it can bias the next one. Between steps, keep the run settings (mode, spec path, start point, PR, builder difficulty, model, and effort, critique on or off, and any checks, target, or review level that the user named) and the results that steps 4 and 5 use. For each verify check, keep its full line, target, and last result.
 - **Narration:** start each step with its **Say** line. When a skill or subagent finishes, say `<what finished>. Next: <next>`.
 - **Limits:** if a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Keep the stop conditions of each step. Never report a failed check as passed. Write to shared systems (GitHub, issue trackers, shared data) only for the branch from step 1, the draft PR, and the push and ready mark of step 5.
 
@@ -44,7 +44,7 @@ description: Use when the user wants a change taken to a clean branch while they
 
 - **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there**, **Not proven**, and the critique: they go to the report. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table, because the user is away. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
-- Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. New results replace the old ones. Do not start a second fix round: report what fails now.
+- Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Do not start a second fix round: report what fails now.
 
 ## 5. Push and report
 
