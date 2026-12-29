@@ -17,19 +17,17 @@ Read enough of the codebase to know where the change would live and which patter
 - Go from fundamentals to details: goal and problem, assumptions, scope, behavior, interfaces, edge cases.
 - Give 2–4 options and mark one as recommended, with a reason.
 - Push back when an answer conflicts with an earlier answer or with the code.
-- Challenge each requested element that the goal does not need: ask what problem the element solves, or recommend to drop it. Say if the code or the platform already gives the element.
-- Put each dropped element in "out" scope with its reason.
+- Challenge each requested element that the goal does not need: ask what problem the element solves, or recommend to drop it. Say if the code or the platform already gives the element. Put each dropped element in "out" scope with its reason.
 - Decide the smaller details yourself and record them as assumptions.
-- Stop when no remaining answer would change the design, or when the user says "you decide".
-- If you reach 25 questions, record the open items as assumptions and go to approval.
+- Stop when no remaining answer would change the design, or when the user says "you decide". If you reach 25 questions, record the open items as assumptions and go to approval.
 
 ## 3. Get approval
 
-Show a condensed view of the spec: goal, scope, key decisions, assumptions, and acceptance criteria. Wait for approval. If the user asks for changes, change the summary and show it again.
+Show a condensed view of the spec: goal, scope, key decisions, assumptions, and acceptance criteria. Wait for approval. After each change that the user asks for, show it again.
 
 ## 4. Write SPEC.md
 
-Write `SPEC.md` at the working tree root for an agent that did not see this conversation. Describe what and why, not a code-level plan:
+Write `SPEC.md` at the working tree root for an agent that did not see this conversation. Ask before you overwrite an existing `SPEC.md`. Describe what and why, not a code-level plan:
 
 - goal and problem
 - scope: in and out
@@ -39,10 +37,8 @@ Write `SPEC.md` at the working tree root for an agent that did not see this conv
 - acceptance criteria as testable checks
 - relevant files and patterns from step 1
 
-Ask before you overwrite an existing `SPEC.md`. Then keep `SPEC.md` out of git:
+Then keep `SPEC.md` out of git. The script adds it to the local git exclude file, and does nothing outside git:
 
 ```sh
 node <skill-base-dir>/scripts/exclude-spec.mjs
 ```
-
-The script adds `/SPEC.md` to `$(git rev-parse --git-common-dir)/info/exclude` once, and skips outside git.
