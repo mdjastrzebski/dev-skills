@@ -11,9 +11,10 @@ A fix in a public repo can show attackers a flaw that users still have. For each
 
 **Draft PR** is the default:
 
-1. Push and open a draft PR with the alert IDs, the change, the check results, and what is not proven.
-2. Wait for CI. Fix failures that the change causes in new commits.
-3. If there is no cheap fix, mark the PR as blocked in its title, and say why.
+1. Check that `git remote get-url --push --all <remote>` gives only the target repo. If not, or if you have no push access, block the row. Do not push to another remote or a fork.
+2. Push to that remote by name. Open a draft PR with `gh pr create --draft -R <owner>/<repo> --base <default-branch> --head <branch>`. In the body, give the alert IDs, the change, the check results, and what is not proven.
+3. Wait for CI. Fix failures that the change causes in new commits.
+4. If there is no cheap fix, mark the PR as blocked in its title, and say why.
 
 **Local** is for a private fix, or when the user or the repo does not permit a push:
 
@@ -24,7 +25,7 @@ A fix in a public repo can show attackers a flaw that users still have. For each
 ## Code and dependency fixes
 
 1. If there is no checkout, clone the repo into a temporary folder. If the checkout has changes, use a separate worktree.
-2. Create one branch for each row from the remote default branch. Rows that change the same lockfile can share a branch only if they have the same delivery, because a push publishes all commits of the branch.
+2. Create one branch for each row from the current default branch of the target repo. Rows that change the same lockfile can share a branch only if they have the same delivery, because a push publishes all commits of the branch.
 3. Make the smallest change that fixes the alerts:
    - **Dependency:** take the lowest version that fixes all alerts of the row. If the version is younger than the minimum release age of the repo, ask. If it is a major version with a large migration, block the row.
    - **Code:** do not hide the alert with a disable comment or a changed scan config. If the repo has tests for that code, add one that fails without the fix.

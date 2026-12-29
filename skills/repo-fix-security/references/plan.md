@@ -10,7 +10,7 @@
 | 1 | critical | S | you, then draft PR | <change, at most 12 words> | S1 |
 
 **Side effects and your steps**
-- #<row>: <what can break, cost money, or become public, or the steps for the user>
+- #<row>: <what can break, cost money, or become public, the steps for the user, or "needs #<row>">
 
 **Severity changes**
 - D12: high → low: <reason, at most 12 words> (`file:line`)

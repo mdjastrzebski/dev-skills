@@ -22,7 +22,7 @@ description: Use when the user wants to review or fix the GitHub security of a r
    - `disabled`: the feature is off, or the repo is not eligible for it.
    - `blocked`: a proxy refused the request. Do not retry.
    - For `blocked` or "not accessible by integration", give the command for a local run with a `gh` login that has access.
-3. Use the current folder as the checkout only if `git remote -v` shows the target repo. Else use the alert data only, and label each rating `data only`.
+3. Use the current folder as the checkout only if a remote in `git remote -v` is the target repo. Else use the alert data only, and label each rating `data only`. Record the name of the remote, because it is not always `origin`.
 
 ## 2. Assess
 
@@ -43,7 +43,7 @@ Ask once which rows to do, together with the [disclosure](references/fixes.md#di
 
 ## 5. Fix
 
-Do the approved rows in plan order with the [fix rules](references/fixes.md). If a row needs another row, do that one first. If a row fails and has no cheap fix, block it, and continue with the rows that do not need it.
+Do only the approved rows, in plan order, with the [fix rules](references/fixes.md). If a row needs another row, do that one first if it is approved. Else block the row. If a row fails and has no cheap fix, block it, and continue with the rows that do not need it.
 
 ## 6. Report
 
