@@ -26,11 +26,11 @@ Start from the GitHub severity. Change it only for a reason in this file, and re
 
 ## Settings findings (`G` IDs)
 
-The ratings below are defaults. Adjust them when the use, exposure, or team size of the repo changes the impact, and give the reason. If the context is unknown, state the assumption.
+The ratings below are defaults. Adjust them when the use, exposure, or team size of the repo changes the impact, and give the reason. If you do not know the context, state the assumption.
 
 Report a feature as off only when GitHub gives an explicit off state and the plan of the repo includes the feature. Else record a gap in Coverage. An empty alert list does not show that a feature is on or off. See [GitHub feature availability](https://docs.github.com/en/code-security/getting-started/github-security-features).
 
-- Evaluate `branchProtection` (classic) and `branchRules` (rulesets) together. A control in one source is sufficient. Report a control as missing only when both sources are complete and do not have it. Else record a gap.
+- A branch control in `branchProtection` (classic) or `branchRules` (rulesets) is sufficient. Report it as missing only when both sources are complete and do not have it. Else record a gap.
 - For approvals, use the highest minimum from `requiredReviews` and the `pull_request` rules. Account for rules that apply only to specific paths or the last push. A `non_fast_forward` rule blocks force pushes.
 - Secret scanning or push protection off on a public repo: `high`. On a private repo: `medium`.
 - Dependabot alerts off: `high`. Dependabot security updates off: `medium`.
