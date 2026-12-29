@@ -10,4 +10,4 @@ Run from the session's working directory and show the output unchanged:
 node <skill-base-dir>/scripts/summary.mjs [session-id | path/to/session.jsonl]
 ```
 
-With no argument, the script selects the most recent session for the current directory. Pass a session ID or file path to select a specific session. Codex costs use standard API token prices as an estimate, not actual charges. Task names come from agent paths.
+With no argument, the script selects the most recent session for the current directory. Codex costs use standard API token prices as an estimate, not actual charges.
