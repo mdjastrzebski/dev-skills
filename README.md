@@ -84,7 +84,7 @@ node scripts/link-skills.mjs
 4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
 
-To run steps 2 to 5 while you are away, use `factory`. It picks the checks and the review level, unless you name them, and asks any other questions at the start. To run only steps 3 to 5 on a finished change, use `/factory check`, with a branch or PR if it is not the current change.
+To run steps 2 to 5 while you are away, use `factory`. It picks the checks and the review level, unless you name them, and asks any other questions at the start. To run only steps 3 to 5 on a finished change, use `/factory check`, with a branch or PR if it is not the current change. To also judge the approach, add `+ critique`.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
