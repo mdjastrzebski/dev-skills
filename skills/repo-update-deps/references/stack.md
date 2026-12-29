@@ -15,20 +15,17 @@
 - what is not proven
 - the PR that must merge first, if the PR builds on another PR
 
-Leave out items with nothing to say. Write the body when you open the PR. Add the practice evidence and the CI result when you have them.
+Leave out empty items. Add the practice evidence and the CI result when you have them.
 
 ## CI
 
 - Before approval, check workflow events, base branch and path filters, and draft conditions for every planned PR. Identify required checks that will not run.
 - For default-branch-only CI, keep independent stacks on the default branch when approved. For upper PRs, run local equivalents and list checks to repeat after the maintainer retargets the PR. If repo rules require green remote checks before stacking, wait for the prerequisite to merge and the maintainer to confirm the new base.
-- Wait until the CI checks of the draft PR finish, then read each result.
-- A failure that the change causes: fix it in a new commit on the same branch, run the checks that can see the failure, push, and read CI again.
-- A failure that the base branch also has: report it as already there.
 - No CI run on the PR (for example, workflows that run only for PRs to the default branch): record CI as not proven. Investigate unexpected missing runs. Pause dependent work if a required gate is unmet.
 
 ## Restack after a merge
 
-A squash or rebase merge rewrites the commits of the lower PR. The PR above it still has the old commits, so it can show merged changes again or have conflicts. A merge commit needs no restack. If you do not know how the repo merges, give the commands.
+A squash or rebase merge rewrites the commits of the lower PR, so the PRs above it must move. A merge commit needs no restack. If you do not know how the repo merges, give the commands.
 
 Give the maintainer these commands once, in the report, with the real branch names. The maintainer runs them after each merge:
 

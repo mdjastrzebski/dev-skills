@@ -5,11 +5,13 @@
 - The target is the **newest stable** version. Usually the registry tags it as `latest`. When the script gives `latestIsPrerelease` for a package, pick the newest stable version from `npm view <name> versions time --json`.
 - Never move a dep down. Move a dep on a prerelease only to a newer version. The script marks a dep above `latest` as `ahead`: leave it.
 - **Current version.** The script compares the lowest version of each declared range, not the installed version. For a `||` range, it takes the lower bound of the highest alternative. Check the lockfile when the difference matters for the plan.
-- **Minimum release age.** Obey the settings in `releaseAge` and their exceptions. If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates). `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version, with no question. Propose an exception only in the plan.
+- **Minimum release age.** Obey the settings in `releaseAge` and their exceptions.
+  - If `latest` is too young, take the newest stable version that is old enough (`npm view <name> time --json` gives the dates).
+  - `releaseAge` shows only repo files: a package manager can also have a default or a user setting. If an install refuses a version because of its age, take an older version, with no question.
+  - Propose an exception only in the plan.
 - **Capped deps** do not move past their cap.
 - Keep coupled packages together. Find constraints in target peer ranges, workspace links, overrides and framework compatibility tables. Choose the newest mutually supported set, even when individual latest versions differ.
-- **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them.
-- **Regular deps** are all other deps.
+- **Structural deps** are the deps that the project is built on, for example `react-native` for a React Native library. The policy file lists them. With no policy file, propose them. All other deps are **regular deps**.
 - Apply the [published package rules](#published-packages) to every public workspace.
 - **`resolutions` and `overrides`** silently hold back versions. Update each one, or propose to remove it when it is no longer necessary.
 - Keep the range style of the repo (`^`, `~`, exact). Update lockfiles with the package manager that owns them, not by hand. A manifest with no lockfile gets only new ranges.
@@ -65,7 +67,7 @@ A **stack** is a chain of PRs that build on each other. Two migrations that star
 
 ## Maintenance PR
 
-Combine the updates that [belong in maintenance](#separate-pr-or-maintenance-pr). Include docs and examples when they need at most small mechanical fixes. Skip an empty PR.
+Combine the updates that [belong in maintenance](#separate-pr-or-maintenance-pr). Include docs and examples when they need at most small mechanical fixes.
 
 1. Apply one coupled group at a time. Install and run focused checks before adding another group.
 2. Fix small mechanical issues in place. If a group needs substantial work, remove only that group's edits, regenerate the lockfile with its owner and recheck the remaining changes.
@@ -85,7 +87,7 @@ The engine, theme, and plugins are one coupled group. Move the engine only to a 
 
 ## Structural groups
 
-Review release notes and migration guides for each structural or coupled group. List changes that affect this repo. Apply required migrations and check the whole group together.
+Review release notes and migration guides for each structural or coupled group. Check the whole group together.
 
 ## Example apps
 
