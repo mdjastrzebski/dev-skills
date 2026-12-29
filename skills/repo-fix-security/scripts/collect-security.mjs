@@ -12,6 +12,7 @@ private vulnerability reporting, default branch protection and rules,
 and the default GITHUB_TOKEN permissions of workflows.
 
 Each source has a status: ok, disabled, not_found, no_access, blocked, or error.
+Reads at most 1000 items of each list. truncated: true means that more exist.
 blocked: a network proxy (for example, in a cloud agent session) refused the request.`;
 
 const GH_TIMEOUT_MS = 60_000;
@@ -250,10 +251,10 @@ function collectAlerts(endpoint, toAlert) {
 
 function fetchPages(endpoint) {
   const items = [];
-  const separator = endpoint.includes('?') ? '&' : '?';
-  let truncated = false;
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const result = fetchJson(`${endpoint}${separator}per_page=${PAGE_SIZE}&page=${page}`);
+  const [path, query = ''] = endpoint.split('?');
+  let nextQuery = query ? `${query}&per_page=${PAGE_SIZE}` : `per_page=${PAGE_SIZE}`;
+  for (let page = 1; page <= MAX_PAGES && nextQuery; page++) {
+    const result = fetchPage(`${path}?${nextQuery}`);
     if (result.status !== 'ok') {
       return { status: result.status, message: result.message };
     }
@@ -261,14 +262,33 @@ function fetchPages(endpoint) {
       return { status: 'error', message: `Expected a list from ${endpoint}` };
     }
     items.push(...result.data);
-    if (result.data.length < PAGE_SIZE) {
-      break;
-    }
-    if (page === MAX_PAGES) {
-      truncated = true;
-    }
+    nextQuery = result.nextQuery;
   }
-  return { status: 'ok', truncated, items };
+  return { status: 'ok', truncated: nextQuery !== null, items };
+}
+
+function fetchPage(endpoint) {
+  const result = callApi(endpoint, ['--include']);
+  if (result.status !== 'ok') {
+    return result;
+  }
+  const separator = /\r?\n\r?\n/.exec(result.stdout);
+  if (!separator) {
+    return { status: 'error', message: `gh api ${endpoint} did not print response headers` };
+  }
+  const headers = result.stdout.slice(0, separator.index);
+  const body = result.stdout.slice(separator.index + separator[0].length);
+  const parsed = parseBody(endpoint, body);
+  if (parsed.status !== 'ok') {
+    return parsed;
+  }
+  return { ...parsed, nextQuery: findNextQuery(headers) };
+}
+
+function findNextQuery(headers) {
+  const linkHeader = /^link:(.*)$/im.exec(headers)?.[1] ?? '';
+  const nextUrl = /<([^>]+)>;\s*rel="next"/.exec(linkHeader)?.[1];
+  return nextUrl ? new URL(nextUrl).search.slice(1) : null;
 }
 
 function countBySeverity(items) {
@@ -310,15 +330,20 @@ function fetchJson(endpoint) {
   if (result.status !== 'ok') {
     return result;
   }
+  return parseBody(endpoint, result.stdout);
+}
+
+function parseBody(endpoint, body) {
   try {
-    return { status: 'ok', data: JSON.parse(result.stdout) };
+    return { status: 'ok', data: JSON.parse(body) };
   } catch {
     return { status: 'error', message: `gh api ${endpoint} did not print valid JSON` };
   }
 }
 
-function callApi(endpoint) {
-  const result = runGh(['api', '-H', 'Accept: application/vnd.github+json', endpoint]);
+function callApi(endpoint, options = []) {
+  const accept = ['-H', 'Accept: application/vnd.github+json'];
+  const result = runGh(['api', ...options, ...accept, endpoint]);
   if (result.status === 0) {
     return { status: 'ok', stdout: result.stdout };
   }
