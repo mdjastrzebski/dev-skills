@@ -47,6 +47,7 @@ node scripts/link-skills.mjs
 
 | Skill                                                   | Status   | What it does                                                                                   |
 | ------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| [agent-drift](skills/agent-drift)                       | 🧪 Beta  | Checks a session, instructions, or a change for overcaution that gets in the user's way.       |
 | [summarize-changes](skills/summarize-changes)           | ✅ Ready | Explains a change and the decisions behind it, for a quick review.                             |
 | [verify-in-practice](skills/verify-in-practice)         | ✅ Ready | Proves that a change does what it claims, by running it.                                       |
 | [verify-review-findings](skills/verify-review-findings) | ✅ Ready | Checks which review findings are real, with no code changes, for example on someone else's PR. |
@@ -84,7 +85,7 @@ node scripts/link-skills.mjs
 4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
 
-To run steps 2 to 5 while you are away, use `factory`. It picks the checks and the review level, unless you name them, and asks any other questions at the start. To run only steps 3 to 5 on a finished change, use `/factory check`, with a branch or PR if it is not the current change. To also judge the approach, add `+ critique`.
+To run steps 2 to 5 while you are away, use `factory`. It picks the checks and the review level, unless you name them, and asks any other questions at the start. To run only steps 3 to 5 on a finished change, use `/factory check`, with a branch or PR if it is not the current change. In both modes, `factory` runs `agent-drift` before its code review and reports findings without applying them. To also judge the approach in check mode, add `+ critique`.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
