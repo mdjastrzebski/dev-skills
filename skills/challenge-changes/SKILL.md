@@ -23,7 +23,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 ## 2. Summarize, critique, and check for drift
 
 - **Say** `Summarizing, critiquing, and checking for agent drift`. Use the change since the start point for all three.
-- **Critique:** start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill, and not to ask the user. Give it the user's request word for word and the spec, if any. No subagent support: run `critique` in this session, and note the lost isolation in the report.
+- **Critique:** start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill, and not to ask the user. Give it the user's request word for word, the spec if any, and the user's decisions, without your reasons. Reason: it must not reject a choice that the user already made. No subagent support: run `critique` in this session, and note the lost isolation in the report.
 - **Summary:** at the same time, run `summarize-changes` in this session. Show the summary immediately, then the critique when it ends.
 - **Drift:** after the critique is shown, run `agent-drift` in this session, and show its report. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
 
