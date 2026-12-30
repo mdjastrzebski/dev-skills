@@ -8,7 +8,7 @@ Use these parts in this order. Leave out a part that does not apply, but name ea
 - **Review:** the level and the finding count.
 - **Fixes:** the `fix-issues` verdict table.
 - **Needs decision:** each item with its options and the recommendation.
-- **Not proven:** user-only checks, checks left out of the plan or not finished, and fixes that no repeated check covers.
+- **Not proven:** user-only checks, checks left out of the plan or not finished, fixes that no repeated check covers, and the commits for `adjust` changes, because `code-review` ran before them.
 - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**.
 - **PR:** link and state (ready or draft), or the local commits.
 
