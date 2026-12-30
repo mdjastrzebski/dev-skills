@@ -55,5 +55,5 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 ## 6. Push and report
 
 - **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
-- Mark a draft PR of the current `gh` user ready only if all full checks pass, at least one new-behavior check passed, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and step 3 did not stop the run. Else say why it stays a draft. Do not change the state of a PR that is already ready.
+- Mark a draft PR of the current `gh` user ready only if all full checks pass, at least one new-behavior check passed, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and no stop from step 3 is open. A stop is closed when the user says to continue. Else say why it stays a draft. Do not change the state of a PR that is already ready.
 - Report in your response, in the [report format](references/report.md).
