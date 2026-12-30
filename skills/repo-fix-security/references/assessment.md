@@ -22,7 +22,7 @@ Start from the GitHub severity. Change it only for a reason in this file, and re
 
 - `validity` `active`: `critical`. `unknown`: `high`. `inactive`: `medium`.
 - Raise to `critical` when `publiclyLeaked` is true or the repo is public, unless `validity` is `inactive`.
-- Fix: the user rotates the secret first. Then remove it from the current code.
+- Fix: the user rotates the secret and revokes the old one first. Then remove it from the current code.
 
 ## Settings findings (`G` IDs)
 
