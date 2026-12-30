@@ -33,7 +33,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - Stop if one of these is true. Reason: more work on a wrong approach or a wrong goal is waste, and the user must decide.
   - The critique says `rethink` or `drop`: report the verdict, its reason, the main arguments, the strongest argument against it, and the better option or workaround.
   - `agent-drift` gives one or more findings: report each finding with its evidence, its effect on the user's goal, and the correction. Do not apply the correction.
-  - The critique has no verdict (`critique` is not installed or did not finish): report why. Do not write your own critique.
+  - The critique has no verdict (`critique` is not installed or did not finish): report why. Do not write your own critique. If the user skipped the critique, do not stop for it.
 - On a stop, do not verify, review, fix, push, or change the PR state. Put what the user must decide first in the report.
 - Else (`keep` or `adjust`, and no drift findings): continue. If `agent-drift` is unavailable or incomplete and gives no findings, record the gap and continue.
 - After a stop, if the user says to continue, go to step 4. Repeat step 2 only if the code changed.
