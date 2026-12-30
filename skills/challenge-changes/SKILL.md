@@ -1,11 +1,11 @@
 ---
 name: challenge-changes
-description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("challenge my changes", "challenge this PR", "run all PR checks", "factory check"). Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach or the agent drifted from the user's goal. Else gives a change that is verified in practice, reviewed, and fixed in commits, and one report. Pushes the fixes to the user's own PR, and can mark it ready. Not for only one of these checks.
+description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("challenge my changes", "challenge this PR", "run all PR checks", "factory check"). Fixes the user's own change, and only reports on the change of another person. Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach or the agent drifted from the user's goal. Else verifies it in practice, reviews it, and gives one report. For the user's own change, also commits fixes, pushes them to the PR, and can mark it ready. Not for only one of these checks.
 ---
 
 # Challenge Changes
 
-Decide if the change is worth it, then prove it, review it, and fix it.
+Decide if the change is worth it, then prove it, review it, and fix it or report the problems.
 
 - **Questions:** ask only in step 1, then run to the end: the user can be away. Tell each skill this, so that it records its choices in its report and does not ask. If a skill or subagent still asks, do not guess: stop and report the question.
 - **State:** use other skills only by name, input, and output. Do not pass a full report from one skill to the next: it can bias the next one. For each verify check, keep its full line, target, and last result for steps 5 and 6.
@@ -18,7 +18,10 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - **Say** `Intake: <target>`. The user or a calling skill can also give a spec, a start point, checks, a verify target, a review level, and answers to the questions below. Use what they give, and do not ask about it again.
 - If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Start point, if not given: fetch, then use the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff. If nothing changed since the start point, say "no changes" and stop.
-- With uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
+- **Mode:** say which one and why. The user's words win ("fix", "only report"). Else:
+  - **fix:** the change is the user's. The PR author is the current `gh` user, or there is no PR and the local `git` user made the commits since the start point, or there are only uncommitted changes.
+  - **only report:** all other cases, also when the author is not clear. Do not edit, commit, push, post to GitHub, or change the PR state.
+- In fix mode, with uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
 
 ## 2. Summarize, critique, and check for drift
 
@@ -45,15 +48,16 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - **Review:** at the same time, run `code-review` in this session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes.
   - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
 
-## 5. Fix
+## 5. Fix, or check the findings
 
-- **Say** `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
+- **Only report mode:** say `Checking <n> findings`. Run `verify-review-findings` on the review findings, show its table, and go to step 6. Reason: no fix step checks the findings. Skip the rest of this step.
+- **Fix mode:** say `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, and tell it "the changes and branch are done". Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
 - Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
 - Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Show the fix table, the checks, and the repeated results. Do not start a second fix round: report what fails now.
 
 ## 6. Push and report
 
-- **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
+- **Say** `Reporting`. In only report mode, go to the last item. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
 - Mark a draft PR of the current `gh` user ready only if all full checks pass, at least one new-behavior check passed, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and no stop from step 3 is open. A stop is closed when the user says to continue. Else say why it stays a draft. Do not change the state of a PR that is already ready.
 - Report in your response, in the [report format](references/report.md).
