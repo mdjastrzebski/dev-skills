@@ -15,7 +15,7 @@ description: Use when the user wants a spec built end to end and taken to a clea
 - **Say** `Intake: <input>`. Pick the input:
   - The user asks to check a finished change (`/factory check`, `checks`, `review`, or `verify`, or a PR or branch as the input): run `challenge-changes` with the rest of the request, and stop here. Its report is the result.
   - A spec file, a paste, or a GitHub issue: use it. No input: use `SPEC.md` at the repo root.
-  - No spec: if there is a current change, run `challenge-changes` on it, and stop here. Else ask for a spec.
+  - No spec: if the user did not ask for a build and there is a current change, run `challenge-changes` on it, and stop here. Else ask for the spec.
 - Ask about the design gaps in the spec, and what `implement-spec` asks about current changes and a new branch. Wait for the answers. Do not ask about the PR, checks, target, or review level: the build always opens a draft, and `challenge-changes` picks the others.
 - If one question dialog is too small, use more: do not drop or merge questions. Each question must stand alone, because the user may see only the dialog.
 
