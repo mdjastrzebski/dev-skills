@@ -27,11 +27,11 @@ Decide if the change is worth it, then prove it, review it, and fix it or report
 - **Say** `Summarizing, critiquing, and checking for agent drift`. Use the change since the start point for all three.
 - **Critique:** start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill, and not to ask the user. Give it the user's request word for word, the spec if any, and the user's decisions, without your reasons. Reason: it must not reject a choice that the user already made. No subagent support: run `critique` in this session, and note the lost isolation in the report.
 - **Summary:** at the same time, run `summarize-changes` in this session. Show the summary immediately, then the critique when it ends.
-- **Drift:** after the critique is shown, run `agent-drift` in this session, and show its report. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
+- **Drift:** after the critique is shown, run `agent-drift` in this session. Show its report as response text before any other tool call, also when it found nothing. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
 
 ## 3. Gate
 
-- **Say** `Critique: <verdict>. Drift: <n findings | none | not checked>. <Continuing | Stopping>`.
+- **Say** `Critique: <verdict>. Drift: <n findings | none | not checked>. <Continuing | Stopping>`. Write this line as response text before any other tool call.
 - Stop if one of these is true. Reason: more work on a wrong approach or a wrong goal is waste, and the user must decide.
   - The critique says `rethink` or `drop`: report the verdict, its reason, the main arguments, the strongest argument against it, and the better option or workaround.
   - `agent-drift` gives one or more findings: report each finding with its evidence, its effect on the user's goal, and the correction. Do not apply the correction.
@@ -43,7 +43,7 @@ Decide if the change is worth it, then prove it, review it, and fix it or report
 
 - **Review level**, if not given, the first that fits: subtle logic, security, data, or concurrency → `high`; usual logic → `medium`; small or familiar → `low`. Use `xhigh` and `max` only if the user named them.
 - **Verify:** say `Verifying (<model>, <effort>) and reviewing (<level>)`. Start a subagent in the background with the [verify brief](references/verify-brief.md). If it returns **doesn't work** and no check could run because the change does not build or start, wait for the review, then skip step 5 and report all results.
-- **Review:** at the same time, run `code-review` in this session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
+- **Review:** at the same time, run `code-review` in this session. If it ends first, say only that it is done, and show its findings after the verify result. Run it in this session because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
 
 ## 5. Fix, or check the findings
 
