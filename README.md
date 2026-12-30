@@ -86,7 +86,7 @@ node scripts/link-skills.mjs
 4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
 
-To run steps 3 to 5 on a finished change, use `challenge-changes`, with a branch or PR if it is not the current change. It first summarizes and critiques the change, and checks for agent drift. If the critique says `rethink` or `drop`, or if `agent-drift` finds drift, `challenge-changes` stops and asks for your decision. Else it verifies, reviews, and fixes the change.
+To run steps 3 to 5 on a finished change, use `challenge-changes`, with a branch or PR if it is not the current change. It first summarizes and critiques the change, and checks for agent drift. If the critique says `rethink` or `drop`, or if `agent-drift` finds drift, `challenge-changes` stops and asks for your decision. Else it verifies, reviews, and fixes the change, pushes the fixes to your PR, and marks a draft ready if all checks pass.
 
 To run steps 2 to 5 while you are away, use `factory`. It builds the spec, then runs `challenge-changes`. Both skills pick the checks and the review level, unless you name them, and ask any other questions at the start.
 
