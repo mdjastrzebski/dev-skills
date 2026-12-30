@@ -15,13 +15,12 @@ Decide if the change is worth it, then prove it, review it, and fix it or report
 
 ## 1. Intake (the only user stop)
 
-- **Say** `Intake: <target>`. The user or a calling skill can also give a spec, a start point, checks, a verify target, a review level, and answers to the questions below. Use what they give, and do not ask about it again.
-- If the target is not checked out, say so and stop. Do not check out or switch branches.
+- **Say** `Intake: <target>`. The user or a calling skill can also give a spec, a start point, checks, a verify target, a review level, and answers to the questions below. Use what they give, and do not ask about it again. If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Start point, if not given: fetch, then use the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff. If nothing changed since the start point, say "no changes" and stop.
-- **Mode:** say which one and why. The user's words win ("fix", "only report"). Else:
+- **Mode:** say which one and why. The user's words win ("fix", "only report", "do not fix"). Else:
   - **fix:** the change is the user's. The PR author is the current `gh` user, or there is no PR and the local `git` user made the commits since the start point, or there are only uncommitted changes.
   - **only report:** all other cases, also when the author is not clear. Do not edit, commit, push, post to GitHub, or change the PR state.
-- In fix mode, with uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
+- In fix mode, with uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "skip the critique".
 
 ## 2. Summarize, critique, and check for drift
 
@@ -38,22 +37,19 @@ Decide if the change is worth it, then prove it, review it, and fix it or report
   - `agent-drift` gives one or more findings: report each finding with its evidence, its effect on the user's goal, and the correction. Do not apply the correction.
   - The critique has no verdict (`critique` is not installed or did not finish): report why. Do not write your own critique. If the user skipped the critique, do not stop for it.
 - On a stop, do not verify, review, fix, push, or change the PR state. Put what the user must decide first in the report.
-- Else (`keep` or `adjust`, and no drift findings): continue. If `agent-drift` is unavailable or incomplete and gives no findings, record the gap and continue.
-- After a stop, if the user says to continue, go to step 4. Repeat step 2 only if the code changed.
+- Else (`keep` or `adjust`, and no drift findings): continue. If `agent-drift` is unavailable or incomplete and gives no findings, record the gap and continue. After a stop, if the user says to continue, go to step 4. Repeat step 2 only if the code changed.
 
 ## 4. Verify and review in parallel
 
 - **Review level**, if not given, the first that fits: subtle logic, security, data, or concurrency → `high`; usual logic → `medium`; small or familiar → `low`. Use `xhigh` and `max` only if the user named them.
 - **Verify:** say `Verifying (<model>, <effort>) and reviewing (<level>)`. Start a subagent in the background with the [verify brief](references/verify-brief.md). If it returns **doesn't work** and no check could run because the change does not build or start, wait for the review, then skip step 5 and report all results.
-- **Review:** at the same time, run `code-review` in this session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes.
-  - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
+- **Review:** at the same time, run `code-review` in this session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
 
 ## 5. Fix, or check the findings
 
 - **Only report mode:** say `Checking <n> findings`. Run `verify-review-findings` on the review findings, show its table, and go to step 6. Reason: no fix step checks the findings. Skip the rest of this step.
 - **Fix mode:** say `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
-- Run `fix-issues` once on the list, on the current branch, and tell it "the changes and branch are done". Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
-- Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
+- Run `fix-issues` once on the list, on the current branch, and tell it "the changes and branch are done". Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding. Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
 - Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Show the fix table, the checks, and the repeated results. Do not start a second fix round: report what fails now.
 
 ## 6. Push and report
