@@ -2,7 +2,7 @@
 
 Use these parts in this order. Leave out a part that does not apply, but name each check that was skipped or did not finish.
 
-- **Critique:** the verdict, reason, and main arguments. For each change that an `adjust` verdict asks for, say if it is fixed, not fixed, or needs a decision.
+- **Critique:** the verdict and reason. For each change that an `adjust` verdict asks for, say if it is fixed, not fixed, or needs a decision.
 - **Drift:** no drift found, the gap, or the findings that the user chose to continue with.
 - **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
 - **Review:** the level and the finding count.
@@ -12,4 +12,4 @@ Use these parts in this order. Leave out a part that does not apply, but name ea
 - **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**.
 - **PR:** link and state (ready or draft), or the local commits.
 
-Do not repeat the summary from step 2.
+The user already saw the output of each stage. Give the final results here, and do not repeat the summary, the critique arguments, or the review findings in full. On a stop in step 3, give the full reasons that step 3 lists.

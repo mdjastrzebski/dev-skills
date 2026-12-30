@@ -10,6 +10,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - **Questions:** ask only in step 1, then run to the end: the user can be away. Tell each skill this, so that it records its choices in its report and does not ask. If a skill or subagent still asks, do not guess: stop and report the question.
 - **State:** use other skills only by name, input, and output. Do not pass a full report from one skill to the next: it can bias the next one. For each verify check, keep its full line, target, and last result for steps 5 and 6.
 - **Narration:** start each step with its **Say** line. When a skill or subagent finishes, say `<what finished>. Next: <next>`.
+- **Output:** show the output of each stage in your response when the stage ends, before the next stage's output: summary, critique, drift, gate, verify, review, fixes, final report. Do not hold outputs for the final report: the user reads along. Stages that run in parallel can end in another order: show them in this order.
 - **Limits:** if a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Never report a failed check as passed. Write to shared systems (GitHub, issue trackers, shared data) only for the push and ready mark of step 6.
 
 ## 1. Intake (the only user stop)
@@ -23,9 +24,8 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 
 - **Say** `Summarizing, critiquing, and checking for agent drift`. Use the change since the start point for all three.
 - **Critique:** start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill, and not to ask the user. Give it the user's request word for word and the spec, if any. No subagent support: run `critique` in this session, and note the lost isolation in the report.
-- **Summary:** at the same time, run `summarize-changes` in this session.
-- **Drift:** then run `agent-drift` in this session. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
-- Show the user the summary, the critique, and the drift findings now, before step 3.
+- **Summary:** at the same time, run `summarize-changes` in this session. Show the summary immediately, then the critique when it ends.
+- **Drift:** after the critique is shown, run `agent-drift` in this session, and show its report. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
 
 ## 3. Gate
 
@@ -50,7 +50,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - **Say** `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
 - Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
-- Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Do not start a second fix round: report what fails now.
+- Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Show the fix table, the checks, and the repeated results. Do not start a second fix round: report what fails now.
 
 ## 6. Push and report
 
