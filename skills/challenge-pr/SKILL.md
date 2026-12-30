@@ -1,9 +1,9 @@
 ---
-name: check-pr
-description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("check this PR", "run all PR checks", "check my branch", "factory check"). Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach. Else gives a change that is verified in practice, reviewed, and fixed in commits, and one report. Not for only one of these checks.
+name: challenge-pr
+description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("challenge this PR", "check this PR", "run all PR checks", "check my branch", "factory check"). Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach. Else gives a change that is verified in practice, reviewed, and fixed in commits, and one report. Not for only one of these checks.
 ---
 
-# Check PR
+# Challenge PR
 
 Decide if the change is worth it, then prove it, review it, and fix it.
 
