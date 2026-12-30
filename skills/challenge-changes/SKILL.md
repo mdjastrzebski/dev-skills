@@ -19,7 +19,7 @@ Decide if the change is worth it, then prove it, review it, and fix it or report
 - Start point, if not given: fetch, then use the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff. If nothing changed since the start point, say "no changes" and stop.
 - **Mode:** say which one and why. The user's words win ("fix", "only report", "do not fix"). Else:
   - **fix:** the change is the user's. The PR author is the current `gh` user, or there is no PR and the local `git` user made the commits since the start point, or there are only uncommitted changes.
-  - **only report:** all other cases, also when the author is not clear. Do not edit, commit, push, post to GitHub, or change the PR state.
+  - **only report:** all other cases, also when the author is not clear. Do not edit, commit, push, post to GitHub, or change the PR state. If the target is a PR, and the tree is not clean or `HEAD` is not the PR head, say so and stop. Reason: local edits must not go into the report on the PR.
 - In fix mode, with uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "skip the critique".
 
 ## 2. Summarize, critique, and check for drift
