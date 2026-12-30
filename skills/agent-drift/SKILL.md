@@ -1,6 +1,6 @@
 ---
 name: agent-drift
-description: Use when the user asks to check agent behavior or instructions for bias, overcaution, or drift from the user's goal. Takes the current session, a transcript, a skill, a file, a folder, a PR, or a diff. Gives evidence for each finding and a smaller correction.
+description: Use when the user asks to check agent behavior or instructions for overcaution that drifts from the user's goal, such as repeated approvals, unneeded stops, or a smaller task than the user asked for. Takes the current session, a transcript, a skill, a file, a folder, a PR, or a diff. Gives evidence for each finding and a smaller correction.
 ---
 
 # Agent drift
@@ -14,4 +14,4 @@ description: Use when the user asks to check agent behavior or instructions for 
 4. **Challenge each finding.** Give the strongest reason for the decision. Keep the finding only if a specific alternative meets the same requirements and avoids a concrete cost to the user.
    - **Observed** means a message or action shows the drift. Cite the turn or action.
    - **Instruction** means a rule directs the agent to drift. Cite the file and line. Trace a realistic request through the rule and its exceptions. Do not claim the outcome occurred.
-5. **Report** the scope and checks in chat. For each finding, give the check, evidence type, source, effect on the user's goal, and smallest correction. Merge duplicates. If nothing qualifies, say “No drift found” for the scope checked. List any gaps separately.
+5. **Report** the scope and checks in chat. For each finding, give the check, evidence type, source, effect on the user's goal, and smallest correction. Merge duplicates. If nothing qualifies, say “No <check> found” for each check that ran, for example “No overcaution found”, and name the scope. List gaps separately, including any kind of drift that the user asked about and no check covers.
