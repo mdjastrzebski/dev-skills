@@ -1,6 +1,6 @@
 # The plan
 
-The user reads the plan to approve or change it, not to check your research. Show what is unusual, needs a decision, or can surprise the user. Keep the evidence for the PR body.
+The user reads the plan to approve or change it, not to check your research. Show what is unusual, needs a decision, or can surprise the user.
 
 ## Format
 
@@ -31,7 +31,7 @@ Approval covers installs, commits, pushes, and the draft PR.
 ```
 
 - **First line:** the number of PRs, updates, and held-back deps, and your recommendation.
-- **One block for each PR,** in merge order, with its base. If it builds on another PR, say why in a few words. With more than one area, name the areas in the block, so that the user can remove one.
+- **One block for each PR,** in merge order, with its base. If it builds on another PR, say why in a few words. With more than one area, name the areas, so that the user can remove one.
 - **Named deps:** a dep gets its own line only if the user can see an effect or must decide something. Give the effect in 12 words or less. Put all other deps in one **Routine** line with only the target version. A risk that you checked and that does not apply here is routine.
 - **Held back:** one line for each dep, with the reason. The end condition goes in the policy file.
 - **Also:** one line for each other item that applies.
@@ -54,5 +54,3 @@ Approval covers installs, commits, pushes, and the draft PR.
 - facts with no effect: no docs site, no open PRs, no peer changes, CI passed on `main`
 - the usual checks and the rules of this skill
 - the release notes that you read, and why a risk does not apply
-
-If the user asks for details, give them for that item only.

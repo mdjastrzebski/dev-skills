@@ -22,7 +22,7 @@ Check that each path, name, and command still exists. Remove stale items. If com
 
 ## 4. Link the tasks
 
-If tasks depend on each other or touch the same files, find each dependency and each shared file. Examples: "Start after task 2 merges." "Do not edit `foo.ts`."
+Find each dependency between tasks and each file that two tasks change. Examples: "Start after task 2 merges." "Do not edit `foo.ts`."
 
 ## 5. Choose model and effort
 
@@ -36,9 +36,8 @@ If tasks depend on each other or touch the same files, find each dependency and 
 - Use these sections, in this order: Goal, Context, Decisions, Constraints, Do not, Relevant files, Done when, Open questions. Omit empty sections.
 - Mark each item as "user said" or "agent inferred".
 - Put the task links from step 4 under Constraints.
-- Repeat shared context in each prompt that needs it.
-- Include all relevant context. The user will not read the prompt, so do not shorten it.
-- Do not refer to "this session" or "as discussed".
+- Repeat shared context in each prompt that needs it. Do not refer to "this session" or "as discussed".
+- The user will not read the prompt, so do not shorten it.
 
 ## 7. Present
 

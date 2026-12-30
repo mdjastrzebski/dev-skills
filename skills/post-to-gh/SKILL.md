@@ -8,7 +8,7 @@ description: Use when the user wants to share findings from the current session 
 
 If the user gives a target (PR or issue number or URL) or says what to post, use it.
 
-1. **Find info areas** in the session: recent, meaningful, and actionable for the reader. Examples: root causes, issues to fix, checks, failed approaches, decisions, next steps, open questions. Give priority to facts from the user (versions, devices, repro steps). Skip process noise. If there is no useful info, tell the user and stop.
+1. **Find info areas** in the session: recent, meaningful, and actionable for the reader. Examples: root causes, issues to fix, checks, failed approaches, decisions, next steps, open questions. Give priority to facts from the user (versions, devices, repro steps). If there is no useful info, tell the user and stop.
 2. **Infer the target**: a PR or issue in the conversation, the PR of the current branch (`gh pr view`), or an issue in the branch name. Else propose a new issue with a title in the current repo.
 3. **Ask one question**: the target and a multi-select list of areas, each with a label and a one-line preview.
 4. **Write the post** to a temporary file, from the picked areas only, in English, with no footer:

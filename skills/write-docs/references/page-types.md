@@ -1,10 +1,6 @@
 # Page types
 
-Read this before you draft. Give each page one type and one goal. Use the template of the type. The tooling of the project (components, frontmatter, tabs, collapsible blocks) wins over the markup here. With no docs tooling, use plain Markdown.
-
-Split docs by reader goal: learn (tutorial, quickstart), tasks (guide, troubleshooting), lookup (reference), and understanding (explanation). Do not mix goals on one page.
-
-Every page: starts with what and why, holds one topic, uses task or question headings, hides details, and ends with next links.
+Give each page one type and one goal, and use the template of the type. The [style rules](style.md) apply to every page. The tooling of the project (components, frontmatter, tabs, collapsible blocks) wins over the markup here. With no docs tooling, use plain Markdown.
 
 ## Landing page (README or docs home)
 
@@ -29,8 +25,6 @@ For a collection (skills, plugins, components, templates), use this order: a sho
 ### Owner's voice
 
 A personal or small-team project can speak in the first person of its owner: what the project is to them, and how they keep it up to date. Ask the owner for these lines. Do not write a motive or a story for the owner. Use their words, and fix only spelling and grammar.
-
-Add an agent path (a setup prompt) only when the project has one or the user asks. Put it after the human path.
 
 ## Quickstart
 
@@ -79,7 +73,7 @@ Goal example: "Let a reader look up the signature, the options, and the caveats 
 6. Usage or example: a minimal sample first, then more.
 7. Troubleshooting: symptom headings.
 
-Hide long type definitions in a collapsible block. Mark version-specific parts with a version badge.
+Hide long type definitions in a collapsible block.
 
 ## Explanation (concept)
 

@@ -16,7 +16,7 @@ Build the smallest thing that lets the user see the idea, check it, or explore s
 
 ## 2. State the assumptions
 
-Decide all other details yourself. After the last answer, list these details as assumptions in one short message. Then build.
+Decide all other details yourself. List them as assumptions in one short message, then build without waiting.
 
 ## 3. Build
 

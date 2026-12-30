@@ -9,6 +9,6 @@ If the user did not give a branch name, ask for it. Then run this command from i
 node <skill-base-dir>/scripts/prepare-worktree.mjs <branch> [--base <ref>]
 ```
 
-The script reuses an existing worktree, checks out a local or origin branch, or creates a new branch from the latest `origin/main`. It puts the worktree at `../<repo>-worktrees/<branch-slug>`.
+`--base` applies only to a new branch. The default is the latest `origin/<default-branch>`.
 
 If the mode is `main-checkout`, do not start work. Show the note and ask the user what to do.

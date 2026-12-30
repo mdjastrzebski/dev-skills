@@ -1,6 +1,6 @@
 # Friction setup
 
-Add one line to the user's agent instruction files. The line makes agents log friction on their own. Write no file before the user says yes.
+Add one line to the user's agent instruction files, so that agents log friction on their own. Write no file before the user says yes.
 
 ## 1. Check the files
 
@@ -8,7 +8,7 @@ Add one line to the user's agent instruction files. The line makes agents log fr
 node <skill-base-dir>/scripts/friction.mjs setup --check
 ```
 
-The script first prints the instruction line as `line: <text>`. Then it prints one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the target lines.
+The script prints the instruction line as `line: <text>`, then one line for each target: `present`, `missing`, or `skipped`. Show the user the instruction line and the target lines.
 
 - If all targets are `skipped`, tell the user that no agent config folder was found, and stop.
 - If no target is `missing`, tell the user that the line is already there, and stop.

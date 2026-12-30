@@ -27,10 +27,7 @@ description: Use when the user wants to review or fix the GitHub security of a r
 ## 2. Assess
 
 1. Rate each alert and settings finding (`critical`, `high`, `medium`, `low`) with the [assessment rules](references/assessment.md).
-2. Make one row for each fix action. For example, "bump `lodash` to 4.17.21 in `package.json`" covers all alerts for that package and manifest. A row has:
-   - the highest severity that it fixes
-   - an effort: `S`, `M`, or `L`
-   - the IDs that it fixes: `D12` Dependabot, `C3` code scanning, `S1` secret scanning, `G1` settings
+2. Make one row for each fix action. For example, "bump `lodash` to 4.17.21 in `package.json`" covers all alerts for that package and manifest. A row has the highest severity that it fixes, an effort (`S`, `M`, or `L`), and the IDs that it fixes: `D12` Dependabot, `C3` code scanning, `S1` secret scanning, `G1` settings.
 3. If an open PR, also from a bot, already fixes a row, name the PR in the row and do not build the fix again.
 
 ## 3. Show the plan

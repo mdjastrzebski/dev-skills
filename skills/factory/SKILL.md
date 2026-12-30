@@ -6,17 +6,17 @@ description: Use when the user wants a change taken to a clean branch while they
 # Factory
 
 - **Questions:** ask only in step 1, then run to the end: the user is away. Tell each skill this, so that it records its choices in its report and does not ask. If a skill or subagent still asks, do not guess: stop and report the question.
-- **State:** use other skills only by name, input, and output, and do not pass a full report from one skill to the next: it can bias the next one. Between steps, keep the run settings (mode, spec path, start point, PR, builder difficulty, model, and effort, critique on or off, and any checks, target, or review level that the user named) and the results that steps 4 and 5 use (problems, review findings, fix verdicts, full checks, critique verdict and arguments, and the other report items). For each verify check, keep its full line, target, and last result.
+- **State:** use other skills only by name, input, and output. Do not pass a full report from one skill to the next: it can bias the next one. Between steps, keep the run settings (mode, spec path, start point, PR, critique on or off, builder difficulty, model, and effort, and any checks, target, or review level that the user named) and the results that steps 4 and 5 use (problems, review findings, fix verdicts, full checks, critique verdict and arguments, and the other report items). For each verify check, keep its full line, target, and last result.
 - **Narration:** start each step with its **Say** line. When a skill or subagent finishes, say `<what finished>. Next: <next>`.
 - **Limits:** if a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Keep the stop conditions of each step. Never report a failed check as passed. Write to shared systems (GitHub, issue trackers, shared data) only for the branch from step 1, the draft PR, and the push and ready mark of step 5.
 
 ## 1. Intake (the only user stop)
 
 - **Say** `Intake: <mode>, <input>`. Mode:
-  - A mode word sets the mode, also when `SPEC.md` exists: `build` or `implement` is **build mode**; `check`, `checks`, `review`, or `verify` is **check mode**. The rest of the request is the input. Without an input, build mode uses `SPEC.md` and check mode uses the current change.
+  - A mode word wins, also when `SPEC.md` exists: `build` or `implement` is **build mode**; `check`, `checks`, `review`, or `verify` is **check mode**. The rest of the request is the input. Without an input, build mode uses `SPEC.md` and check mode uses the current change.
   - No mode word: a spec (`SPEC.md`, a file, a paste, or a GitHub issue) is build mode. A PR, a branch, or the current change is check mode.
   - No mode word and no input: build mode if `SPEC.md` exists at the repo root, else check mode on the current change. Unclear: ask.
-- Check mode always verifies in practice, reviews, and fixes. `factory review` is not a request for only a code review: do not skip the verify or the fixes, and do not ask which parts to run. Skip a part only if the user says so in plain words, for example "do not fix".
+- Check mode always verifies in practice, reviews, and fixes. `factory review` is not a request for only a code review. Do not ask which parts to run. Skip a part only if the user says so in plain words, for example "do not fix".
 - Run the `critique` skill only in check mode, and only if the user asks for it (`/factory checks + critique`). Never offer it. If the user asks for it in build mode, build without it, and recommend the `critique` skill on the spec in the report.
 - Check mode: on the default branch with no changes, say "no changes" and stop. If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Ask the questions below that apply, and wait. Do not ask about checks, target, or review level: step 3 picks them. If one question dialog is too small, use more: do not drop or merge questions. Each question must stand alone, because the user may see only the dialog.
@@ -25,7 +25,7 @@ description: Use when the user wants a change taken to a clean branch while they
 
 ## 2. Build (build mode only)
 
-- **Say** `Building: implement-spec`. Do the Intake answers for changes and branch first (commit, new branch), then record `HEAD` as the start point. Reason: earlier work must stay out of the verify and review diff.
+- **Say** `Building: implement-spec`. Do the Intake answers for changes and branch first, then record `HEAD` as the start point. Reason: earlier work must stay out of the verify and review diff.
 - Run `implement-spec` with the spec. Give it the gap answers as decisions, "the changes and branch are done", and "open a draft PR". If it fails or reports a blocker, stop and report. Record its builder difficulty, model, effort, and PR.
 
 ## 3. Verify and review (in parallel)
@@ -34,16 +34,16 @@ description: Use when the user wants a change taken to a clean branch while they
 - Review level, unless the user named one (`xhigh` and `max` only then):
   - Build mode, by builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
   - Check mode, the first that fits: subtle logic, security, data, or concurrency → `high`; usual logic → `medium`; small or familiar → `low`.
-- Start a verify subagent in the background with the [verify brief](references/verify-brief.md).
-- At the same time, run `code-review` in the main session on the PR if the local `HEAD` is the PR head and the tree is clean, else on the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes. Reason for the main session: `code-review` starts its own subagents, and some agents do not let a subagent start subagents.
-- No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
-- If critique is on, start a fresh critique subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill on the change since the start point, and not to ask the user. If the skill is not installed, say so in the report: do not write your own critique. Wait for it before step 4: the fixes change the code that it reads.
-- If verify returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Wait for the review and any critique, then report all results.
+- **Verify:** start a subagent in the background with the [verify brief](references/verify-brief.md). If it returns **doesn't work** and no check could run because the change does not build or start, stop before fixes. Wait for the review and any critique, then report all results.
+- **Review:** at the same time, run `code-review` in the main session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff.
+  - Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes.
+  - No `code-review` skill: start a fresh reviewer subagent with the [reviewer brief](references/reviewer-brief.md). No subagent support: run the verify yourself after the review, and note the lost isolation in the report.
+- **Critique**, if it is on: start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill on the change since the start point, and not to ask the user. Wait for it before step 4: the fixes change the code that it reads. If the skill is not installed, say so in the report: do not write your own critique.
 
 ## 4. Fix
 
 - **Say** `Fixing <n> issues`. Merge the verify **Problems** and the review findings into one list, and remove duplicates. Leave out **Bugs already there**, **Not proven**, and the critique: they go to the report. If the list is empty, skip `fix-issues`.
-- Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table, because the user is away. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
+- Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Ask it to defer NEEDS_DECISION items to its table. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
 - Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Do not start a second fix round: report what fails now.
 
 ## 5. Push and report

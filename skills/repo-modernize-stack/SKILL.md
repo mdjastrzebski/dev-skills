@@ -5,9 +5,9 @@ description: Use when the user wants to replace or remove tools and packages in 
 
 # Modernize Repo Stack
 
-**Guiding rule:** Recommend a replacement only when its benefit to this repo justifies the migration cost, lost capabilities, and future maintenance risk. Keeping the current tool is always an option. An explanation of why a popular swap is wrong for this repo is a useful result.
+**Guiding rule:** Recommend a replacement only when its benefit to this repo justifies the migration cost, lost capabilities, and future maintenance risk. Keeping the current tool is always an option.
 
-**Be fast:** plan from reading only, and then evaluate each approved swap in its own draft PR, so that no migration is done twice. A closed draft PR is a normal result.
+**Be fast:** plan from reading only. Then evaluate each approved swap in its own draft PR, so that no migration is done twice. A closed draft PR is a normal result.
 
 Newer versions of packages that stay (unless a swap requires one), source syntax changes (except for [`isolatedDeclarations`](references/swaps.md#isolateddeclarations)), and tools outside npm are out of scope.
 
@@ -23,7 +23,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 ## 1. Prepare
 
-1. Take the repo path (default: the current repo), limits, and whether the user wants an assessment only. A limit such as "only the linter" skips all other candidates.
+1. Take the repo path (default: the current repo), limits such as "only the linter", and whether the user wants an assessment only.
 2. If the working tree has changes, say so and stop.
 3. The PRs start from the current remote default branch, unless the user names another base. With no remote, use the local default branch. If the checkout is on another commit (`git ls-remote`), say so in the plan, and check the plan again after the fetch in step 5. If a swap or a loss changed, ask again before you build it. In working tree mode, the base is the checkout.
 4. Read the repo rules, CI workflows, tool configs, and docs. Obey a [recorded tool decision](references/swaps.md#decisions): do not evaluate the swap or ask about it again, unless its reason changed or the user asks for the swap. A text that only describes the current tools is not a decision.
@@ -34,12 +34,12 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 1. Run `node <skill-dir>/scripts/match-replacements.mjs <repo-path> > <temp-file>`. If a sandbox blocks the network, retry once with network access. On another error, show the message and stop. Read `warnings`.
 2. Judge each match with the [package rules](references/swaps.md#package-replacements).
-3. Check the repo against the [swap list](references/swaps.md#swap-list), and start with the [priority swaps](references/swaps.md#priority-swaps). Add other swaps that you find, and mark them "not on the list".
+3. Check the repo against the [swap list](references/swaps.md#swap-list). Add other swaps that you find, and mark them "not on the list".
 4. Find [unused and abandoned packages](references/swaps.md#unused-and-abandoned-packages).
 
 ## 3. Rank
 
-1. Name the problem in this repo that each candidate solves, compared with keeping the current tool. "Newer" is not a problem. Call a user preference a preference. If the user asks for a swap that you do not recommend, say so once, and plan it as a preference.
+1. Name the problem in this repo that each candidate solves, compared with keeping the current tool. "Newer" is not a problem. If the user asks for a swap that you do not recommend, say so once, and plan it as a preference.
 2. Put the [priority swaps](references/swaps.md#priority-swaps) that apply first, in their fixed order. Rank the others by value for this repo against migration cost, lost capabilities, and maintenance risk, such as a tool before 1.0 or alpha features. Do not use the benchmark claims of a tool as evidence.
 3. Plan the priority swaps, and then the top other tool swaps, 5 at most in total. `pnpm` and `bun` count as one. Skip another swap with no named problem, unless the user asks for it.
 4. For each planned swap, read only the config of the old tool, its plugins, and the current guide of the new tool. Look for a known blocker. If the answer needs a run, do not search more: write it as an open question for the draft PR. Do not call a swap impossible without a source.
@@ -47,7 +47,7 @@ Newer versions of packages that stay (unless a swap requires one), source syntax
 
 ## 4. Get approval
 
-Show the [plan](references/plan.md) in your response. Say that no swap has been run yet. For an assessment only, stop here: offer the build, and do not ask for approval. Otherwise wait for an answer on each known loss and each swap. For a priority swap, the answer is [adopt, defer, or keep](references/swaps.md#decisions), also when you recommend to keep the current tool. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
+Show the [plan](references/plan.md) in your response. For an assessment only, stop here. Otherwise wait for an answer on each known loss and each swap. For a priority swap, the answer is [adopt, defer, or keep](references/swaps.md#decisions), also when you recommend to keep the current tool. The user can approve a part: build the approved PRs that do not need an open one, and keep the others open.
 
 ## 5. Build and evaluate
 

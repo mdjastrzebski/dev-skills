@@ -38,11 +38,16 @@ No swap has been run yet. The draft PRs show if they work, and you can close eac
 Approval covers the marked losses, a lint baseline in the draft PR, the records of keep decisions, installs, commits, pushes, and draft PRs.
 ```
 
-- **Priority swaps:** give one row for each [priority swap](swaps.md#priority-swaps) that applies, in the fixed order. Give `pnpm` and `bun` one row each: the user picks one or neither. Do not count silence as a [decision](swaps.md#decisions). If you recommend to keep, say where you would record it. Name a swap with a valid recorded decision only under **Not now**, with the place of the record. Give a PR section only to a swap that you recommend or that the user asks for. If the user chooses another one, show its PR section and losses for approval before the build.
+- **Priority swaps:** give one row for each [priority swap](swaps.md#priority-swaps) that applies, in the fixed order. Give `pnpm` and `bun` one row each: the user picks one or neither.
+  - Do not count silence as a [decision](swaps.md#decisions). If you recommend to keep, say where you would record it.
+  - Name a swap with a valid recorded decision only under **Not now**, with the place of the record.
+- **PR sections:** give one only to a swap that you recommend or that the user asks for. If the user chooses another one, show its PR section and losses for approval before the build.
 - **Gain:** give no time, because only the PR can measure it.
 - **To find out in the PR:** give each open question that can change the decision to merge.
-- **Losses:** give the losses that the docs and configs show. The PR and the report give the new ones. Each known loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
-- **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with its support in the docs. Name the [config](swaps.md#eslint--oxlint) and the reason for it. With the preset, name the two [linter decisions](evaluate.md#linter-decisions), and say that a baseline needs `oxlint --prune-suppressions` after each repair. With the migrated rules, offer the preset in one line.
+- **Losses:** each known loss with an effect in this repo, and each lost custom rule, gets its own **Loss to approve** line. The user can approve it, reject the swap, or keep the old tool for the gap. For an assessment only, write **Loss** instead.
+- **Linter swap:** name each local plugin, each third-party plugin, and the type-aware rules, with its support in the docs. Name the [config](swaps.md#eslint--oxlint) and the reason for it.
+  - With the preset, name the two [linter decisions](evaluate.md#linter-decisions), and say that a baseline needs `oxlint --prune-suppressions` after each repair.
+  - With the migrated rules, offer the preset in one line.
 - **CI triggers:** if the workflows run only for PRs into the default branch, CI cannot prove a stacked PR. Then propose one PR at a time: the next PR starts after the merge.
 - **Breaking change:** if a PR can break package users, for example with a higher minimum Node version, say so.
 - **Not now:** give up to three popular swaps, one line each with repo evidence. Put the rest in one line.

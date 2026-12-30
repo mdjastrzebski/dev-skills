@@ -1,6 +1,6 @@
 # Verify brief
 
-Use this brief in steps 3 and 4. Start one fresh subagent: standard (`sonnet` / `terra`), high effort. Fill in the brackets. In build mode, add the spec as a source of claims. Do not give it the build report: it can bias the verify.
+Use this brief in steps 3 and 4. Start one fresh subagent: standard (`sonnet` / `terra`), high effort. In build mode, add the spec as a source of claims. Do not give it the build report: it can bias the verify.
 
 - **Checks**, step 3: "all checks in your ranked plan, not only the recommended ones", or the checks that the user named.
 - **Checks**, step 4: the full line of each check to repeat, not its number. The subagent makes its own plan, with other numbers.

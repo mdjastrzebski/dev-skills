@@ -17,15 +17,14 @@ Narrate in one-line updates. The user sees your text, not your tool calls.
 
 - **Say** `Preparing: <spec source>`.
 - Spec: the pasted text, named file, or GitHub issue (`gh issue view <n> --comments`), else `SPEC.md` at the repo root. If none, stop.
-- Read the spec. Ask the user only about gaps that change the design. Decide small gaps and record them.
-- Find the test, lint, and typecheck commands (`AGENTS.md`, `README`, package scripts). Do not run them yet.
+- Ask the user only about gaps in the spec that change the design. Decide small gaps and record them.
+- Find the test, lint, and typecheck commands. Do not run them yet.
 - Ask the user in one question and wait: commit current changes (if any)? New branch `<type>/<short-slug>` (e.g. `feat/`, `fix/`, `refactor/`), if on the default branch? Draft PR? Then do what the user chose (commit, branch) and record `HEAD` as the start point.
 
 ## 2. Pick the builder
 
 - **Say** `Builder: <difficulty>, <model>, <effort>` (`me` for a spec that you build).
-- Tiers: **light** = `haiku` / `luna`, **standard** = `sonnet` / `terra`, **strong** = `opus` / `sol`, **frontier** = `fable` / `astra`. Use only standard or strong: light is too weak, frontier costs too much.
-- Size by the hardest logic in the spec, not by the number of files. A good spec makes most builds standard. A user choice wins. Set model and effort explicitly.
+- Use only **standard** (`sonnet` / `terra`) or **strong** (`opus` / `sol`). `haiku` / `luna` is too weak, and `fable` / `astra` costs too much. A user choice wins. Set model and effort explicitly. Size by the hardest logic in the spec, not by the number of files. A good spec makes most builds standard.
 - **Simple** (1–2 files, a pattern to copy): build it yourself, with no builder and no progress file. Or use standard, medium effort.
 - **Moderate** (many files, moves, familiar refactors, usual logic, new tests): standard, high effort.
 - **Hard** (subtle new logic, concurrency, data migrations, security): strong, high effort.
@@ -33,8 +32,8 @@ Narrate in one-line updates. The user sees your text, not your tool calls.
 
 ## 3. Brief the builder
 
-- If you build it yourself, follow the rules, checks, and commits below, and skip the brief.
-- **Say** `Starting builder (<model>, <effort>)`, plus `: <phase>` for a phased spec. Give it:
+If you build it yourself, skip the brief, and follow its rules, checks, and commits. Else **say** `Starting builder (<model>, <effort>)`, plus `: <phase>` for a phased spec, and give it:
+
 - the spec path ("read it in full first") or the pasted text, plus your gap decisions and its phase
 - the check commands: run focused checks while building and the full checks once before finishing
 - the rules: stay in scope, do not change the spec, push only for the PR, do not do risky actions the spec does not ask for (migrations, new dependencies), do not ask questions
@@ -45,9 +44,10 @@ Narrate in one-line updates. The user sees your text, not your tool calls.
 ## 4. Review
 
 - **Say** `Reviewing: <me | reviewer (<model>, <effort>)>`.
-- Every change gets a review. If the builder fails or reports a blocker, do not retry. Tell the user. Else measure the diff from the start point, with untracked files.
-- Read the diff yourself only if a subagent built it and the diff is small. Start a fresh reviewer for a large diff (over ~500 lines or 10 files), a hard build, or any non-trivial change that you built yourself. A review of your own code is a weak check. A trivial change (a few lines, no new logic) that you built needs only your own read.
-- Follow the [review rules](references/review.md) for the reviewer.
+- If the builder fails or reports a blocker, do not retry. Tell the user. Else measure the diff from the start point, with untracked files.
+- Every change gets a review:
+  - A large diff (over ~500 lines or 10 files), a hard build, or a change that you built, unless it is trivial (a few lines, no new logic): start a fresh reviewer with the [review rules](references/review.md). A review of your own code is a weak check.
+  - Else read the diff yourself.
 
 ## 5. Fix and verify
 

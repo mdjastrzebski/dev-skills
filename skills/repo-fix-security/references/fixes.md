@@ -34,8 +34,8 @@ A fix in a public repo can show attackers a flaw that users still have. For each
 
 ## Secrets
 
-1. Tell the user where to rotate the secret, and what uses it. The user does the rotation.
-2. Do not push a change for the secret before the user confirms the rotation, because the commit shows where to find a secret that still works.
+1. The user rotates the secret and revokes the old one. Tell the user where to do it, and what uses the secret. A new secret alone is not sufficient, because the old one can stay active.
+2. Do not push a change for the secret before the user confirms that the old secret is inactive, because the commit shows where to find it.
 3. Find all places with `gh api --paginate "repos/<owner>/<repo>/secret-scanning/alerts/<number>/locations?per_page=100"`. If the request fails, report that the list is not complete.
    - In the current code, replace the secret.
    - For other places, such as an issue, give the user the link.

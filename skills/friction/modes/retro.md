@@ -2,29 +2,25 @@
 
 Log the friction of this session in one pass. Use your own context of this session. Do not start subagents. Do not ask the user to approve entries.
 
-## 1. Read the rules
-
-Read [log.md](log.md). Use its rules for what counts as friction and for the scope. Use its `log` command.
-
-## 2. Check the open entries
+## 1. Check the open entries
 
 ```sh
 node <skill-base-dir>/scripts/friction.mjs show --here
 ```
 
-Outside a git repository, run `show` without `--here`. Note the open entries.
+Outside a git repository, run `show` without `--here`.
 
-## 3. Find the friction
+## 2. Find the friction
 
-Go through this session. List problems in skills and in the repo. Look for retries, failed commands, workarounds, guesses, unclear skill steps, and flaky or slow tests.
+List the problems of this session in skills and in the repo. Look for retries, failed commands, workarounds, guesses, unclear skill steps, and flaky or slow tests. Use the rules in [log.md](log.md) for what counts as friction and for the scope.
 
 Skip problems that already have an open entry.
 
-## 4. Log each problem
+## 3. Log each problem
 
-Run `log` from [log.md](log.md) once for each remaining problem. Put evidence from the session in `--evidence` when you have some.
+Run the `log` command from [log.md](log.md) once for each remaining problem.
 
-## 5. Print the result
+## 4. Print the result
 
 Print a short list:
 

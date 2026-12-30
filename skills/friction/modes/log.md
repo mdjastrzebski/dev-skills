@@ -1,7 +1,5 @@
 # Friction log
 
-Log one friction entry in one line, then continue the task.
-
 ## 1. Decide if it is friction
 
 Log only problems that cost you time or that will cost the next agent time. Do not log:
@@ -27,6 +25,6 @@ node <skill-base-dir>/scripts/friction.mjs log --scope <skill|repo> [--skill <na
 - `--skill-dir`: the base folder of the skill in `--skill`, not of the friction skill. Give it when you know it.
 - Categories: `bug`, `flaky-test`, `low-value-test`, `broken-tooling`, `unclear-docs`, `workaround`, `paper-cut`.
 - Write the summary so that a reader without this session understands it. Name the file, test, or step.
-- Put a failing command and its key output line in `--evidence`, when you have one.
+- `--evidence`: a failing command and its key output line, when you have one.
 
 Tell the user in one line what you logged, then continue the task. Do not stop the task to fix the friction.
