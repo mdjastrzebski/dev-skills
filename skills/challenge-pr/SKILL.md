@@ -1,6 +1,6 @@
 ---
 name: challenge-pr
-description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("challenge this PR", "check this PR", "run all PR checks", "check my branch", "factory check"). Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach. Else gives a change that is verified in practice, reviewed, and fixed in commits, and one report. Not for only one of these checks.
+description: Use when the user wants a finished change fully checked and fixed in one run, with all questions at the start ("challenge this PR", "check this PR", "run all PR checks", "check my branch", "factory check"). Takes a PR or a branch, already checked out; defaults to the current branch plus uncommitted changes. Gives a summary and a critique first, and stops there if the critique rejects the approach or the agent drifted from the user's goal. Else gives a change that is verified in practice, reviewed, and fixed in commits, and one report. Not for only one of these checks.
 ---
 
 # Challenge PR
@@ -19,24 +19,27 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - Start point, if not given: fetch, then use the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff. If nothing changed since the start point, say "no changes" and stop.
 - With uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Reason: `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
 
-## 2. Summarize and critique
+## 2. Summarize, critique, and check for drift
 
-- **Say** `Summarizing and critiquing`. Use the change since the start point for both.
+- **Say** `Summarizing, critiquing, and checking for agent drift`. Use the change since the start point for all three.
 - **Critique:** start a fresh subagent in the background (strong `opus` / `sol`, high effort). Tell it to run the `critique` skill, and not to ask the user. Give it the user's request word for word and the spec, if any. No subagent support: run `critique` in this session, and note the lost isolation in the report.
 - **Summary:** at the same time, run `summarize-changes` in this session.
-- Show the user the summary and the critique now, before step 3.
+- **Drift:** then run `agent-drift` in this session. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run and of the build before it, and the change since the start point.
+- Show the user the summary, the critique, and the drift findings now, before step 3.
 
 ## 3. Gate
 
-- **Say** `Critique: <verdict>. <Continuing | Stopping>`.
-  - `keep` or `adjust`: continue.
-  - `rethink` or `drop`: stop. Do not verify, review, fix, push, or change the PR state. Report the verdict, its reason, the main arguments, the strongest argument against it, and the better option or workaround.
-  - No verdict (`critique` is not installed or did not finish): stop, and report why. Do not write your own critique.
+- **Say** `Critique: <verdict>. Drift: <n findings | none | not checked>. <Continuing | Stopping>`.
+- Stop if one of these is true. Reason: more work on a wrong approach or a wrong goal is waste, and the user must decide.
+  - The critique says `rethink` or `drop`: report the verdict, its reason, the main arguments, the strongest argument against it, and the better option or workaround.
+  - `agent-drift` gives one or more findings: report each finding with its evidence, its effect on the user's goal, and the correction. Do not apply the correction.
+  - The critique has no verdict (`critique` is not installed or did not finish): report why. Do not write your own critique.
+- On a stop, do not verify, review, fix, push, or change the PR state. Put what the user must decide first in the report.
+- Else (`keep` or `adjust`, and no drift findings): continue. If `agent-drift` is unavailable or incomplete and gives no findings, record the gap and continue.
 - After a stop, if the user says to continue, go to step 4. Repeat step 2 only if the code changed.
 
-## 4. Check for drift, then verify and review in parallel
+## 4. Verify and review in parallel
 
-- **Drift:** say `Checking for agent drift`. Run `agent-drift` in this session, before verify and review. Give it the user request, the decisions, the spec if any, and two targets: this session, for the actions of this run, and the change since the start point. If it is unavailable or incomplete, record the gap and continue.
 - **Review level**, if not given, the first that fits: subtle logic, security, data, or concurrency → `high`; usual logic → `medium`; small or familiar → `low`. Use `xhigh` and `max` only if the user named them.
 - **Verify:** say `Verifying (<model>, <effort>) and reviewing (<level>)`. Start a subagent in the background with the [verify brief](references/verify-brief.md). If it returns **doesn't work** and no check could run because the change does not build or start, wait for the review, then skip step 5 and report all results.
 - **Review:** at the same time, run `code-review` in this session, because it starts its own subagents, and some agents do not let a subagent do that. Review the PR if the local `HEAD` is the PR head and the tree is clean, else the local diff from the start point. Reason: a PR review reads only the pushed diff. Always pass the level, because `code-review` reuses the last level otherwise. Never pass `--fix`: `fix-issues` does the fixes.
@@ -44,7 +47,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 
 ## 5. Fix
 
-- **Say** `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there**, **Not proven**, and drift findings: they go to the report. If the list is empty, skip `fix-issues`.
+- **Say** `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
 - Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
 - Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
 - Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Do not start a second fix round: report what fails now.
@@ -52,5 +55,5 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 ## 6. Push and report
 
 - **Say** `Reporting`. If there is a PR and its author is the current `gh` user, push the fix commits once. Else do not push or open a PR, and list the local commits in the report. Reason: a push to another author's branch is a shared write the user did not approve.
-- Mark a draft PR of the current `gh` user ready only if all full checks pass, at least one new-behavior check passed, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and the critique did not return `rethink` or `drop`. Else say why it stays a draft. Do not change the state of a PR that is already ready.
+- Mark a draft PR of the current `gh` user ready only if all full checks pass, at least one new-behavior check passed, the last result of every verify check that ran is a pass, no NEEDS_DECISION item is open, and step 3 did not stop the run. Else say why it stays a draft. Do not change the state of a PR that is already ready.
 - Report in your response, in the [report format](references/report.md).
