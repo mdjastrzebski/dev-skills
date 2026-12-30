@@ -1,0 +1,15 @@
+# Report format
+
+Use these parts in this order. Leave out a part that does not apply, but name each check that was skipped or did not finish.
+
+- **Critique:** the verdict, reason, and main arguments. For each change that an `adjust` verdict asks for, say if it is fixed, not fixed, or needs a decision.
+- **Verify:** the verdict line, and one ✅ / ❌ / ❔ line per check.
+- **Review:** the level and the finding count.
+- **Fixes:** the `fix-issues` verdict table.
+- **Needs decision:** each item with its options and the recommendation.
+- **Drift:** findings with evidence and corrections, no drift found, or the gap.
+- **Not proven:** user-only checks, checks left out of the plan or not finished, and fixes that no repeated check covers.
+- **Bugs already there**, **Checks** (lint, typecheck, tests), **State left behind**.
+- **PR:** link and state (ready or draft), or the local commits.
+
+Do not repeat the summary from step 2.
