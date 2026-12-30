@@ -31,7 +31,7 @@ description: Use when the user wants a change taken to a clean branch while they
 ## 3. Check for drift, then verify and review in parallel
 
 - **Say** `Checking for agent drift`. Check mode: fetch, then the start point is the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff.
-- **Drift:** in both modes, run `agent-drift` in this session before starting verify or review. Give it the user request, Intake decisions, spec if any, and the local change since the start point. Include actions from this run. If unavailable or incomplete, record the gap and continue.
+- **Drift:** in both modes, run `agent-drift` in this session before starting verify or review. Give it the user request, Intake decisions, spec if any, and two targets: this session, for the actions of this run, and the local change since the start point. If unavailable or incomplete, record the gap and continue.
 - Review level, unless the user named one (`xhigh` and `max` only then):
   - Build mode, by builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
   - Check mode, the first that fits: subtle logic, security, data, or concurrency → `high`; usual logic → `medium`; small or familiar → `low`.
