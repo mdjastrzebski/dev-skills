@@ -35,19 +35,20 @@ node scripts/link-skills.mjs
 
 ### Build
 
-| Skill                                               | Status   | What it does                                                                                        |
-| --------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| [implement-spec](skills/implement-spec)             | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.                                 |
-| [factory](skills/factory)                           | 🧪 Beta  | Builds a spec, or takes a finished branch, then verifies, reviews, and fixes it while you are away. |
-| [fix-issues](skills/fix-issues)                     | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix.                             |
-| [write-docs](skills/write-docs)                     | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                                     |
-| [repo-modernize-stack](skills/repo-modernize-stack) | 🧪 Beta  | Replaces outdated tools and packages after you approve a ranked plan.                               |
+| Skill                                               | Status   | What it does                                                                                 |
+| --------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------- |
+| [implement-spec](skills/implement-spec)             | ✅ Ready | Builds and verifies a spec from a file, a paste, or a GitHub issue.                          |
+| [factory](skills/factory)                           | 🧪 Beta  | Builds a spec, then checks and fixes the result with `challenge-changes` while you are away. |
+| [fix-issues](skills/fix-issues)                     | ✅ Ready | Verifies and fixes bugs, TODOs, or review findings, one commit per fix.                      |
+| [write-docs](skills/write-docs)                     | 🧪 Beta  | Writes or improves user-facing docs with focused review passes.                              |
+| [repo-modernize-stack](skills/repo-modernize-stack) | 🧪 Beta  | Replaces outdated tools and packages after you approve a ranked plan.                        |
 
 ### Verify
 
 | Skill                                                   | Status   | What it does                                                                                   |
 | ------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
 | [agent-drift](skills/agent-drift)                       | 🧪 Beta  | Checks a session, instructions, or a change for overcaution that gets in the user's way.       |
+| [challenge-changes](skills/challenge-changes)           | 🧪 Beta  | Critiques, verifies, and reviews a finished change, then fixes yours or reports on others'.    |
 | [summarize-changes](skills/summarize-changes)           | ✅ Ready | Explains a change and the decisions behind it, for a quick review.                             |
 | [verify-in-practice](skills/verify-in-practice)         | ✅ Ready | Proves that a change does what it claims, by running it.                                       |
 | [verify-review-findings](skills/verify-review-findings) | ✅ Ready | Checks which review findings are real, with no code changes, for example on someone else's PR. |
@@ -85,7 +86,9 @@ node scripts/link-skills.mjs
 4. Review the code with any review skill, for example `/code-review` in Claude Code, or a review skill from [Matt Pocock's skills](https://github.com/mattpocock/skills).
 5. Verify and fix the review findings with `fix-issues`.
 
-To run steps 2 to 5 while you are away, use `factory`. It picks the checks and the review level, unless you name them, and asks any other questions at the start. To run only steps 3 to 5 on a finished change, use `/factory check`, with a branch or PR if it is not the current change. In both modes, `factory` runs `agent-drift` before its code review and reports findings without applying them. To also judge the approach in check mode, add `+ critique`.
+To run steps 3 to 5 on a finished change, use `challenge-changes`, with a branch or PR if it is not the current change. It first summarizes and critiques the change, and checks for agent drift. If the critique says `rethink` or `drop`, or if `agent-drift` finds drift, `challenge-changes` stops and asks for your decision. Else it verifies and reviews the change. If the change is yours, it also fixes the problems, pushes the fixes to your PR, and marks a draft ready if all checks pass. If the change is from another person, it only reports the problems. Say "fix" or "only report" to pick the mode yourself.
+
+To run steps 2 to 5 while you are away, use `factory`. It builds the spec, then runs `challenge-changes`. Both skills pick the checks and the review level, unless you name them, and ask any other questions at the start.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
