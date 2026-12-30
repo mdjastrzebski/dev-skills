@@ -18,7 +18,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 - **Say** `Intake: <target>`. The user or a calling skill can also give a spec, a start point, checks, a verify target, a review level, and answers to the questions below. Use what they give, and do not ask about it again.
 - If the target is not checked out, say so and stop. Do not check out or switch branches.
 - Start point, if not given: fetch, then use the merge-base of `HEAD` with the remote PR base (for example `origin/main`), else with the remote default branch. Reason: a stale local base gives the wrong diff. If nothing changed since the start point, say "no changes" and stop.
-- With uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Reason: `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
+- With uncommitted changes or on the default branch, ask what to do with the changes, and a new branch name. Do the answers before step 2. Reason: all stages must see the same change, and `fix-issues` asks both. Do not ask which parts to run: skip a part only if the user says so in plain words, for example "do not fix".
 
 ## 2. Summarize, critique, and check for drift
 
@@ -48,7 +48,7 @@ Decide if the change is worth it, then prove it, review it, and fix it.
 ## 5. Fix
 
 - **Say** `Fixing <n> issues`. Merge the verify **Problems**, the review findings, and the changes that an `adjust` critique asks for into one list, and remove duplicates. Leave out **Bugs already there** and **Not proven**: they go to the report. If the list is empty, skip `fix-issues`.
-- Run `fix-issues` once on the list, on the current branch, with the Intake answers for changes and branch. Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
+- Run `fix-issues` once on the list, on the current branch, and tell it "the changes and branch are done". Mark each item as an unverified claim to check against the code. Reason: a checker that trusts the claim can accept a false finding.
 - Ask `fix-issues` to defer NEEDS_DECISION items to its table. Tell it that a critique item is NEEDS_DECISION if it changes the public API, stored data, or the scope of the request or spec. Reason: the user must choose these.
 - Run the full checks (lint, typecheck, tests) once on the final branch. If the fixes changed code, also start a new verify subagent with the same brief. Repeat only the checks that failed or that the fixes can affect. If unsure, repeat the check. The new result replaces the old one, also when the check did not finish. Show the fix table, the checks, and the repeated results. Do not start a second fix round: report what fails now.
 
