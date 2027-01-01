@@ -100,7 +100,7 @@ For a PR or branch, `review-pr` and `review-own` reuse a clean matching checkout
 
 In Codex, use `$` in place of `/`. For a different mix, say it in plain words, for example `/review-own skip drift`, or call the single skills. `review-pr` and `review-own` only report. To fix the problems in your own work, continue with `fix-issues`.
 
-In Codex, `$critique, $agent-drift and /review <PR>` requests all three checks in the current session. To run the CLI separately, explicitly ask for `codex review`.
+In Codex, `$review-own <PR>` runs all three checks in the current session with your selected model and reasoning effort. To run the CLI separately, explicitly ask for `codex review`.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 
