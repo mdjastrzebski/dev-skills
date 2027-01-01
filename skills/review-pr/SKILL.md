@@ -29,7 +29,7 @@ For an explicit PR or branch, use its repository. If needed, clone it into a tem
 3. **Gate.**
    - `keep`, `adjust`, or user skipped critique → continue.
    - `rethink` or `drop` → stop, give the verdict, and ask whether to continue.
-   - Otherwise, if there is no verdict, stop.
+   - Otherwise, if there is no verdict, skip steps 4 and 5. Explain why under **Not done** in step 6.
 4. With a prepared checkout, run `verify-in-practice` and let the user pick checks. Otherwise skip verification.
 5. Run `builtin-review`.
 6. **Report** in chat in 200 words or less. Do not repeat earlier outputs.
