@@ -84,6 +84,10 @@ function makeRepo(root, content) {
     mkdirSync(join(repo, 'skills', skill, 'scripts'), { recursive: true });
     writeFileSync(join(repo, 'skills', skill, 'scripts', 'collect-changes.mjs'), 'old\n');
   }
+  writeFileSync(join(repo, 'scripts', 'shared', 'prepare-review.mjs'), content);
+  for (const skill of ['review-own', 'review-pr']) {
+    mkdirSync(join(repo, 'skills', skill, 'scripts'), { recursive: true });
+  }
   return repo;
 }
 

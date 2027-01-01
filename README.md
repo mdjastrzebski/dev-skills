@@ -96,6 +96,8 @@ Three skills run the usual combinations for you:
 | You review another person's PR           | `/review-pr 123` | `summarize-changes`, `critique`, then `verify-in-practice` and `builtin-review` if the approach is right |
 | A second agent reviews your own work     | `/review-own`    | `critique`, `agent-drift`, `builtin-review`                                                              |
 
+For a PR or branch, `review-pr` and `review-own` reuse a clean matching checkout or prepare a temporary detached worktree. If checkout fails, they review the remote diff and report skipped checks. Factory skips critique and agent drift after the build.
+
 In Codex, use `$` in place of `/`. For a different mix, say it in plain words, for example `/review-own skip drift`, or call the single skills. `review-pr` and `review-own` only report. To fix the problems in your own work, continue with `fix-issues`.
 
 In Codex, `$critique, $agent-drift and /review <PR>` requests all three checks in the current session. To run the CLI separately, explicitly ask for `codex review`.

@@ -10,6 +10,10 @@ With --check, copies nothing and fails when a copy is missing or differs.`;
 
 const SHARED = [
   {
+    file: 'prepare-review.mjs',
+    skills: ['review-own', 'review-pr'],
+  },
+  {
     file: 'collect-changes.mjs',
     skills: ['summarize-changes', 'verify-in-practice'],
   },
