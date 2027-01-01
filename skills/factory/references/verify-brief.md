@@ -1,11 +1,13 @@
 # Verify brief
 
-Use this brief in steps 3 and 4. Start one fresh subagent: standard (`sonnet` / `terra`), high effort. If there is a spec, add it as a source of claims. Do not give it the build or critique report: they can bias the verify.
+In steps 3 and 4, start one fresh subagent per step (standard `sonnet` / `terra`, high effort). Include any spec as a claim source. Withhold build and critique reports to avoid bias.
 
-- **Checks**, step 3: "all checks in your ranked plan, not only the recommended ones", or the checks that the user named.
-- **Checks**, step 4: the full line of each check to repeat, not its number. The subagent makes its own plan, with other numbers.
-- **Target**, step 3: "the cheapest local one that can run the checks", or the target that the user named.
-- **Target**, step 4: the target from the first run of each check. A pass on a different target does not replace a failure. If a check cannot run on its first target, it did not finish.
+- **Step 3:** use the user’s checks and target when given. Defaults:
+  - **Checks:** "all checks in your ranked plan, not only the recommended ones".
+  - **Target:** "the cheapest local one that can run the checks".
+- **Step 4:**
+  - **Checks:** give each full check line. Numbers can change between plans.
+  - **Target:** reuse each check’s original target. A pass elsewhere cannot replace a failure. If the check cannot run there, mark it incomplete.
 
 ```text
 Run `verify-in-practice` on the change since [start point]. Repo root: [repo root]. Claims: [spec path or text, or "the PR or commit messages"].
