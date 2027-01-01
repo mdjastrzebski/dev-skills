@@ -1,22 +1,22 @@
 ---
 name: factory
-description: Use when the user wants a spec built end to end and taken to a clean branch while they are away (AFK), with all questions at the start ("factory this spec", "build SPEC.md AFK"). Takes `SPEC.md`, a spec file, a paste, or a GitHub issue. Gives a draft or ready PR with verified, reviewed, and fixed commits, and one report. To check a change that is already built, use `challenge-changes`.
+description: Build a spec end to end to a clean branch while the user is away (AFK), with questions only at intake ("factory this spec", "build SPEC.md AFK"). Accepts `SPEC.md`, a spec file, pasted text, or a GitHub issue. Returns a draft or ready PR with verified, reviewed, and fixed commits and one report. For finished changes use `review-own` or `review-pr`.
 ---
 
 # Factory
 
 - **Questions:** ask only in step 1, then run to the end: the user is away. Tell each skill this, so that it records its choices in its report and does not ask. If a skill still asks, do not guess: stop and report the question.
-- **State:** use other skills only by name, input, and output. Do not pass the build report to `challenge-changes`: it can bias the checks.
+- **State:** use skills only by name, input, and output.
 - **Narration:** start each step with its **Say** line. When a skill finishes, say `<what finished>. Next: <next>`.
 - **Limits:** if a step fails, fix it when the fix is cheap, local, and reversible and does not skip or weaken a check, and note it in the report. Else stop and report. Never report a failed check as passed. Write to shared systems (GitHub, issue trackers, shared data) only for the branch from step 1 and its PR.
 
 ## 1. Intake (the only user stop)
 
 - **Say** `Intake: <input>`. Pick the input:
-  - The user asks to check a finished change (`/factory check`, `checks`, `review`, or `verify`, or a PR or branch as the input): run `challenge-changes` with the rest of the request, and stop here. Its report is the result.
   - A spec file, a paste, or a GitHub issue: use it. No input: use `SPEC.md` at the repo root.
-  - No spec: if the user did not ask for a build and there is a current change, run `challenge-changes` on it, and stop here. Else ask for the spec.
-- Ask about the design gaps in the spec, and what `implement-spec` asks about current changes and a new branch. Wait for the answers. Do not ask about the PR, checks, target, or review level: the build always opens a draft, and `challenge-changes` picks the others.
+  - No spec: ask for one. For a finished change to check, name `review-own` and `review-pr`, then stop.
+- Ask about design gaps and `implement-spec` questions on current changes and a new branch. Wait for answers.
+- Do not ask about the PR, checks, target, or review level.
 - If one question dialog is too small, use more: do not drop or merge questions. Each question must stand alone, because the user may see only the dialog.
 
 ## 2. Build
@@ -26,14 +26,30 @@ description: Use when the user wants a spec built end to end and taken to a clea
 
 ## 3. Check
 
-- **Say** `Checking: challenge-changes`. Run `challenge-changes` in this session, because it starts its own subagents. Give it:
-  - the PR, the start point, the spec, the user's request word for word, and the gap answers as decisions
-  - the checks and verify target that the user named, if any
-  - the review level that the user named, else by builder difficulty: simple → `low`, moderate → `medium`, hard → `high`
-  - "the changes and branch are done", and "the user is away"
-- If `challenge-changes` stops, do not continue the work yourself and do not rebuild: go to step 4. The draft PR stays open for the user's decision.
+- **Say** `Verifying and reviewing` in Codex or `Verifying and reviewing (<level>)` in Claude Code. Record the post-build `HEAD` before starting both checks in parallel. Show both results. Withhold the build report to avoid bias.
+  - **Verify:** start a background subagent with the [verify brief](references/verify-brief.md). Without subagents, run `verify-in-practice` after review and report lost isolation.
+  - **Review:** run `builtin-review` in this session so it can start subagents. Pass only the committed range `<start point>..<post-build HEAD>` to exclude verification scratch files.
+  - **Claude Code only:** pass the user’s level or use builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
+- If build or startup fails, wait for review, then go to step 5.
 
-## 4. Report
+## 4. Fix
 
-- **Say** `Reporting`. Give one report: the `challenge-changes` report, plus **Build** (builder difficulty, model, and effort, and the deviations from the spec).
-- If `challenge-changes` stopped, put its reason first, then the PR link.
+- **Say** `Fixing <n> issues`. Merge verify **Problems** and review findings. Remove duplicates. Reserve **Bugs already there** and **Not proven** for the report. If the list is empty, go to step 5.
+- Run `fix-issues` once on the list. Tell it "the changes and branch are done". Mark each claim unverified and require a check against the code.
+- Tell `fix-issues` to defer NEEDS_DECISION items to its table. These fixes change stored data, spec scope, or the public API in a way the spec leaves open.
+- If fixes changed code, give a fresh verify subagent the same brief. Repeat checks that failed or could be affected. If unsure, repeat. Replace prior results. No second fix round.
+
+## 5. Push and report
+
+- **Say** `Reporting`. Run lint, typecheck, and tests once on the final branch unless they passed on this `HEAD`. Push fix commits to the PR once.
+- Mark ready only if all conditions hold. Otherwise keep the draft and explain why.
+  - The remote PR head matches the tested local `HEAD`. The tree is clean.
+  - All full checks pass. At least one new-behavior check passed. The latest result of each verify check that ran is a pass.
+  - Review finished. No `fix-issues` item is FAILED or an open NEEDS_DECISION.
+- Give one report:
+  - **PR:** link and state. Lead with any stop reason.
+  - **Build:** builder difficulty, model, effort, and deviations from the spec.
+  - **Verify:** verdict line and one ✅ / ❌ / ❔ line per check.
+  - **Review:** reviewer, Claude Code level if used, and finding count.
+  - **Fixes:** `fix-issues` table and **Needs decision** with options and a recommendation.
+  - **Not proven**, **Bugs already there**, **Checks**, **State left behind**.
