@@ -61,8 +61,20 @@ test('reuses a clean matching checkout but isolates untracked and tracked edits'
   }
 });
 
+test('excludes upstream changes from an unpublished branch when local main is stale', (t) => {
+  const { run, git, repo, remote, base, head } = fixture(t);
+  git(remote, 'update-ref', 'refs/heads/main', head);
+  git(repo, 'fetch', 'origin', 'refs/pull/42/head');
+  git(repo, 'switch', '-c', 'topic', 'FETCH_HEAD');
+  git(repo, 'commit', '--allow-empty', '-m', 'local');
+  const target = run('.', 'refs/heads/main', 'refs/heads/topic');
+  assert.equal(target.range, head + '..' + git(repo, 'rev-parse', 'HEAD'));
+  assert.equal(git(repo, 'rev-parse', 'main'), base);
+});
+
 test('supports unpublished local branches', (t) => {
   const { run, git, repo, base } = fixture(t);
+  git(repo, 'branch', '--unset-upstream', 'main');
   git(repo, 'switch', '-c', 'topic');
   git(repo, 'commit', '--allow-empty', '-m', 'local');
   const target = run('.', 'refs/heads/main', 'refs/heads/topic');

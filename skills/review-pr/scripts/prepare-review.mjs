@@ -51,13 +51,23 @@ function prepare(args) {
 }
 
 function resolveRefs(remote, baseRef, headRef) {
-  if (remote === '.') {
-    return [baseRef, headRef].map((ref) => git('show-ref', '--verify', '--hash', ref));
-  }
+  if (remote !== '.') return fetchRefs(remote, [baseRef, headRef]);
 
+  const head = git('show-ref', '--verify', '--hash', headRef);
+  const localBase = git('show-ref', '--verify', '--hash', baseRef);
+  const [upstream, ref] = git(
+    'for-each-ref',
+    '--format=%(upstream:remotename)%00%(upstream:remoteref)',
+    baseRef,
+  ).split('\0');
+  if (!upstream || upstream === '.') return [localBase, head];
+  const [base] = fetchRefs(upstream, [ref]);
+  return [base, head];
+}
+
+function fetchRefs(remote, refs) {
   const prefix = 'refs/review/' + randomUUID();
-  const base = prefix + '/base';
-  const head = prefix + '/head';
+  const targets = refs.map((_, index) => prefix + '/' + index);
   try {
     git(
       'fetch',
@@ -65,14 +75,14 @@ function resolveRefs(remote, baseRef, headRef) {
       '--no-tags',
       '--no-write-fetch-head',
       '--refmap=',
+      '--',
       remote,
-      `${baseRef}:${base}`,
-      `${headRef}:${head}`,
+      ...refs.map((ref, index) => `${ref}:${targets[index]}`),
     );
-    return git('rev-parse', base, head).split('\n');
+    return git('rev-parse', ...targets).split('\n');
   } finally {
     execFileSync('git', ['update-ref', '--stdin'], {
-      input: `delete ${base}\ndelete ${head}\n`,
+      input: targets.map((ref) => `delete ${ref}\n`).join(''),
       stdio: 'pipe',
     });
   }
