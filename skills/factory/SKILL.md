@@ -26,9 +26,9 @@ description: Build a spec end to end to a clean branch while the user is away (A
 
 ## 3. Check
 
-- **Say** `Verifying and reviewing` in Codex or `Verifying and reviewing (<level>)` in Claude Code. Check the change since the start point in parallel. Show both results. Withhold the build report to avoid bias.
+- **Say** `Verifying and reviewing` in Codex or `Verifying and reviewing (<level>)` in Claude Code. Record the post-build `HEAD` before starting both checks in parallel. Show both results. Withhold the build report to avoid bias.
   - **Verify:** start a background subagent with the [verify brief](references/verify-brief.md). Without subagents, run `verify-in-practice` after review and report lost isolation.
-  - **Review:** run `builtin-review` in this session so it can start subagents. Pass the start point.
+  - **Review:** run `builtin-review` in this session so it can start subagents. Pass only the committed range `<start point>..<post-build HEAD>` to exclude verification scratch files.
   - **Claude Code only:** pass the user’s level or use builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
 - If build or startup fails, wait for review, then go to step 5.
 
