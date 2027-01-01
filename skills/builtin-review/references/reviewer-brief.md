@@ -1,6 +1,6 @@
 # Reviewer brief
 
-Use this brief in step 4 only when your agent has no `code-review` skill. Start one fresh subagent: strong (`opus` / `sol`), high effort. Do not give it the build, critique, or verify report: they can bias the review.
+Use this brief only for the fallback in step 3. Start one fresh subagent: strong (`opus` / `sol`), high effort. Do not give it the build, critique, or verify report: they can bias the review.
 
 ```text
 Review a code change for bugs. You did not write it.
