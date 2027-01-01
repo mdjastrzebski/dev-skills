@@ -26,9 +26,10 @@ description: Build a spec end to end to a clean branch while the user is away (A
 
 ## 3. Check
 
-- **Say** `Verifying and reviewing (<level>)`. Check the change since the start point in parallel. Show both results. Withhold the build report to avoid bias.
+- **Say** `Verifying and reviewing` in Codex or `Verifying and reviewing (<level>)` in Claude Code. Check the change since the start point in parallel. Show both results. Withhold the build report to avoid bias.
   - **Verify:** start a background subagent with the [verify brief](references/verify-brief.md). Without subagents, run `verify-in-practice` after review and report lost isolation.
-  - **Review:** run `builtin-review` in this session so it can start subagents. Pass the start point and the user’s level. If no level was given, use builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
+  - **Review:** run `builtin-review` in this session so it can start subagents. Pass the start point.
+  - **Claude Code only:** pass the user’s level or use builder difficulty: simple → `low`, moderate → `medium`, hard → `high`.
 - If build or startup fails, wait for review, then go to step 5.
 
 ## 4. Fix
@@ -49,6 +50,6 @@ description: Build a spec end to end to a clean branch while the user is away (A
   - **PR:** link and state. Lead with any stop reason.
   - **Build:** builder difficulty, model, effort, and deviations from the spec.
   - **Verify:** verdict line and one ✅ / ❌ / ❔ line per check.
-  - **Review:** reviewer, level, and finding count.
+  - **Review:** reviewer, Claude Code level if used, and finding count.
   - **Fixes:** `fix-issues` table and **Needs decision** with options and a recommendation.
   - **Not proven**, **Bugs already there**, **Checks**, **State left behind**.
