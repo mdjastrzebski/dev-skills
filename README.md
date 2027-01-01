@@ -48,7 +48,7 @@ node scripts/link-skills.mjs
 | Skill                                                   | Status   | What it does                                                                                      |
 | ------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
 | [agent-drift](skills/agent-drift)                       | 🧪 Beta  | Checks a session, instructions, or a change for overcaution that gets in the user's way.          |
-| [builtin-review](skills/builtin-review)                 | 🧪 Beta  | Runs the code review that is built into Claude Code or Codex.                                     |
+| [builtin-review](skills/builtin-review)                 | 🧪 Beta  | Runs Claude Code’s built-in review or reviews the change in the current Codex session.            |
 | [review-own](skills/review-own)                         | 🧪 Beta  | Critiques your own work, checks it for agent drift, and reviews the code.                         |
 | [review-pr](skills/review-pr)                           | 🧪 Beta  | Summarizes, critiques, verifies, and reviews another person's PR. Stops if the approach is wrong. |
 | [summarize-changes](skills/summarize-changes)           | ✅ Ready | Explains a change and the decisions behind it, for a quick review.                                |
@@ -97,6 +97,8 @@ Three skills run the usual combinations for you:
 | A second agent reviews your own work     | `/review-own`    | `critique`, `agent-drift`, `builtin-review`                                                              |
 
 In Codex, use `$` in place of `/`. For a different mix, say it in plain words, for example `/review-own skip drift`, or call the single skills. `review-pr` and `review-own` only report. To fix the problems in your own work, continue with `fix-issues`.
+
+In Codex, `$critique, $agent-drift and /review <PR>` requests all three checks in the current session. To run the CLI separately, explicitly ask for `codex review`.
 
 To only verify findings, for example on someone else's PR, use `verify-review-findings`.
 

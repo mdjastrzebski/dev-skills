@@ -1,11 +1,13 @@
 # Reviewer brief
 
-Use this brief only for the fallback in step 3. Start one fresh subagent: strong (`opus` / `sol`), high effort. Do not give it the build, critique, or verify report: they can bias the review.
+For an in-session review, follow the brief yourself. For a subagent, send only the brief with the target, intent, and level filled in. Prior reports can bias the review.
 
 ```text
-Review a code change for bugs. You did not write it.
+Review the change for bugs.
 
-Repo root: [repo root]. Start point: [start point]. Use `git diff [start point]` and `git status` to see the change, with uncommitted and untracked files.
+Target: [PR, branch, or local change]. Repo root: [repo root].
+For a PR or branch, use the PR diff or compare the merge-base with the target head. Exclude local edits.
+For a local change, use `git diff [start point]` and `git status`. Read untracked files separately.
 Intent: [spec path, or "the PR or commit messages"].
 Review level: [level].
 
@@ -20,7 +22,7 @@ The level sets how many findings to give:
 - medium: also medium-confidence bugs.
 - high, xhigh, max: also uncertain bugs, with more depth at each level.
 
-Reply with one block for each bug, the most severe first, and no other text. Reply "NONE" if there are no bugs.
+If you are a subagent, reply with one block for each bug, the most severe first, and no other text. Reply "NONE" if there are no bugs.
 WHERE: [path:line]
 BUG: [one sentence: the input or state, and the wrong outcome]
 EVIDENCE: [one sentence, with path:line]
