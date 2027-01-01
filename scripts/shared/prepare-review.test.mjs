@@ -20,6 +20,31 @@ test('fetches a fork PR into a detached worktree and preserves the original chec
   assert.equal(git(repo, 'worktree', 'list', '--porcelain').split('worktree ').length, 2);
 });
 
+test('pins the head fetched after a force push', (t) => {
+  const { run, git, repo, root, env, remote, base } = fixture(t);
+  git(remote, 'switch', '--detach', base);
+  git(remote, 'commit', '--allow-empty', '-m', 'replacement');
+  const replacement = git(remote, 'rev-parse', 'HEAD');
+  const refs = git(repo, 'show-ref');
+  writeFileSync(
+    join(root, 'git'),
+    `#!/bin/sh
+export PATH="$ORIGINAL_PATH"
+if [ "$1" = fetch ]; then
+  git -C "$HOME/remote" update-ref refs/pull/42/head HEAD || exit 1
+fi
+exec git "$@"
+`,
+    { mode: 0o755 },
+  );
+  env.ORIGINAL_PATH = env.PATH;
+  env.PATH = root + ':' + env.PATH;
+  const target = run('origin', 'refs/heads/main', 'refs/pull/42/head');
+  assert.equal(target.range, base + '..' + replacement);
+  assert.equal(git(target.path, 'rev-parse', 'HEAD'), replacement);
+  assert.equal(git(repo, 'show-ref'), refs);
+});
+
 test('reuses a clean matching checkout but isolates untracked and tracked edits', (t) => {
   const { run, git, repo, base } = fixture(t);
   const prepare = () => run('origin', 'refs/heads/main', 'refs/heads/main');
@@ -52,7 +77,7 @@ test('rejects unknown remotes, invalid refspecs and missing targets without swit
     () => run('origin', 'refs/heads/main', 'refs/heads/main:refs/heads/other'),
     /check-ref-format/,
   );
-  assert.throws(() => run('origin', 'refs/heads/main', 'refs/pull/9/head'), /Missing refs/);
+  assert.throws(() => run('origin', 'refs/heads/main', 'refs/pull/9/head'), /refs\/pull\/9\/head/);
   assert.equal(git(repo, 'branch', '--show-current'), 'main');
 });
 
@@ -95,5 +120,5 @@ function fixture(t) {
     if (result.status !== 0) throw new Error(result.stderr);
     return JSON.parse(result.stdout);
   }
-  return { run, git, base, head, repo };
+  return { run, git, base, head, repo, root, env, remote };
 }

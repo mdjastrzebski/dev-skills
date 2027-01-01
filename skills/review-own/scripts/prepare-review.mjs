@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,19 +25,7 @@ function prepare(args) {
     git('check-ref-format', ref);
   }
 
-  const refs = new Map();
-  for (const line of git('ls-remote', '--refs', remote, baseRef, headRef).split('\n')) {
-    const [sha, ref] = line.split('\t');
-    refs.set(ref, sha);
-  }
-  for (const ref of [baseRef, headRef]) {
-    if (!refs.has(ref)) throw new Error(`Missing ${ref} on ${remote}`);
-  }
-  const base = refs.get(baseRef);
-  const head = refs.get(headRef);
-  if (remote !== '.') {
-    git('fetch', '--no-tags', '--no-write-fetch-head', '--refmap=', remote, baseRef, headRef);
-  }
+  const [base, head] = resolveRefs(remote, baseRef, headRef);
   const start = git('merge-base', base, head);
   const range = `${start}..${head}`;
   if (
@@ -59,6 +48,34 @@ function prepare(args) {
     throw error;
   }
   return { path, temporary: true, range };
+}
+
+function resolveRefs(remote, baseRef, headRef) {
+  if (remote === '.') {
+    return [baseRef, headRef].map((ref) => git('show-ref', '--verify', '--hash', ref));
+  }
+
+  const prefix = 'refs/review/' + randomUUID();
+  const base = prefix + '/base';
+  const head = prefix + '/head';
+  try {
+    git(
+      'fetch',
+      '--atomic',
+      '--no-tags',
+      '--no-write-fetch-head',
+      '--refmap=',
+      remote,
+      `${baseRef}:${base}`,
+      `${headRef}:${head}`,
+    );
+    return git('rev-parse', base, head).split('\n');
+  } finally {
+    execFileSync('git', ['update-ref', '--stdin'], {
+      input: `delete ${base}\ndelete ${head}\n`,
+      stdio: 'pipe',
+    });
+  }
 }
 
 function git(...args) {
